@@ -122,7 +122,10 @@
 - **Covers:** NFR-4, NFR-5, AC-8
 - **Touches:** `README.md`, `CHANGELOG.md`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 6439756
+- **Evidence:** `conductor/tracks/20261221-signal-garden-sim-core/verification/phase-6.md`
 
-- [ ] **P6.T1: Update documentation and verify the phase gate** — covers: AC-8
-  - [ ] **P6.T1.1: Update README.md and CHANGELOG.md** for the simulation core, card schema/loader, validator, and remaining missing UI/cards; verify fixture exclusion and run the gate.
+- [x] **P6.T1: Update documentation and verify the phase gate** — covers: AC-8
+  - [x] **P6.T1.1: Update README.md and CHANGELOG.md** for the simulation core, card schema/loader, validator, and remaining missing UI/cards; verify fixture exclusion and run the gate.
