@@ -60,16 +60,20 @@
 - **Covers:** FR-3, FR-4, NFR-1, AC-3, AC-4
 - **Touches:** `games/signal_garden/core/simulation.gd`, `tests/test_sg_simulation_advanced.gd`, `tests/test_sg_simulation_golden.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Implement Bridge, Delay, and Filter** — covers: FR-3
-  - [ ] **P3.T1.1: Implement Bridge opposite-side straight routing** without mixing channels; add orientation-invariance and simultaneous two-channel tests.
-  - [ ] **P3.T1.2: Implement Delay per-port one-tick lag and Filter selected-channel masking**; test timing, both channels, and rotations.
-- [ ] **P3.T2: Implement Gate semantics** — covers: FR-3
-  - [ ] **P3.T2.1: Implement Gate signal path and control port** — same-tick enable by any control channel, control pulse consumed, rotation-aware control side; test aligned/offset control timing, both signal directions, and closed blocks.
-- [ ] **P3.T3: Add golden trace and determinism suite** — covers: FR-4, NFR-1, AC-3, AC-4
-  - [ ] **P3.T3.1: Add combined golden scenarios** using all eight tiles, loops/`max_ticks`, filters, delays, gates, and blocked reasons; assert repeated runs produce identical traces and summary.
-  - [ ] **P3.T3.2: Run the phase gate**, record evidence, and confirm project coverage passes.
+**Result:** verified
+**Checkpoint:** d3db6f5
+**Evidence:** conductor/tracks/20261221-signal-garden-sim-core/verification/phase-3.md
+
+- [x] **P3.T1: Implement Bridge, Delay, and Filter** — covers: FR-3
+  - [x] **P3.T1.1: Implement Bridge opposite-side straight routing** without mixing channels; add orientation-invariance and simultaneous two-channel tests.
+  - [x] **P3.T1.2: Implement Delay per-port one-tick lag and Filter selected-channel masking**; test timing, both channels, and rotations.
+- [x] **P3.T2: Implement Gate semantics** — covers: FR-3
+  - [x] **P3.T2.1: Implement Gate signal path and control port** — same-tick enable by any control channel, control pulse consumed, rotation-aware control side; test aligned/offset control timing, both signal directions, and closed blocks.
+- [x] **P3.T3: Add golden trace and determinism suite** — covers: FR-4, NFR-1, AC-3, AC-4
+  - [x] **P3.T3.1: Add combined golden scenarios** using all eight tiles, loops/`max_ticks`, filters, delays, gates, and blocked reasons; assert repeated runs produce identical traces and summary.
+  - [x] **P3.T3.2: Run the phase gate**, record evidence, and confirm project coverage passes.
 
 ## Phase 4: Card schema v1 and loader
 

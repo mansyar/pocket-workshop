@@ -6,7 +6,7 @@
   "priority": "high",
   "depends_on": [],
   "created_at": "2026-12-21T16:59:48+11:00",
-  "updated_at": "2026-12-21T17:26:30+11:00",
+  "updated_at": "2026-12-21T17:36:39+11:00",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261221-signal-garden-sim-core",
@@ -14,11 +14,11 @@
   "base_sha": "2e8169e096e0bd3c192a20bb99369d0bb0eeb551",
   "progress": {
     "phases_total": 6,
-    "phases_verified": 2,
+    "phases_verified": 3,
     "tasks_total": 41,
-    "tasks_done": 18
+    "tasks_done": 26
   },
-  "last_checkpoint": "ed34010",
+  "last_checkpoint": "d3db6f5",
   "review_verdict": null,
   "review_rounds": 0,
   "doc_sync": "pending",
