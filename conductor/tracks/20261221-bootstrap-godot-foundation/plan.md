@@ -118,7 +118,10 @@
 - **Covers:** F1, F2, F3, F4
 - **Touches:** `export_presets.cfg`, `tests/test_export_presets.gd`, `README.md`, `autoload/display_adapter.gd`, `common/ui/foundation_boot.gd`, `tests/test_boot_presentation.gd`, `tests/test_display_shortcuts.gd`, `gdformatrc`, `gdlintrc`, `.gitattributes`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --export-release "Windows Desktop" build/windows/PocketWorkshop.exe && godot --headless --path . --export-debug "Android" build/android/PocketWorkshop-debug.apk`
-- **Status:** pending
+- **Status:** verified
+- **Result:** F1–F4 resolved: both export presets exclude `addons/gd-tools-*,tests/*,art/recipes/*,conductor/*` and exported packages were inspected to confirm only runtime files remain; README documents fresh-clone build directories; `Alt+F11` is a no-op with a regression test; GDScript/rc line endings normalized to LF with `.gitattributes`. Gate exit 0 (37/37 tests, 100%/100%).
+- **Checkpoint:** `fe2cdd2` — `fix(foundation): resolve review findings F1-F4`
+- **Evidence:** `verification/phase-R1.md`
 
-- [ ] **R1.T1: Resolve F1** — exclude development-only paths from both export presets and add contract tests; verify exported packages omit them.
-- [ ] **R1.T2: Resolve F2, F3, F4** — document fresh-clone build directories, block Alt+F11 gating inconsistency with a test, and normalize committed GDScript/rc line endings with `.gitattributes`.
+- [x] **R1.T1: Resolve F1** — exclude development-only paths from both export presets and add contract tests; verify exported packages omit them.
+- [x] **R1.T2: Resolve F2, F3, F4** — document fresh-clone build directories, block Alt+F11 gating inconsistency with a test, and normalize committed GDScript/rc line endings with `.gitattributes`.

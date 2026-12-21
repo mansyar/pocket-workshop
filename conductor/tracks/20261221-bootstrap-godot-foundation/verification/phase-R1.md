@@ -54,3 +54,16 @@
 - **Line endings:** `.gitattributes` content is three lines: `*.gd text eol=lf`, `gdformatrc text eol=lf`, `gdlintrc text eol=lf`. Every tracked `*.gd`, `gdformatrc`, and `gdlintrc` is now `i/lf w/lf attr/text eol=lf`.
 - **Gate execution note:** the combined gate was executed synchronously via `cmd /d /c .conductor\evidence\phase-R1\run-gate.bat` with stdout/stderr redirected to `phase-R1-gate.log`; exit code 0. The Android export's `EditorSettings not instantiated yet when getting setting "export/android/shutdown_adb_on_exit"` line is the known non-fatal post-export message also recorded in Phases 3 and 5.
 - **Environment:** local Godot `4.8.stable.official.6b1d9928d`, `gd-tools 1.0.0`, Python 3.13.5; build outputs and `.conductor/evidence/phase-R1/` remain ignored and uncommitted; working tree clean at code head `b792eb7` before this report was added.
+
+## Primary verification
+
+- **Verified by:** primary orchestrator on 2026-12-21.
+- **Guard:** `phase_guard.py --phase R1 --phase-base 4c58fc7276838508454800995fdb283cc986fdf0 --reported-commits faf89b7,b792eb7,52ecc46` returned `ok: true`; working tree clean; all changed files inside Touches plus this evidence report; no state or secret violations; `can_squash: true` (`faf89b7..52ecc46`).
+- **Gate independently rerun** with the exact Phase R1 Verification command at the evidence head: exit 0 (log `.conductor/evidence/review-r1/gate.log`). Format and lint passed; 37/37 tests passed; coverage 100.0% lines / 100.0% branches; headless import passed; Windows release export produced `build/windows/PocketWorkshop.exe` (104,484,264 bytes); Android debug export produced `build/android/PocketWorkshop-debug.apk` (77,960,484 bytes) with only the known non-fatal post-export `EditorSettings not instantiated yet` line.
+- **Findings checked against the diff:**
+  - F1: both `[preset.0]` and `[preset.1]` carry `exclude_filter="addons/gd-tools-*,tests/*,art/recipes/*,conductor/*"`, and `tests/test_export_presets.gd` asserts all four patterns for both presets.
+  - F2: `README.md` documents `mkdir -p build/windows build/android` and the PowerShell equivalent, and describes `build/` as requiring creation before export.
+  - F3: `autoload/display_adapter.gd::_matches_toggle_chord` now only matches `TOGGLE_ALT_KEYS` when `alt_pressed` is true and plain F11 when it is false; `tests/test_display_shortcuts.gd` includes the negative `Alt+F11` assertion.
+  - F4: `.gitattributes` sets `*.gd text eol=lf`, `gdformatrc text eol=lf`, and `gdlintrc text eol=lf`; all 24 tracked `*.gd` files plus both rc files report `i/lf w/lf attr/text eol=lf` with zero violations; all seven normalized files have CR=0; `addons/*/_version.txt` and `assets/fonts/OFL.txt` are untouched.
+- **Independent package-content check:** Windows embedded PCK (74,652 bytes at offset 104,409,600) and Android `assets/assets.sparsepck` (2,608 bytes) both contain zero occurrences of `addons/gd-tools`, `tests/test_`, `art/recipes`, or `conductor/`. All required runtime markers (boot scene/scripts, autoload adapter, display preferences, palette, font, four PNGs, translation, theme, `project.binary`) are present in both; APK asset entries outside the sparse PCK are runtime files plus the Gradle `_cl_` marker.
+- **Result:** PASS — Phase R1 fixes accepted; all four review findings resolved. Delta re-review follows.
