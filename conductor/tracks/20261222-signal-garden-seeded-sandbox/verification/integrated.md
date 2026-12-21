@@ -25,3 +25,14 @@
 ## Summary
 
 All configured headless verification layers pass on the integrated track tree. The final phase gate and smoke run were reused via freshness reuse because no non-`conductor/` file changed after checkpoint `3b53447`; the remaining pre-PR build layers (Windows release export and Android debug APK export) were executed independently on the current tree and both exited 0. Acceptance criteria AC-1 through AC-10 are covered by `spec.md`, `verification/phase-1.md` through `verification/phase-4.md`; AC-11 is covered by the passing gate and both platform builds. Result: PASS.
+
+## Post-review verification (round 2 PASS)
+
+- **Date:** 2026-12-22
+- **Final code checkpoint:** `b147b02` (Phase R1 squash); state commit `d64c2ce`, review/doc state commits after it touch only `conductor/`.
+- **Gate command:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
+- **Gate result:** exit 0 — format/lint clean, 385/385 tests passed in 8.24s, 95.8% lines (min 80%), 88.9% branches (min 70%), clean headless import and smoke boot. Full evidence in `verification/phase-R1.md` (`## Primary verification`).
+- **Windows release export:** `godot --headless --path . --export-release "Windows Desktop" build/windows/PocketWorkshop.exe` exit 0; `build/windows/PocketWorkshop.exe` rebuilt at 105,031,728 bytes on the fixed tree.
+- **Android debug export:** `godot --headless --path . --export-debug "Android" build/android/PocketWorkshop-debug.apk` exit 0; `build/android/PocketWorkshop-debug.apk` rebuilt at 78,366,544 bytes (benign `EditorSettings ... shutdown_adb_on_exit` message).
+- **Visual / media:** Windows visuals captured non-headless at 640x360 for Blank Sandbox, Two brooks, Crossroads, and Grow/playback states under `.conductor/media/20261222-signal-garden-seeded-sandbox/` (attached to PR, not committed). The Android physical-device visual check remains covered by the documented manual exception when no emulator/device is available.
+- **Review outcome:** Round 1 `PASS WITH FINDINGS` (2 Medium, 3 Low) resolved in `b147b02`; round 2 delta re-review returned `PASS` with no new findings. Result: PASS.
