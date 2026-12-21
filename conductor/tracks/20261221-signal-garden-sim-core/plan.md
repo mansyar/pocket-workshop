@@ -129,3 +129,21 @@
 
 - [x] **P6.T1: Update documentation and verify the phase gate** — covers: AC-8
   - [x] **P6.T1.1: Update README.md and CHANGELOG.md** for the simulation core, card schema/loader, validator, and remaining missing UI/cards; verify fixture exclusion and run the gate.
+
+## Phase R1: Review Fixes
+
+- **Goal:** Resolve review findings F1, F2, F3, F4, F5, F6, and F7.
+- **Depends on:** Phase 6
+- **Covers:** F1, F2, F3, F4, F5, F6, F7
+- **Touches:** `games/signal_garden/core/card_definition.gd`, `games/signal_garden/core/simulation.gd`, `README.md`, `tests/test_sg_card_definition.gd`, `tests/test_sg_simulation_basic.gd`, `tests/test_sg_simulation_advanced.gd`
+- **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
+- **Status:** pending
+
+- [ ] **R1.T1: Resolve F1 (load_file open-error classification)** — covers: F1
+- [ ] **R1.T2: Resolve F2 (README validator reset wording)** — covers: F2
+- [ ] **R1.T3: Resolve F3 (JSON number normalization docs/tests)** — covers: F3
+- [ ] **R1.T4: Resolve F4 (event sort key direct field comparison)** — covers: F4
+- [ ] **R1.T5: Resolve F5 (README planned data directory)** — covers: F5
+- [ ] **R1.T6: Resolve F6 (stale FILTER pending test)** — covers: F6
+- [ ] **R1.T7: Resolve F7 (Delay-aligned Gate opening test)** — covers: F7
+- [ ] **R1.T8: Verify full gate and record phase-R1 evidence** — covers: F1, F2, F3, F4, F5, F6, F7
