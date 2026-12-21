@@ -14,17 +14,21 @@
 - **Covers:** FR-1, FR-2, NFR-1, NFR-2, AC-1, AC-2
 - **Touches:** `games/signal_garden/core/sg_types.gd`, `games/signal_garden/core/tile_rules.gd`, `games/signal_garden/core/board_state.gd`, `tests/test_sg_tile_rules.gd`, `tests/test_sg_board_state.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Implement core types and tile geometry** — covers: FR-1
-  - [ ] **P1.T1.1: Define typed constants and helpers** for Water/Light channel masks, N/E/S/W directions, opposites, clockwise rotation, tile types, and default tile state (valve open, filter Water, rotation 0).
-  - [ ] **P1.T1.2: Implement rotation-aware port geometry** for Straight, Elbow, Splitter, Bridge, Valve, Delay, Filter, and Gate (including Gate control port); add tests covering rotations 0–3.
-- [ ] **P1.T2: Implement editable board state** — covers: FR-2, NFR-1
-  - [ ] **P1.T2.1: Implement board construction** with dimensions 1–12, blocked cells, source/flower fixtures, locked/editable tiles, per-tile state, and allowed tile types (all eight by default); reject invalid setup.
-  - [ ] **P1.T2.2: Implement board operations** — place, rotate, remove, toggle valve, set filter channel, reset, copy, unlocked tile count — with typed errors and no mutation on invalid edits.
-  - [ ] **P1.T2.3: Add board-state tests** for defaults, every operation, reset/copy, and every invalid-edit case; confirm core has no scene-tree dependency.
-- [ ] **P1.T3: Verify the phase gate** — covers: AC-1, AC-2, NFR-2
-  - [ ] **P1.T3.1: Run the Phase 1 verification command**, record evidence, and confirm coverage and formatting.
+**Result:** verified
+**Checkpoint:** 1151fea
+**Evidence:** conductor/tracks/20261221-signal-garden-sim-core/verification/phase-1.md
+
+- [x] **P1.T1: Implement core types and tile geometry** — covers: FR-1
+  - [x] **P1.T1.1: Define typed constants and helpers** for Water/Light channel masks, N/E/S/W directions, opposites, clockwise rotation, tile types, and default tile state (valve open, filter Water, rotation 0).
+  - [x] **P1.T1.2: Implement rotation-aware port geometry** for Straight, Elbow, Splitter, Bridge, Valve, Delay, Filter, and Gate (including Gate control port); add tests covering rotations 0–3.
+- [x] **P1.T2: Implement editable board state** — covers: FR-2, NFR-1
+  - [x] **P1.T2.1: Implement board construction** with dimensions 1–12, blocked cells, source/flower fixtures, locked/editable tiles, per-tile state, and allowed tile types (all eight by default); reject invalid setup.
+  - [x] **P1.T2.2: Implement board operations** — place, rotate, remove, toggle valve, set filter channel, reset, copy, unlocked tile count — with typed errors and no mutation on invalid edits.
+  - [x] **P1.T2.3: Add board-state tests** for defaults, every operation, reset/copy, and every invalid-edit case; confirm core has no scene-tree dependency.
+- [x] **P1.T3: Verify the phase gate** — covers: AC-1, AC-2, NFR-2
+  - [x] **P1.T3.1: Run the Phase 1 verification command**, record evidence, and confirm coverage and formatting.
 
 ## Phase 2: Deterministic tick simulation and trace for core tiles
 
