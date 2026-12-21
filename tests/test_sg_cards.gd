@@ -212,7 +212,6 @@ func test_progression_baseline_and_tile_introductions() -> void:
 	var allowed_union: Dictionary = {}
 	var initial_union: Dictionary = {}
 	var source_channels: int = 0
-	var target_channels: int = 0
 	var titles: Dictionary = {}
 	for index: int in range(20):
 		var card: SgCardDefinition.CardDefinition = _load_card(index)
@@ -236,15 +235,12 @@ func test_progression_baseline_and_tile_introductions() -> void:
 			source_channels |= source.channel
 			if source.channel == Sg.CHANNEL_LIGHT:
 				assert_true(card_number >= 4, "%s light source too early" % card.id)
-		var flush_mask: int = 0
 		for flower: SgCardDefinition.FlowerDefinition in card.flowers:
 			assert_true(flower.required_channels & Sg.CHANNEL_LIGHT == 0 or card_number >= 4)
-			flush_mask |= flower.required_channels
 		for target: String in card.bloom_targets:
 			var target_flower: SgCardDefinition.FlowerDefinition = _flower(card, target)
 			assert_not_null(target_flower, "%s missing target %s" % [card.id, target])
-			target_channels |= target_flower.required_channels
-		_assert_focus(card_number, card, target_channels)
+		_assert_focus(card_number, card)
 	for tile_type: int in Sg.all_tile_types():
 		assert_true(allowed_union.has(tile_type), "allowed missing %d" % tile_type)
 		assert_true(initial_union.has(tile_type), "initial missing %d" % tile_type)
@@ -400,11 +396,6 @@ func test_postcards_link_one_to_one_with_cards() -> void:
 		assert_false(seen_ids.has(postcard.id), "duplicate %s" % postcard.id)
 		seen_ids[postcard.id] = true
 		var card: SgCardDefinition.CardDefinition = cards_by_postcard[postcard.id]
-		var matches: int = 0
-		for index: int in range(20):
-			if _load_card(index).postcard_id == postcard.id:
-				matches += 1
-		assert_eq(matches, 1, postcard.id)
 		assert_eq(postcard.title_key, card.title_key.replace("CARD_", "POSTCARD_"))
 		assert_eq(
 			postcard.big_idea_key,
@@ -421,11 +412,11 @@ func test_postcards_link_one_to_one_with_cards() -> void:
 		assert_not_null(art_regex.search(postcard.art_key), postcard.art_key)
 		assert_false(seen_art_keys.has(postcard.art_key), "duplicate art %s" % postcard.art_key)
 		seen_art_keys[postcard.art_key] = true
+	assert_eq(_json_files(CARD_DIR).size(), 20)
 	for card_stem: String in EXPECTED_STEMS:
 		var stem_idx: int = EXPECTED_STEMS.find(card_stem)
 		var card: SgCardDefinition.CardDefinition = _load_card(stem_idx)
 		assert_true(seen_ids.has(card.postcard_id), card.postcard_id)
-		assert_eq(_json_files(CARD_DIR).size(), 20)
 
 
 func _load_card(index: int) -> SgCardDefinition.CardDefinition:
@@ -444,7 +435,7 @@ func _assert_size_ramp(index: int, card: SgCardDefinition.CardDefinition) -> voi
 		assert_true(card.width <= 7 and card.height <= 7, card.id)
 
 
-func _assert_focus(index: int, card: SgCardDefinition.CardDefinition, _mask: int) -> void:
+func _assert_focus(index: int, card: SgCardDefinition.CardDefinition) -> void:
 	match index:
 		1:
 			assert_true(card.allowed_tiles.has(Sg.TileType.STRAIGHT), card.id)

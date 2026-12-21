@@ -501,11 +501,17 @@ func _ensure_card_fixtures() -> void:
 		file.close()
 
 
+func _remove_card_fixtures() -> void:
+	for path: String in CARD_FIXTURE_FILES.keys():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
 func _new_scene(paths: Array) -> SgPlayScene:
 	_ensure_card_fixtures()
 	var scene: SgPlayScene = SceneResource.instantiate()
 	add_child_auto_free(scene)
 	scene.initialize_for_paths(paths)
+	_remove_card_fixtures()
 	return scene
 
 

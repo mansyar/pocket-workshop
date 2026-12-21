@@ -409,9 +409,19 @@ const FIXTURE_JSON: Dictionary = {
 
 
 func _controller(paths: Array = [], validator: Callable = Callable()) -> SgPlayController:
-	if paths.is_empty():
+	var uses_fixtures: bool = paths.is_empty()
+	if uses_fixtures:
 		paths = _fixture_paths()
-	return ControllerScript.new(paths, validator)
+	var controller: SgPlayController = ControllerScript.new(paths, validator)
+	if uses_fixtures:
+		_remove_fixture_files()
+	return controller
+
+
+func _remove_fixture_files() -> void:
+	for name: String in FIXTURE_NAMES:
+		var path: String = "user://sg_controller_%s.json" % name
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 func _fixture_paths() -> Array[String]:
