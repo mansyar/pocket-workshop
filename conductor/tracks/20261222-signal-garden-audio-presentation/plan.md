@@ -16,11 +16,16 @@
 - **Covers:** FR-1, FR-2, FR-3, FR-4, NFR-1, NFR-2, NFR-6, NFR-7, AC-1, AC-2, AC-3
 - **Touches:** `tools/audio/**`, `assets/audio/**`, `export_presets.cfg`, `tests/test_audio_kit.gd`, `tests/test_export_presets.gd`, `CREDITS.md`, `conductor/tech-stack.md`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Build the reproducible local audio synthesis script and generate all nine assets** — covers: FR-1, FR-2, FR-3, NFR-1, NFR-2
-- [ ] **P1.T2: Add audio asset validation and export-hygiene tests; exclude `tools/` from exports** — covers: FR-1, FR-2, NFR-2, NFR-6
-- [ ] **P1.T3: Record audio provenance in `CREDITS.md` and update the audio pipeline in `tech-stack.md`** — covers: FR-4, NFR-1, NFR-7, AC-3
+- [x] **P1.T1: Build the reproducible local audio synthesis script and generate all nine assets** — covers: FR-1, FR-2, FR-3, NFR-1, NFR-2
+- [x] **P1.T2: Add audio asset validation and export-hygiene tests; exclude `tools/` from exports** — covers: FR-1, FR-2, NFR-2, NFR-6
+- [x] **P1.T3: Record audio provenance in `CREDITS.md` and update the audio pipeline in `tech-stack.md`** — covers: FR-4, NFR-1, NFR-7, AC-3
+
+**Result:** verified
+**Checkpoint:** 0039d70
+**Evidence:** conductor/tracks/20261222-signal-garden-audio-presentation/verification/phase-1.md
+**Note:** AC-3's `CREDITS.md` portion is verified in this phase; the `conductor/tech-stack.md` audio-pipeline update is deferred to the primary doc sync before review per the state-ownership guard and is covered with FR-19 in Phase 4.
 
 ## Phase 2: AudioDirector cue playback, ambient and pulse hum
 

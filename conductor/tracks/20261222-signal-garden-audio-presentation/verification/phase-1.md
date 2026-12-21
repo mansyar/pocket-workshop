@@ -79,3 +79,12 @@ the `pulse_hum` seam step does not exceed a normal sample step.
 - Programmatic direction checks embedded in synthesis: `invalid` is two low-passed low rounded bumps at -4 dBFS (no buzzer); `pulse_hum` is a 1.000 s whole-cycle periodic hum at -8 dBFS; `card_complete` is a warm G4–C5–E5–G5 bell phrase at -2 dBFS; ambient master sits at -10 dBFS below SFX ceilings. Human listening sign-off remains the documented workflow manual exception (to be recorded before MVP sign-off).
 - Conductor state-ownership: this phase intentionally makes no diff to any file under `conductor/**` other than this evidence report; `conductor/tech-stack.md` is restored to phase base and its audio-pipeline update (Python 3.13 + numpy/scipy + ffmpeg, nine assets present, runtime playback in Phase 2) is handed to the primary for doc sync.
 - No edits were made to other Conductor state files or product docs; non-Conductor changes stay within Phase 1's Touches plus the allowed evidence/hash artifacts.
+
+## Primary verification
+
+- **Primary agent independent verification — 2026-12-22**
+- Guard: `ok: true`; working tree clean; no state or secret violations; `tests/test_audio_kit.gd.uid` accepted as the reported companion UID.
+- Command: `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
+- Exit code: 0
+- Result: format/lint passed; 390/390 tests passed; 95.8% line coverage / 88.9% branch coverage; headless import clean.
+- Acceptance: AC-1 and AC-2 verified. AC-3's `CREDITS.md` portion (`c44330a`) is verified; the `conductor/tech-stack.md` portion is deferred to the primary doc sync before review (state-ownership guard) and tracked with FR-19 in Phase 4.
