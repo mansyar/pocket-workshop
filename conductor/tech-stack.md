@@ -1,0 +1,114 @@
+# Technology Stack
+
+## Summary
+Pocket Workshop is a small, dependency-light Godot 4.8 project using typed GDScript, pixel-art assets authored through the `px` MCP pipeline, original/CC0 audio, JSON data files, `gd-tools` for testing/linting/coverage, and GitHub Actions for PR verification.
+
+## Languages & Runtimes
+- **Language:** GDScript only, typed where practical.
+- **Engine:** Godot `4.8.stable.mono.official` (installed .NET build; C#/.NET is not used).
+- **Renderer:** Compatibility renderer for broad Android support and simple 2D pixel rendering.
+- **Targets:** Windows x86_64 desktop; Android 10+ (API 29), arm64-v8a, landscape phones and tablets.
+- **No .NET runtime, Node.js, or native extensions** in the project.
+
+## Engine & Project Settings
+- **Resolution:** 640×360 base viewport, landscape 16:9, nearest-neighbor texture filtering, integer-friendly scaling, safe-area margins on Android.
+- **Desktop presentation:** start in **borderless fullscreen** at the monitor's native resolution (`WINDOW_MODE_FULLSCREEN`, project setting `display/window/size/mode=3`). This is non-exclusive fullscreen: no border, alt-tab friendly, no display-mode switch.
+- **Scaling:** preserve the 16:9 640×360 playfield with nearest-neighbor scaling; letterbox on non-16:9 displays instead of stretching. Integer scale where the display allows it.
+- **Windowed toggle:** `F11` / `Alt+Enter` switches between borderless fullscreen and a resizable **1280×720** window; the chosen mode is saved in settings.
+- **Input:** mouse and keyboard on Windows; touch on Android; no gamepad requirement for the MVP.
+- **Android export:** immersive landscape orientation, API 29 minimum, arm64-v8a, debug APK for MVP verification; release signing is a human-only local step.
+- **Pin:** Godot `4.8-stable` for the MVP; no engine upgrades during tracks.
+
+## Libraries, Addons & Tooling
+- **Runtime dependencies:** none beyond Godot and first-party project code.
+- **Test/coverage/lint/format:** `gd-tools` CLI `1.0.0` with its native test/coverage addon; `gdtoolkit` `4.8.0` (`gdlint`, `gdformat`) underneath.
+- **Art:** `px` MCP tools exposed to the agent host. Recipes are committed; no `px` CLI is required.
+- **Audio:** jsfxr/Bfxr for original synthesized SFX; Audacity for trimming/normalizing; optional CC0 or generated ambient loop.
+- **Version control / GitHub:** Git, GitHub CLI `2.103.0`, GitHub Actions.
+- **No GUT, GdUnit4, or other third-party Godot test/e2e addons.**
+
+## Art & Audio Pipeline
+- **Source of truth for art:** `px` recipes under `art/recipes/`; rendered PNGs/spritesheets under `assets/art/`.
+- **Visual baseline:** 32×32 tiles, 640×360 composition, 16–24 color cozy palette, nearest-neighbor.
+- **UI/HUD construction:** custom Godot `Theme` plus `px`-authored 9-slice panels, icons, and controls; open-licensed pixel font recorded in `CREDITS.md`. **No stock Godot controls or default theme in playable builds.** UI/HUD must feel like part of the garden world, not generic placeholder chrome.
+- **Audio storage:** 16-bit mono WAV for short SFX; OGG Vorbis for ambient; separate SFX and Ambient buses.
+- **Attribution:** `CREDITS.md` maintained from day one for every third-party asset and tool.
+
+## Data & Schemas
+- **Card and postcard definitions:** readable JSON under `games/signal_garden/data/`, validated by schema/consistency tests.
+- **Tile and simulation rules:** typed GDScript modules under `games/signal_garden/core/`.
+- **Profile save:** versioned JSON at `user://profile.json`, with `schema_version`, profile/settings, and a namespaced `games.signal_garden` section; atomic writes and migration helpers.
+- **Art metadata:** px-rendered `.sheet.meta.json` files kept beside exported spritesheets where useful.
+
+## Repository Layout
+```
+project.godot
+autoload/                     # shared save/settings/audio/scene routing
+common/                       # shared UI theme, helpers, tests
+games/signal_garden/
+  core/                       # simulation, tile rules, card validators, save schema
+  ui/                         # scenes, HUD, visual feedback
+  data/cards/                 # JSON card definitions
+  data/postcards/             # JSON postcard metadata
+art/recipes/                  # px source recipes
+assets/art/                   # imported PNGs / spritesheets
+assets/audio/                 # SFX and ambient files
+tests/                        # gd-tools native test suites
+.github/workflows/            # CI
+conductor/                    # project context and standards
+build/                        # local export artifacts (ignored)
+```
+
+## Verification, Testing & Coverage
+- **Fast local loop:** `gd-tools test --changed`, `gd-tools format`, `gd-tools lint`.
+- **Full verification gate:**
+  1. `gd-tools check --skip-test` — format check + lint
+  2. `gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered` — native tests + coverage gate
+  3. `godot --headless --path . --import` / load smoke check once the project exists
+  4. Manual visual check on Windows and Android for layout, touch targets, UI/HUD quality, and audio
+- **Coverage scope:** 80% line / 70% branch on core logic — signal simulation, tile rules, card validation, and save serialization. UI and scene glue are excluded via `gd-tools.toml` `coverage.exclude`.
+- **Art checks:** `px_validate` on changed recipes; `px_render` review; `px_inspect`/`px_histogram` where useful. UI/HUD is checked against the custom-theme rule before a phase is accepted.
+- **Retry policy:** one automatic retry for an environment/flake failure, then diagnose.
+
+## CI, Hosting & Deployment
+- **Repo:** public GitHub repo `mansyar/pocket-workshop` (`https://github.com/mansyar/pocket-workshop`).
+- **PR flow:** feature/track branch → PR to `main`; required CI check; no direct pushes to `main`; `main` protected after the first push and first CI run.
+- **CI:** `.github/workflows/ci.yml` on `pull_request` and `push` to `main`, running the full gate on `ubuntu-latest` with Python 3.13, `gd-tools==1.0.0`, and Godot 4.8 stable headless Linux. It activates once `project.godot` exists.
+- **Builds:** Windows and Android debug APK exports in GitHub Actions when export presets exist; release Android signing stays local/human-only. Local builds remain available on this machine.
+- **Hosting:** no runtime server, database, or external service. Distribution artifacts are CI/local build files for now.
+- **Secrets:** only standard `GITHUB_TOKEN` in CI; no runtime secrets.
+
+## Local Development Environment
+- **Host:** Windows, native (no containers).
+- **Godot:** `4.8.stable.mono.official` at `C:\Godot\godot.exe`; `GODOT_BIN` set. Previous `4.7.2` .NET install backed up at `C:\Godot\backup-4.7.2.stable.mono`.
+- **Android:** Android SDK at `C:\Users\Ansyar\AppData\Local\Android\Sdk`, JDK 21 at `JAVA_HOME`, debug keystore configured in Godot editor settings.
+- **Python:** 3.13.5 with `gd-tools 1.0.0` and `gdtoolkit 4.8.0`.
+- **Art:** `px` MCP tools available in the agent host.
+- **Notable local detail:** `adb` is not on PATH; use the SDK's `platform-tools` path or add it to PATH for device testing.
+
+## Licensing, Compliance & Cost
+- **Source code:** MIT — `LICENSE`.
+- **Original art/audio:** CC BY 4.0 — `LICENSE-ASSETS`.
+- **Third-party assets/tools:** CC0/OFL/other licenses recorded in `CREDITS.md`; no unlicensed assets.
+- **Cost:** $0 required spend; public GitHub repo and free GitHub Actions minutes.
+- **Team skills:** solo developer; GDScript and Godot 2D focus; no dedicated artist.
+- **Privacy:** fully offline at runtime; no data collection; no ads/analytics/accounts.
+
+## Rejected Alternatives
+- **Godot 4.7.2:** superseded by the installed 4.8 stable.
+- **C#/.NET:** unnecessary for a small 2D game; adds export and iteration overhead.
+- **GUT/GdUnit4/custom test harness:** replaced by the `gd-tools` native test and coverage workflow.
+- **Godot Resources / ConfigFile for cards:** JSON chosen for readability, diffability, and headless validation.
+- **Web or desktop-only focus:** both Windows and Android are required MVP targets.
+- **Backend, accounts, analytics, ad SDKs:** unnecessary and conflict with the offline, all-ages scope.
+- **Aseprite/LibreSprite/paid asset packs as primary pipeline:** `px` MCP is the primary art tool; CC0 fallback only with attribution.
+- **Stock Godot UI:** conflicts with the requirement that the UI/HUD feel like part of the game.
+
+## Upgrade & Maintenance Policy
+- Pin Godot **4.8 stable** for the entire MVP. No engine upgrades mid-track; review upgrades only after MVP sign-off.
+- Pin `gd-tools 1.0.0` and `gdtoolkit 4.8.0` in development/CI setup.
+- Treat `px` recipes and JSON data schemas as versioned source artifacts.
+
+## Open Questions & Assumptions
+- **No unresolved stack questions.**
+- Assumptions: CI verification runs on Ubuntu; Windows/Android export jobs will be finalized once export presets exist; UI look-and-feel metaphors and pixel font choice are settled in `product-guidelines.md`; `gd-tools init` will be run in the first implementation track to deploy its addon and configuration.
