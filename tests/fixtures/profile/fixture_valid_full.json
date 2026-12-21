@@ -12,7 +12,27 @@
 			"unlocked_postcards": ["postcard_01", "postcard_02", "postcard_01", 5, "   "],
 			"last_mode": "sandbox",
 			"last_card_id": "  card_03  ",
-			"sandbox": {"seed": 7, "notes": {"draft": true}},
+			"sandbox": {
+				"seed": "crossroads",
+				"tiles": [
+					{
+						"x": 2,
+						"y": 2,
+						"type": "filter",
+						"rotation": 1,
+						"valve_open": true,
+						"filter_channel": "light"
+					},
+					{
+						"x": 4,
+						"y": 4,
+						"type": "valve",
+						"rotation": 2,
+						"valve_open": false,
+						"filter_channel": "water"
+					}
+				]
+			},
 			"unknown_progress": "ignored"
 		},
 		"other_game": {"anything": true}

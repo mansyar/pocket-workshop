@@ -2227,7 +2227,7 @@ func test_garden_shed_nav_esc_back_pause_resume_cancel_and_reset_flow() -> void:
 	assert_eq(scene.controller.undo_depth(), 0)
 	assert_true(store.get_completed_cards().is_empty())
 	assert_true(store.get_unlocked_postcards().is_empty())
-	assert_true(store.get_sandbox().is_empty())
+	assert_eq(store.get_sandbox(), {"seed": "blank", "tiles": []})
 	assert_eq(store.get_last_mode(), "cards")
 	assert_eq(store.get_last_card_id(), "fixture_01_valve")
 

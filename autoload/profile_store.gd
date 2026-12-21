@@ -13,6 +13,7 @@ signal progress_changed
 
 const ProfileSchemaCore := preload("res://common/core/profile_schema.gd")
 const SgState := preload("res://games/signal_garden/core/sg_profile_state.gd")
+const SgSandbox := preload("res://games/signal_garden/core/sg_sandbox_state.gd")
 
 const DEFAULT_PROFILE_PATH: String = "user://profile.json"
 const BACKUP_SUFFIX: String = ".bak"
@@ -166,12 +167,34 @@ func get_sandbox() -> Dictionary:
 	var sandbox: Variant = _profile["games"]["signal_garden"]["sandbox"]
 	if sandbox is Dictionary:
 		return (sandbox as Dictionary).duplicate(true)
-	return {}
+	return SgSandbox.defaults()
 
 
 func set_sandbox(sandbox: Dictionary) -> void:
 	var candidate: Dictionary = _profile.duplicate(true)
-	candidate["games"]["signal_garden"]["sandbox"] = sandbox
+	candidate["games"]["signal_garden"]["sandbox"] = SgSandbox.normalize(sandbox)
+	_commit_candidate(candidate, false, true)
+
+
+func get_sandbox_seed() -> String:
+	return str(_profile["games"]["signal_garden"]["sandbox"]["seed"])
+
+
+func get_sandbox_tiles() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var sandbox: Dictionary = _profile["games"]["signal_garden"]["sandbox"]
+	for tile: Variant in sandbox["tiles"]:
+		if tile is Dictionary:
+			result.append((tile as Dictionary).duplicate(true))
+	return result
+
+
+## Normalizes and persists an explicit Sandbox layout (an empty array is authoritative).
+func set_sandbox_layout(seed: String, tiles: Array) -> void:
+	var candidate: Dictionary = _profile.duplicate(true)
+	candidate["games"]["signal_garden"]["sandbox"] = SgSandbox.normalize(
+		{"seed": seed, "tiles": tiles}
+	)
 	_commit_candidate(candidate, false, true)
 
 

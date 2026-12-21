@@ -6,6 +6,7 @@ extends GdToolsTest
 const ProfileStoreScript := preload("res://autoload/profile_store.gd")
 const ProfileSchemaCore := preload("res://common/core/profile_schema.gd")
 const SgState := preload("res://games/signal_garden/core/sg_profile_state.gd")
+const SgSandbox := preload("res://games/signal_garden/core/sg_sandbox_state.gd")
 
 const TEST_PATH: String = "user://profile_store_test.json"
 const FIXTURE_DIR_PATH: String = "res://tests/fixtures/profile"
@@ -52,7 +53,10 @@ func test_new_store_defaults_and_missing_file_load() -> void:
 	assert_eq(fresh.get_unlocked_postcards(), [])
 	assert_eq(fresh.get_last_mode(), "cards")
 	assert_eq(fresh.get_last_card_id(), "")
-	assert_eq(fresh.get_sandbox(), {})
+	assert_eq(fresh.get_sandbox(), {"seed": "blank", "tiles": []})
+	assert_eq(fresh.get_sandbox_seed(), "blank")
+	assert_eq(fresh.get_sandbox_tiles(), [] as Array[Dictionary])
+	assert_eq(typeof(fresh.get_sandbox_tiles()), TYPE_ARRAY)
 	assert_false(FileAccess.file_exists(TEST_PATH))
 	assert_false(FileAccess.file_exists(TEST_PATH + ".bak"))
 	assert_false(FileAccess.file_exists(TEST_PATH + ".tmp"))
@@ -85,7 +89,49 @@ func test_round_trip_settings_progress_and_atomic_save() -> void:
 	store.record_card_complete("card_01", "postcard_01")
 	store.record_card_complete("card_02", "postcard_02")
 	store.set_last_active("sandbox", "  card_02  ")
-	store.set_sandbox({"seed": 7, "notes": {"draft": true}})
+	var expected_sandbox: Dictionary = {
+		"seed": "crossroads",
+		"tiles":
+		[
+			{
+				"x": 2,
+				"y": 2,
+				"type": "filter",
+				"rotation": 1,
+				"valve_open": true,
+				"filter_channel": "light",
+			},
+			{
+				"x": 4,
+				"y": 4,
+				"type": "valve",
+				"rotation": 2,
+				"valve_open": false,
+				"filter_channel": "water",
+			},
+		],
+	}
+	(
+		store
+		. set_sandbox(
+			{
+				"seed": "crossroads",
+				"unknown": "drop",
+				"tiles":
+				[
+					{
+						"x": 4,
+						"y": 4,
+						"type": "valve",
+						"rotation": 2,
+						"valve_open": false,
+						"filter_channel": "water",
+					},
+					{"x": 2, "y": 2, "type": "filter", "rotation": 1, "filter_channel": "light"},
+				],
+			}
+		)
+	)
 	assert_true(FileAccess.file_exists(TEST_PATH))
 	assert_false(FileAccess.file_exists(TEST_PATH + ".tmp"))
 	assert_false(FileAccess.file_exists(TEST_PATH + ".bak"))
@@ -115,7 +161,7 @@ func test_round_trip_settings_progress_and_atomic_save() -> void:
 	assert_eq(saved_state["unlocked_postcards"], ["postcard_01", "postcard_02"])
 	assert_eq(saved_state["last_mode"], "sandbox")
 	assert_eq(saved_state["last_card_id"], "card_02")
-	assert_eq(saved_state["sandbox"], {"seed": 7, "notes": {"draft": true}})
+	assert_eq(saved_state["sandbox"], expected_sandbox)
 	assert_eq(first_text, ProfileSchemaCore.serialize(parsed.profile))
 	var second: Variant = _new_store()
 	assert_true(second.load_profile())
@@ -131,14 +177,21 @@ func test_round_trip_settings_progress_and_atomic_save() -> void:
 	assert_eq(second.get_unlocked_postcards(), ["postcard_01", "postcard_02"])
 	assert_eq(second.get_last_mode(), "sandbox")
 	assert_eq(second.get_last_card_id(), "card_02")
-	assert_eq(second.get_sandbox(), {"seed": 7, "notes": {"draft": true}})
+	assert_eq(second.get_sandbox(), expected_sandbox)
+	assert_eq(second.get_sandbox_seed(), "crossroads")
+	assert_eq(second.get_sandbox_tiles(), expected_sandbox["tiles"])
 	assert_true(second.save_profile())
 	assert_eq(_read_text(TEST_PATH), first_text, "re-save must be byte-stable")
 	var exposed: Dictionary = second.get_profile()
 	exposed["settings"]["audio"]["master"] = 0.0
 	exposed["games"]["signal_garden"]["completed_cards"].append("hacked")
+	exposed["games"]["signal_garden"]["sandbox"]["tiles"][0]["x"] = 99
 	assert_eq(second.get_master_volume(), 0.35, "get_profile must return a deep copy")
 	assert_eq(second.get_completed_cards(), ["card_01", "card_02"])
+	assert_eq(second.get_sandbox(), expected_sandbox)
+	var exposed_tiles: Array[Dictionary] = second.get_sandbox_tiles()
+	exposed_tiles[0]["x"] = 99
+	assert_eq(second.get_sandbox_tiles(), expected_sandbox["tiles"])
 	second.set_muted(false)
 	var third: Variant = _new_store()
 	assert_true(third.load_profile())
@@ -226,7 +279,33 @@ func test_valid_fixture_loads_and_saves_canonically() -> void:
 	assert_eq(store.get_unlocked_postcards(), ["postcard_01", "postcard_02"])
 	assert_eq(store.get_last_mode(), "sandbox")
 	assert_eq(store.get_last_card_id(), "card_03")
-	assert_eq(store.get_sandbox(), {"seed": 7, "notes": {"draft": true}})
+	assert_eq(
+		store.get_sandbox(),
+		{
+			"seed": "crossroads",
+			"tiles":
+			[
+				{
+					"x": 2,
+					"y": 2,
+					"type": "filter",
+					"rotation": 1,
+					"valve_open": true,
+					"filter_channel": "light",
+				},
+				{
+					"x": 4,
+					"y": 4,
+					"type": "valve",
+					"rotation": 2,
+					"valve_open": false,
+					"filter_channel": "water",
+				},
+			],
+		}
+	)
+	assert_eq(store.get_sandbox_seed(), "crossroads")
+	assert_eq(store.get_sandbox_tiles().size(), 2)
 	assert_true(store.save_profile())
 	var saved_text: String = _read_text(TEST_PATH)
 	assert_false(saved_text.contains("unknown"))
@@ -284,10 +363,13 @@ func test_signals_and_autosave_on_every_mutation() -> void:
 	assert_eq(_progress_signals, 2)
 	assert_eq(_profile_signals, 9)
 	assert_eq(_disk_profile()["games"]["signal_garden"]["last_mode"], "sandbox")
-	store.set_sandbox({"seed": 3})
+	store.set_sandbox({"seed": "two_brooks"})
 	assert_eq(_progress_signals, 3)
 	assert_eq(_profile_signals, 10)
-	assert_eq(_disk_profile()["games"]["signal_garden"]["sandbox"], {"seed": 3})
+	assert_eq(
+		_disk_profile()["games"]["signal_garden"]["sandbox"],
+		SgSandbox.default_for_seed("two_brooks")
+	)
 	store.reset_progress()
 	assert_eq(_progress_signals, 4)
 	assert_eq(_profile_signals, 11)
@@ -340,6 +422,104 @@ func test_setter_normalization_and_invalid_inputs() -> void:
 	assert_eq(progress_store.get_last_card_id(), "")
 	assert_eq(_disk_profile()["games"]["signal_garden"]["last_mode"], "sandbox")
 	assert_eq(_disk_profile()["games"]["signal_garden"]["last_card_id"], "")
+
+
+func test_sandbox_accessors_normalize_autosave_and_emit_signals() -> void:
+	var store: Variant = _new_store()
+	_connect_counts(store)
+	store.set_sandbox({"seed": "two_brooks"})
+	assert_eq(store.get_sandbox_seed(), "two_brooks")
+	assert_eq(store.get_sandbox_tiles(), SgSandbox.default_for_seed("two_brooks")["tiles"])
+	assert_eq(_progress_signals, 1)
+	assert_eq(_profile_signals, 1)
+	assert_eq(_disk_profile()["games"]["signal_garden"]["sandbox"], store.get_sandbox())
+	(
+		store
+		. set_sandbox_layout(
+			"quiet_corner",
+			[
+				{"x": 4, "y": 4, "type": "gate", "extra": "drop"},
+				"bad entry",
+				{"x": 2, "y": 2, "type": "valve", "rotation": 3, "valve_open": false},
+				{"x": 2, "y": 2, "type": "elbow"},
+				{"x": 2, "y": 3, "type": "straight"},
+				{"x": -1, "y": 0, "type": "straight"},
+			]
+		)
+	)
+	var expected_quiet: Dictionary = {
+		"seed": "quiet_corner",
+		"tiles":
+		[
+			{
+				"x": 2,
+				"y": 2,
+				"type": "valve",
+				"rotation": 3,
+				"valve_open": false,
+				"filter_channel": "water",
+			},
+			{
+				"x": 4,
+				"y": 4,
+				"type": "gate",
+				"rotation": 0,
+				"valve_open": true,
+				"filter_channel": "water",
+			},
+		],
+	}
+	assert_eq(store.get_sandbox(), expected_quiet)
+	assert_eq(_progress_signals, 2)
+	assert_eq(_profile_signals, 2)
+	assert_eq(_disk_profile()["games"]["signal_garden"]["sandbox"], expected_quiet)
+	var exposed_tiles: Array[Dictionary] = store.get_sandbox_tiles()
+	exposed_tiles[0]["x"] = 99
+	assert_eq(store.get_sandbox(), expected_quiet, "get_sandbox_tiles must be a deep copy")
+	store.set_sandbox_layout("quiet_corner", expected_quiet["tiles"].duplicate(true))
+	assert_eq(_progress_signals, 2, "equal layout must not emit signals")
+	assert_eq(_profile_signals, 2)
+	store.set_sandbox({"seed": "quiet_corner", "tiles": []})
+	assert_eq(store.get_sandbox(), {"seed": "quiet_corner", "tiles": []})
+	assert_eq(store.get_sandbox_tiles(), [] as Array[Dictionary])
+	assert_eq(_progress_signals, 3)
+	assert_eq(_profile_signals, 3)
+	store.set_sandbox({"seed": 7, "notes": {"draft": true}})
+	assert_eq(store.get_sandbox(), {"seed": "blank", "tiles": []})
+	assert_eq(_progress_signals, 4)
+	assert_eq(_profile_signals, 4)
+	store.set_sandbox({"seed": 7})
+	assert_eq(_progress_signals, 4, "normalized default must not emit signals")
+	assert_eq(_profile_signals, 4)
+	store.set_sandbox_layout("unknown_seed", [{"x": 1, "y": 1, "type": "straight"}])
+	assert_eq(store.get_sandbox(), {"seed": "blank", "tiles": []})
+	assert_eq(_progress_signals, 4)
+	assert_eq(_profile_signals, 4)
+	store.set_sandbox_layout("blank", [{"x": 0, "y": 0, "type": "elbow", "rotation": 2}])
+	var expected_blank: Dictionary = {
+		"seed": "blank",
+		"tiles":
+		[
+			{
+				"x": 0,
+				"y": 0,
+				"type": "elbow",
+				"rotation": 2,
+				"valve_open": true,
+				"filter_channel": "water",
+			}
+		],
+	}
+	assert_eq(store.get_sandbox(), expected_blank)
+	assert_eq(store.get_sandbox_seed(), "blank")
+	assert_eq(store.get_sandbox_tiles(), expected_blank["tiles"])
+	assert_eq(_progress_signals, 5)
+	assert_eq(_profile_signals, 5)
+	assert_eq(_settings_signals, 0)
+	var reopened: Variant = _new_store()
+	assert_true(reopened.load_profile())
+	assert_eq(reopened.get_sandbox(), expected_blank)
+	assert_eq(_disk_profile()["games"]["signal_garden"]["sandbox"], expected_blank)
 
 
 func test_record_card_complete_idempotent_order_and_persistence() -> void:
@@ -402,6 +582,22 @@ func test_reset_progress_clears_progress_and_preserves_settings() -> void:
 	store.record_card_complete("card_b", "postcard_b")
 	store.set_last_active("sandbox", "card_b")
 	store.set_sandbox({"seed": 42, "note": "keep out of settings"})
+	(
+		store
+		. set_sandbox_layout(
+			"crossroads",
+			[
+				{
+					"x": 2,
+					"y": 2,
+					"type": "filter",
+					"rotation": 1,
+					"valve_open": true,
+					"filter_channel": "light",
+				}
+			]
+		)
+	)
 	_connect_counts(store)
 	store.reset_progress()
 	assert_eq(_progress_signals, 1)
@@ -411,7 +607,9 @@ func test_reset_progress_clears_progress_and_preserves_settings() -> void:
 	assert_eq(store.get_unlocked_postcards(), [])
 	assert_eq(store.get_last_mode(), "cards")
 	assert_eq(store.get_last_card_id(), "")
-	assert_eq(store.get_sandbox(), {})
+	assert_eq(store.get_sandbox(), {"seed": "blank", "tiles": []})
+	assert_eq(store.get_sandbox_seed(), "blank")
+	assert_eq(store.get_sandbox_tiles().size(), 0)
 	assert_eq(store.get_master_volume(), 0.25)
 	assert_eq(store.get_sfx_volume(), 0.5)
 	assert_eq(store.get_ambient_volume(), 0.75)

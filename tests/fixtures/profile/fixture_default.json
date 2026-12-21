@@ -4,7 +4,10 @@
 			"completed_cards": [],
 			"last_card_id": "",
 			"last_mode": "cards",
-			"sandbox": {},
+			"sandbox": {
+				"seed": "blank",
+				"tiles": []
+			},
 			"unlocked_postcards": []
 		}
 	},
