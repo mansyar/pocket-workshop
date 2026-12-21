@@ -1,0 +1,235 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.8-stable
+  GODOT_TEMPLATE_VERSION: 4.8.stable
+  GD_TOOLS_CLI_VERSION: 1.0.0
+  GDTOOLKIT_VERSION: 4.8.0
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned gd-tools
+        run: >-
+          python -m pip install
+          "gd-tools-cli==${GD_TOOLS_CLI_VERSION}"
+          "gdtoolkit==${GDTOOLKIT_VERSION}"
+
+      - name: Install Godot 4.8 stable (Linux)
+        run: |
+          set -euo pipefail
+          godot_dir="$RUNNER_TEMP/godot"
+          mkdir -p "$godot_dir" "$HOME/.local/bin"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$godot_dir"
+          install -m 0755 "$godot_dir/Godot_v${GODOT_VERSION}_linux.x86_64" "$HOME/.local/bin/godot"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Verify tool versions
+        run: |
+          set -euo pipefail
+          gd-tools --version
+          godot --version
+
+      - name: Restore gd-tools scaffolding
+        run: gd-tools doctor --fix
+
+      - name: Check formatting
+        run: gd-tools format --check
+
+      - name: Lint
+        run: gd-tools lint
+
+      - name: Run tests with coverage gate
+        run: gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered
+
+      - name: Import project headlessly
+        run: godot --headless --path . --import
+
+      - name: Smoke run
+        run: godot --headless --path . --quit-after 2
+
+  windows-export:
+    name: windows-export
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install Godot 4.8 stable and export templates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $godotDir = Join-Path $env:RUNNER_TEMP 'godot'
+          $templateRoot = Join-Path $env:RUNNER_TEMP 'templates'
+          New-Item -ItemType Directory -Force -Path $godotDir | Out-Null
+
+          $godotZip = Join-Path $env:RUNNER_TEMP 'godot-win64.zip'
+          curl.exe -fsSL -o $godotZip "https://github.com/godotengine/godot-builds/releases/download/$($env:GODOT_VERSION)/Godot_v$($env:GODOT_VERSION)_win64.exe.zip"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Expand-Archive -Path $godotZip -DestinationPath $godotDir -Force
+
+          $tpz = Join-Path $env:RUNNER_TEMP 'export-templates.zip'
+          curl.exe -fsSL -o $tpz "https://github.com/godotengine/godot-builds/releases/download/$($env:GODOT_VERSION)/Godot_v$($env:GODOT_VERSION)_export_templates.tpz"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $sevenZip = Join-Path $env:ProgramFiles '7-Zip\7z.exe'
+          & $sevenZip x $tpz "-o$templateRoot" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $templateDir = Join-Path $env:APPDATA "Godot\export_templates\$($env:GODOT_TEMPLATE_VERSION)"
+          New-Item -ItemType Directory -Force -Path $templateDir | Out-Null
+          Copy-Item -Path (Join-Path $templateRoot 'templates\*') -Destination $templateDir -Recurse -Force
+
+          $godot = Join-Path $godotDir "Godot_v$($env:GODOT_VERSION)_win64_console.exe"
+          "GODOT_BIN=$godot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Verify tool versions and templates
+        shell: pwsh
+        run: |
+          & $env:GODOT_BIN --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $versionFile = Join-Path $env:APPDATA "Godot\export_templates\$($env:GODOT_TEMPLATE_VERSION)\version.txt"
+          if ((Get-Content -Path $versionFile -Raw).Trim() -ne $env:GODOT_TEMPLATE_VERSION) {
+            throw "Unexpected export template version in $versionFile"
+          }
+          Get-Content -Path $versionFile
+
+      - name: Import project headlessly
+        shell: pwsh
+        run: |
+          & $env:GODOT_BIN --headless --path . --import
+          exit $LASTEXITCODE
+
+      - name: Create output directory
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path 'build/windows' | Out-Null
+
+      - name: Export Windows release
+        shell: pwsh
+        run: |
+          & $env:GODOT_BIN --headless --path . --export-release "Windows Desktop" build/windows/PocketWorkshop.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = Get-Item -Path 'build/windows/PocketWorkshop.exe' -ErrorAction Stop
+          "Exported {0} ({1:N0} bytes)" -f $exe.FullName, $exe.Length
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: pocket-workshop-windows-x86_64
+          path: build/windows/PocketWorkshop.exe
+          if-no-files-found: error
+
+  android-export:
+    name: android-export
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Godot 4.8 stable (Linux)
+        run: |
+          set -euo pipefail
+          godot_dir="$RUNNER_TEMP/godot"
+          mkdir -p "$godot_dir" "$HOME/.local/bin"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$godot_dir"
+          install -m 0755 "$godot_dir/Godot_v${GODOT_VERSION}_linux.x86_64" "$HOME/.local/bin/godot"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          "$sdkmanager" --install "platform-tools" "platforms;android-36" "build-tools;36.1.0" "ndk;29.0.14206865" "cmake;3.22.1"
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
+
+      - name: Install Godot export templates
+        run: |
+          set -euo pipefail
+          template_root="$RUNNER_TEMP/templates"
+          template_dir="$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_VERSION}"
+          mkdir -p "$template_root" "$template_dir"
+          curl -fsSL -o "$RUNNER_TEMP/export-templates.tpz" \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/export-templates.tpz" -d "$template_root"
+          mv "$template_root"/templates/* "$template_dir"/
+          test "$(cat "$template_dir/version.txt")" = "${GODOT_TEMPLATE_VERSION}"
+
+      - name: Generate debug keystore and configure Godot editor settings
+        run: |
+          set -euo pipefail
+          keystore_dir="$HOME/.local/share/godot/keystores"
+          settings_dir="$HOME/.config/godot"
+          mkdir -p "$keystore_dir" "$settings_dir"
+          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android \
+            -keystore "$keystore_dir/debug.keystore" -storepass android \
+            -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
+          cat > "$settings_dir/editor_settings-4.8.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "${ANDROID_HOME}"
+          export/android/java_sdk_path = "${JAVA_HOME}"
+          export/android/debug_keystore = "${keystore_dir}/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+          cat "$settings_dir/editor_settings-4.8.tres"
+
+      - name: Verify tool versions
+        run: |
+          set -euo pipefail
+          godot --version
+          java -version
+
+      - name: Import project headlessly
+        run: godot --headless --path . --import
+
+      - name: Create output directory
+        run: mkdir -p build/android
+
+      - name: Export Android debug APK
+        run: godot --headless --path . --export-debug "Android" build/android/PocketWorkshop-debug.apk
+
+      - name: Verify APK exists
+        run: |
+          set -euo pipefail
+          test -s build/android/PocketWorkshop-debug.apk
+          ls -lh build/android/PocketWorkshop-debug.apk
+
+      - name: Upload Android artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: pocket-workshop-android-debug
+          path: build/android/PocketWorkshop-debug.apk
+          if-no-files-found: error

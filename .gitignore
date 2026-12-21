@@ -1,1 +1,4 @@
 .conductor/
+.godot/
+build/
+.gd-tools/

@@ -70,7 +70,7 @@ pr:
   merge_method: "merge"
 agents:
   phase: "inherit"
-  reviewer: "antigravity:gemini-4-neon"
+  reviewer: "antigravity:gemini-helium"
 tower:
   enabled: false
   max_parallel: 3
@@ -226,9 +226,10 @@ is reviewed so gameplay rules cannot be excluded to pass the gate.
 - **Required checks:** the three CI jobs are required gates before merging.
   Enable GitHub branch protection on `main` requiring them once the workflow is
   live; until then this policy is enforced by the workflow.
-- **Release trigger:** pushing a version tag matching `v*` runs the release job,
-  which builds the Windows release zip and Android debug APK and attaches them
-  to a GitHub Release.
+- **Release trigger:** the future manual version-tag (`v*`) release workflow
+  (RM-8) will build the Windows release zip and Android debug APK and attach
+  them to a GitHub Release. It is not part of the foundation track and no tag
+  trigger exists yet.
 
 ### Pass Criteria
 
@@ -324,7 +325,7 @@ Before a phase is accepted:
   `tech-debt`, `conductor`.
 - **Subagent routing:** implementation phases inherit the active session's
   provider/model (`agents.phase: "inherit"`). Code reviews use Antigravity's
-  Gemini Neon (`agents.reviewer: "antigravity:gemini-4-neon"`), validated against
+  Gemini Helium (`agents.reviewer: "antigravity:gemini-helium"`), validated against
   T3 Code capabilities. Per-run user overrides always win.
 - **Control tower:** disabled (`tower.enabled: false`).
 
