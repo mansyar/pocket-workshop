@@ -5,13 +5,14 @@ tinkering toys built in Godot 4.8. Its MVP bench is **Signal Garden**: a
 tile-based logic garden where players route Water and Light channels to make
 flowers bloom.
 
-> **Status: playable Signal Garden with the 20-card progression, local profile,
-> Garden Shed settings, and Postcards scrapbook.** The project boots directly
-> into `res://games/signal_garden/ui/play_scene.tscn` with the shipped 20-card
+> **Status: playable Signal Garden with the 20-card progression, seeded
+> free-play Sandbox, local profile, Garden Shed settings, and Postcards
+> scrapbook.** The project boots directly into
+> `res://games/signal_garden/ui/play_scene.tscn` with the shipped 20-card
 > progression, final hints, postcard metadata, persistent progress/settings,
-> and the Postcards collection; the foundation boot title card is retired.
-> Seeded Sandbox gameplay and persistence, audio assets and cue playback, and
-> final art are not implemented yet; see
+> the Postcards collection, and four playable Sandbox seeds with saved
+> layouts; the foundation boot title card is retired. Audio assets and cue
+> playback, final art, and final playtest/balance are not implemented yet; see
 > [Not yet implemented](#not-yet-implemented).
 
 ## What exists today
@@ -20,8 +21,11 @@ flowers bloom.
   renderer, nearest-neighbour integer scaling, aspect-preserving letterboxing,
   a custom Storybook Garden Theme, and initial `px` gameplay/UI art.
 - A playable Signal Garden screen with a custom-drawn board, tile tray, HUD
-  shell, tick-by-tick Grow playback, Seed Note hint overlay, Cards | Sandbox
-  tabs, and a pure typed `SgPlayController` that owns the gameplay UI logic.
+  shell, tick-by-tick Grow playback, Seed Note hint overlay, playable
+  Cards | Sandbox tabs, and a pure typed `SgPlayController` that owns the
+  gameplay UI logic. Sandbox offers four seeds (Blank plot, Two brooks, Quiet
+  corner, Crossroads), all eight tile types in free play, Clear/Undo, and
+  deterministic Grow playback with no goals or card unlocks.
 - The shipped 20-card schema-v1 progression under
   `games/signal_garden/data/cards/` with final externalized titles, goals, and
   one Seed Note hint per card, plus 20 matching postcard metadata files under
@@ -34,14 +38,16 @@ flowers bloom.
   Android and headless runs.
 - A local, versioned player profile at `user://profile.json` (`schema_version:
   1`) owned by the headless-safe `ProfileStore` autoload: autosaves completed
-  cards, unlocked postcards, last active card/mode, and settings; unreadable or
-  future-version files are preserved as `user://profile.json.bak` and recover
-  to defaults. No board layouts or mid-simulation ticks are saved.
+  cards, unlocked postcards, last active card/mode, Sandbox seed and layout,
+  and settings; unreadable or future-version files are preserved as
+  `user://profile.json.bak` and recover to defaults. The Sandbox layout is
+  saved, while card board layouts and mid-simulation ticks are not.
 - The Garden Shed settings page (always-visible nav button, `Esc`, and Android
   Back) with persisted Master/SFX/Ambient volumes and mute, Reduced Motion and
   Signal Labels toggles, a Windows display mode toggle, and confirmed Reset
   progress. `SFX` and `Ambient` audio buses are wired to the controls; audio
-  files and cue playback arrive in RM-7.
+  files and cue playback arrive in RM-7. Confirmed Reset Progress returns
+  Sandbox to Blank and Cards to Card 1 while keeping all settings.
 - A 20-entry Postcards scrapbook in card order, unlocked by completing each
   linked card, with mini illustrations composed at runtime from existing
   Signal Garden sprites plus title and one-line Big Idea; locked entries show
@@ -49,9 +55,9 @@ flowers bloom.
 - Bundled Pixelify Sans Regular (SIL OFL 1.1) and original `px` art: brand
   seed/sprout motif, application icon, boot splash, 20-colour warm garden
   morning palette, and the initial Signal Garden gameplay/UI art set.
-- A `gd-tools` 1.0.0 harness with 335 unit, scene, and contract tests and an
-  80% line / 70% branch coverage gate; the current suite passes at 96.1% lines
-  and 89.0% branches.
+- A `gd-tools` 1.0.0 harness with 379 unit, scene, and contract tests and an
+  80% line / 70% branch coverage gate; the current suite passes at 95.8% lines
+  and 88.8% branches.
 - Windows Desktop release and Android debug export presets, verified locally;
   exports exclude development-only addons, `tests/` (including card and
   postcard fixtures), art recipes, and Conductor files.
@@ -88,35 +94,59 @@ main scene and boots directly into the first card, First sprout
   note, a Postcards action, and a Next card action that wraps through the 20
   cards; unmet targets, `keep_closed`, and `max_tiles` use gentle
   non-shaming copy.
+- **Sandbox free play:** the Cards | Sandbox tabs switch between the 20-card
+  progression and a goal-free garden without affecting card progress or
+  boards. The Sandbox header shows the current seed's title and one-line note
+  with large Previous seed and Next seed buttons that cycle four built-in
+  seeds in wrapped order: **Blank plot → Two brooks → Quiet corner →
+  Crossroads**. All eight tile types are freely placeable, turnable, and
+  removable, with valve Open/Close, filter Water/Light, and Undo controls.
+  **Clear** removes every placed tile including starter tiles while keeping
+  fixed sources, flowers, and blocked cells; Undo restores the cleared tiles.
+  Grow plays the same deterministic bloom simulation with Pause/Resume and a
+  gentle settled message, but Sandbox has no goals, hints, completion panel,
+  or postcard unlocks. The seed and exact placed-tile layout (rotation, valve,
+  and filter state in row-major order) autosave to the local profile and
+  resume idle on launch when Sandbox was the last active mode. Switching tabs
+  stops active playback while keeping each board as it was.
 - **Shell:** always-visible Cards | Sandbox tabs stop playback when switching,
   alongside always-visible Garden Shed and Postcards nav buttons. `Esc` opens
   the Garden Shed when no overlay is open, and Android Back closes the topmost
-  overlay or opens the Garden Shed instead of quitting. Sandbox opens a
-  designed future-track page with a large return control and preserves the
-  current in-memory board when returning to Cards.
+  overlay or opens the Garden Shed instead of quitting.
 - **Accessibility and input:** visible control equivalents plus keyboard
-  accelerators (`Space` Grow/Pause/Resume, `Ctrl+Z` Undo, `H` Hint, `Esc`
-  Garden Shed), visible keyboard focus, at least 44×44 logical-pixel discrete
-  targets, generous board cell snap, and persisted Reduced Motion and Signal
-  Labels toggles in the Garden Shed (both default off, applied live). All
-  feedback is visual; audio buses and volume/mute controls exist, but there
-  are no audio assets or cue playback yet (RM-7).
+  accelerators on Cards (`Space` Grow/Pause/Resume, `Ctrl+Z` Undo, `H` Hint),
+  `Esc` Garden Shed, visible keyboard focus, at least 44×44 logical-pixel
+  discrete targets, generous board cell snap, and persisted Reduced Motion and
+  Signal Labels toggles in the Garden Shed (both default off, applied live).
+  Sandbox uses its visible Grow/Pause/Resume, Undo, Clear, seed, tray, and
+  board controls with visible focus order. All feedback is visual; audio buses
+  and volume/mute controls exist, but there are no audio assets or cue
+  playback yet (RM-7).
 
 ### Local profile, Garden Shed, and Postcards
 
 - **Versioned profile:** the game keeps progress and settings locally in
   `user://profile.json` with `schema_version: 1`, top-level `settings` and
-  `games.signal_garden` sections, and a reserved empty `sandbox` object for
-  RM-6. `ProfileStore` loads on startup headless-safe, autosaves every change
-  atomically, and recovers missing, unreadable, malformed, or future-version
-  files by starting from defaults; unreadable or future-version originals are
-  kept as `user://profile.json.bak` before rewriting. Invalid settings fall
-  back to defaults and unknown keys are ignored. The profile is local only,
-  and card board layouts or mid-simulation ticks are not saved.
-- **Resume:** first launch lands on Card 1. Later launches reopen the last
-  valid active card and mode (`cards` or `sandbox`); unknown or missing card
-  IDs fall back to Card 1. Switching cards or modes saves the last active
-  position, and every card always starts from its initial board layout.
+  `games.signal_garden` sections, and a `games.signal_garden.sandbox` section
+  holding the active Sandbox seed and placed tiles. `ProfileStore` loads on
+  startup headless-safe, autosaves every change atomically, and recovers
+  missing, unreadable, malformed, or future-version files by starting from
+  defaults; unreadable or future-version originals are kept as
+  `user://profile.json.bak` before rewriting. Invalid settings fall back to
+  defaults, unknown keys are ignored, and invalid, duplicate, out-of-bounds,
+  fixture, or blocked Sandbox tiles are dropped during normalization; legacy
+  or unknown Sandbox data falls back to Blank. The profile is local only.
+  The Sandbox layout is saved, while card board layouts and mid-simulation
+  ticks are not saved.
+- **Resume:** first launch or Reset Progress lands on Card 1. Later launches
+  reopen the last active mode (`cards` or `sandbox`). In Cards, the last valid
+  active card is restored and every card starts from its initial board layout.
+  In Sandbox, the saved seed and exact saved tile layout (including type,
+  rotation, valve, and filter state) are restored, show the Sandbox tab, and
+  resume idle; the saved card position is kept so switching back to Cards
+  resumes that card (falling back to Card 1 if unknown). Switching cards or
+  modes saves the last active position, and every Sandbox layout change
+  autosaves immediately.
 - **Garden Shed:** a custom storybook page reachable from every gameplay
   screen via its always-visible nav button, `Esc`, and Android Back (which
   backs out of the topmost overlay rather than quitting). It offers Master,
@@ -126,10 +156,10 @@ main scene and boots directly into the first card, First sprout
   toggle that also follows `F11` / `Alt+Enter` and is applied at startup
   (hidden and a safe no-op on Android and headless runs); Reset Progress
   behind a confirmation dialog that clears solved cards, unlocked postcards,
-  sandbox state, and last active position while keeping all settings and
-  returning to a fresh Card 1; and Resume/Back actions that return to the
-  same board state. Audio buses and controls are in place, while audio assets,
-  cues, and ambience remain deferred to RM-7.
+  sandbox state, and last active position while keeping all settings,
+  returning Sandbox to Blank and Cards to a fresh Card 1; and Resume/Back
+  actions that return to the same board state. Audio buses and controls are
+  in place, while audio assets, cues, and ambience remain deferred to RM-7.
 - **Postcards scrapbook:** the Postcards page lists all 20 postcards in card
   order. Completing a card unlocks its linked postcard by `postcard_id` and
   shows the "Postcard saved" note on the completion panel as well as a
@@ -223,8 +253,9 @@ and is rendered nearest-neighbour; essential text is never baked into art.
 ### Localization and copy
 
 All player-facing text — UI labels, status/completion copy, error/result
-copy, block reasons, constraint labels, and the 20 cards' title/goal/hint copy
-plus postcard title/Big Idea copy (`CARD_NN_TITLE`, `CARD_NN_GOAL`,
+copy, block reasons, constraint labels, the Sandbox seed titles and one-line
+notes, Clear and Previous/Next seed actions, the 20 cards' title/goal/hint
+copy, and postcard title/Big Idea copy (`CARD_NN_TITLE`, `CARD_NN_GOAL`,
 `CARD_NN_HINT`, `POSTCARD_NN_TITLE`, `POSTCARD_NN_BIG_IDEA`) — resolves from
 Godot translation keys in `common/i18n/sg_strings.csv` compiled to
 `common/i18n/sg_strings.en.translation` (the only registered translation
@@ -276,6 +307,14 @@ randomness:
   `WRONG_SCHEMA_VERSION`, `MISSING_KEY`, `UNKNOWN_KEY`, `WRONG_TYPE`,
   `INVALID_VALUE`) without crashing; JSON integer-valued numbers are normalized
   like the card loader.
+- **Sandbox presets and layout (`SgSandboxPresets`, `SgSandboxState`):** four
+  built-in 7×7 Sandbox presets (`blank`, `two_brooks`, `quiet_corner`,
+  `crossroads`) with fixed sources, flowers, blocked cells, optional starter
+  tiles, all eight tile types allowed, and wrapped next/previous lookups; a
+  pure `{seed, tiles}` layout schema that normalizes deterministic row-major
+  tiles (`x`, `y`, `type`, `rotation`, `valve_open`, `filter_channel`),
+  drops invalid/duplicate/fixture/out-of-bounds/blocked entries, and falls
+  back to Blank for legacy or unknown data.
 - **Test-only fixture cards and postcards:** `tests/fixtures/cards/` and
   `tests/fixtures/postcards/` hold schema version 1 fixtures for development
   and tests only, including integrated loader → board → simulation → validation
@@ -342,14 +381,15 @@ gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 
 ## Verification
 
 - **Automated gate:** the combined command above passes with format and lint
-  clean, 335 tests passing, and 96.1% line coverage / 89.0% branch coverage
+  clean, 379 tests passing, and 95.8% line coverage / 88.8% branch coverage
   against the 80% / 70% gate. `tests/test_sg_cards.gd` is the content contract
   suite for the 20-card inventory/order, schema, progression coverage,
   legal-edit solvability, copy rules, and postcard links, while
   `tests/test_sg_postcard_definition.gd` covers the postcard loader and its
-  fixtures. Additional suites cover the profile schema/state/store, audio
-  director and display shortcuts, Garden Shed page, and Postcards page and
-  illustration composition. The presentation glue scripts
+  fixtures. Additional suites cover the profile schema/state/store, Sandbox
+  presets and layout normalization, controller/scene Sandbox flows, copy
+  audits, audio director and display shortcuts, Garden Shed page, and
+  Postcards page and illustration composition. The presentation glue scripts
   `games/signal_garden/ui/play_scene.gd` and `board_view.gd` are excluded from
   coverage, while `games/signal_garden/ui/play_controller.gd` and the pure
   `games/signal_garden/core/` rules remain measured.
@@ -388,11 +428,11 @@ gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 
   The Android debug APK is signed with the local debug keystore; keystore
   paths and passwords are never committed.
 - **Runtime:** fully offline. The game makes no network calls and keeps
-  progress and settings only in the local `user://profile.json` profile (with
-  a `.bak` recovery copy when an unreadable or future-version file must be
-  preserved). There are no accounts, analytics, ads, or telemetry. Audio buses
-  and volume/mute controls are configured, but there are no audio files or
-  cue playback yet (RM-7).
+  progress, the saved Sandbox layout, and settings only in the local
+  `user://profile.json` profile (with a `.bak` recovery copy when an unreadable
+  or future-version file must be preserved). There are no accounts, analytics,
+  ads, or telemetry. Audio buses and volume/mute controls are configured, but
+  there are no audio files or cue playback yet (RM-7).
 
 ## Project layout
 
@@ -421,7 +461,7 @@ common/ui/              # storybook_theme.tres and warm garden palette
 common/core/            # shared display-preferences and profile-schema logic
 conductor/              # project context, specs, plans, workflow, evidence
 export_presets.cfg      # Windows Desktop release and Android debug presets
-games/signal_garden/core/ # pure headless GDScript core, card/postcard loaders, profile state
+games/signal_garden/core/ # pure headless core, loaders, sandbox presets/layout, profile state
 games/signal_garden/ui/ # play controller, board view, play scene, Garden Shed, Postcards
 games/signal_garden/data/cards/ # 20 schema-v1 card definitions
 games/signal_garden/data/postcards/ # 20 schema-v1 postcard metadata files
@@ -453,18 +493,18 @@ as workflow artifacts.
 
 ## Not yet implemented
 
-The current build ships the 20-card progression, local versioned profile and
-resume, Garden Shed settings, and the Postcards scrapbook. Remaining roadmap
-work (RM-6 through RM-8):
+The current build ships the 20-card progression, seeded free-play Sandbox
+with four presets and saved layouts, local versioned profile and resume,
+Garden Shed settings, and the Postcards scrapbook. Remaining roadmap work
+(RM-7 and RM-8):
 
-- Seeded free-play Sandbox with presets and persistence (RM-6); the profile
-  reserves an empty `sandbox` section until then
 - The final full `px` art kit, synthesized audio/SFX/ambient assets and cue
   playback, final postcard illustration polish, wordmark, and final garden
-  presentation polish (RM-7); audio buses and settings controls already exist
-- Workshop shell (bench registry and shared shell) (RM-8)
-- Cross-platform QA, playtest fixes, the `v*` tag release workflow, and GitHub
-  Release artifacts for v0.1.0 (RM-8)
+  presentation polish (RM-7); audio buses and settings controls already exist,
+  but no audio files or cue playback ship yet
+- Final playtest/balance and progression tuning, the Workshop shell (bench
+  registry and shared shell), cross-platform QA, playtest fixes, the `v*` tag
+  release workflow, and GitHub Release artifacts for v0.1.0 (RM-8)
 
 Development process and quality gates are described in
 [conductor/workflow.md](conductor/workflow.md); product scope is in
