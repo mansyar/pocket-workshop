@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "id": "card_20_grand_bloom",
+  "title_key": "CARD_20_TITLE",
+  "goal_key": "CARD_20_GOAL",
+  "hint": {
+    "text_key": "CARD_20_HINT",
+    "icon": "hint.gate"
+  },
+  "postcard_id": "postcard_20_grand_bloom",
+  "board": {
+    "width": 7,
+    "height": 7,
+    "blocked": [],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 0,
+        "y": 2,
+        "channel": "water",
+        "sides": [
+          "east"
+        ]
+      },
+      {
+        "id": "src_light",
+        "x": 1,
+        "y": 0,
+        "channel": "light",
+        "sides": [
+          "east",
+          "south"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_water_a",
+        "x": 3,
+        "y": 1,
+        "required_channels": [
+          "water"
+        ]
+      },
+      {
+        "id": "flower_light",
+        "x": 1,
+        "y": 1,
+        "required_channels": [
+          "light"
+        ]
+      },
+      {
+        "id": "flower_water_b",
+        "x": 6,
+        "y": 4,
+        "required_channels": [
+          "water"
+        ]
+      },
+      {
+        "id": "flower_sleepy",
+        "x": 0,
+        "y": 4,
+        "required_channels": [
+          "water"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 2,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "valve",
+        "rotation": 1,
+        "locked": false,
+        "state": {
+          "valve_open": false
+        }
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "splitter",
+        "rotation": 2,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "delay",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "type": "bridge",
+        "rotation": 0,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 6,
+        "y": 2,
+        "type": "elbow",
+        "rotation": 2,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 6,
+        "y": 3,
+        "type": "gate",
+        "rotation": 2,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "filter",
+        "rotation": 1,
+        "locked": false,
+        "state": {
+          "filter_channel": "water"
+        }
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "type": "elbow",
+        "rotation": 2,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "type": "straight",
+        "rotation": 0,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "type": "elbow",
+        "rotation": 0,
+        "locked": true,
+        "state": {}
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow",
+    "valve",
+    "splitter",
+    "filter",
+    "delay",
+    "bridge",
+    "gate"
+  ],
+  "bloom_targets": [
+    "flower_water_a",
+    "flower_light",
+    "flower_water_b"
+  ],
+  "max_ticks": 32,
+  "keep_closed": [
+    "flower_sleepy"
+  ]
+}

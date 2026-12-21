@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "id": "card_09_overpass",
+  "title_key": "CARD_09_TITLE",
+  "goal_key": "CARD_09_GOAL",
+  "hint": {
+    "text_key": "CARD_09_HINT",
+    "icon": "hint.bridge"
+  },
+  "postcard_id": "postcard_09_overpass",
+  "board": {
+    "width": 3,
+    "height": 3,
+    "blocked": [],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 0,
+        "y": 1,
+        "channel": "water",
+        "sides": [
+          "east"
+        ]
+      },
+      {
+        "id": "src_light",
+        "x": 1,
+        "y": 0,
+        "channel": "light",
+        "sides": [
+          "south"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_water",
+        "x": 2,
+        "y": 2,
+        "required_channels": [
+          "water"
+        ]
+      },
+      {
+        "id": "flower_light",
+        "x": 1,
+        "y": 2,
+        "required_channels": [
+          "light"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 1,
+        "type": "bridge",
+        "rotation": 0,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "elbow",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow",
+    "valve",
+    "splitter",
+    "filter",
+    "delay",
+    "bridge"
+  ],
+  "bloom_targets": [
+    "flower_water",
+    "flower_light"
+  ],
+  "max_ticks": 24
+}

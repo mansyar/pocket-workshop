@@ -13,9 +13,417 @@ const MISSING_CARD: String = "res://tests/fixtures/cards/does_not_exist.json"
 const MALFORMED_CARD: String = "res://project.godot"
 const CONTROLLER_SOURCE_PATH: String = "res://games/signal_garden/ui/play_controller.gd"
 
+const FIXTURE_NAMES: Array[String] = [
+	"fixture_01_valve",
+	"fixture_02_channels",
+	"fixture_03_gate",
+	"fixture_04_loop",
+]
+const FIXTURE_JSON: Dictionary = {
+	"fixture_01_valve":
+	"""{
+  "schema_version": 1,
+  "id": "fixture_01_valve",
+  "title_key": "CARD_01_TITLE",
+  "goal_key": "CARD_01_GOAL",
+  "hint": {
+    "text_key": "CARD_01_HINT",
+    "icon": "hint.valve"
+  },
+  "postcard_id": "postcard_01_fixture",
+  "board": {
+    "width": 4,
+    "height": 3,
+    "blocked": [],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 0,
+        "y": 1,
+        "channel": "water",
+        "sides": [
+          "east"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_bloom",
+        "x": 3,
+        "y": 1,
+        "required_channels": [
+          "water"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 1,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "valve",
+        "rotation": 1,
+        "locked": false,
+        "state": {
+          "valve_open": false
+        }
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow",
+    "valve",
+    "bridge"
+  ],
+  "bloom_targets": [
+    "flower_bloom"
+  ],
+  "max_ticks": 24
+}""",
+	"fixture_02_channels":
+	"""{
+  "schema_version": 1,
+  "id": "fixture_02_channels",
+  "title_key": "CARD_02_TITLE",
+  "goal_key": "CARD_02_GOAL",
+  "hint": {
+    "text_key": "CARD_02_HINT",
+    "icon": "hint.filter"
+  },
+  "postcard_id": "postcard_02_fixture",
+  "board": {
+    "width": 5,
+    "height": 3,
+    "blocked": [],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 0,
+        "y": 1,
+        "channel": "water",
+        "sides": [
+          "east"
+        ]
+      },
+      {
+        "id": "src_light",
+        "x": 0,
+        "y": 0,
+        "channel": "light",
+        "sides": [
+          "east"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_rainbow",
+        "x": 4,
+        "y": 1,
+        "required_channels": [
+          "water",
+          "light"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 0,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "filter",
+        "rotation": 1,
+        "locked": false,
+        "state": {
+          "filter_channel": "water"
+        }
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "delay",
+        "rotation": 1,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "elbow",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "bridge",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "valve",
+        "rotation": 1,
+        "locked": false,
+        "state": {
+          "valve_open": false
+        }
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow",
+    "bridge",
+    "valve",
+    "delay",
+    "filter"
+  ],
+  "bloom_targets": [
+    "flower_rainbow"
+  ],
+  "max_ticks": 32
+}""",
+	"fixture_03_gate":
+	"""{
+  "schema_version": 1,
+  "id": "fixture_03_gate",
+  "title_key": "CARD_03_TITLE",
+  "goal_key": "CARD_03_GOAL",
+  "hint": {
+    "text_key": "CARD_03_HINT",
+    "icon": "hint.gate"
+  },
+  "postcard_id": "postcard_03_fixture",
+  "board": {
+    "width": 5,
+    "height": 4,
+    "blocked": [
+      {
+        "x": 1,
+        "y": 2
+      }
+    ],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 4,
+        "y": 0,
+        "channel": "water",
+        "sides": [
+          "south",
+          "west"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_bloom",
+        "x": 3,
+        "y": 3,
+        "required_channels": [
+          "water"
+        ]
+      },
+      {
+        "id": "flower_sleepy",
+        "x": 1,
+        "y": 1,
+        "required_channels": [
+          "water"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 3,
+        "y": 0,
+        "type": "elbow",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "elbow",
+        "rotation": 1,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "gate",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow",
+    "splitter",
+    "gate"
+  ],
+  "bloom_targets": [
+    "flower_bloom"
+  ],
+  "keep_closed": [
+    "flower_sleepy"
+  ],
+  "max_tiles": 3,
+  "max_ticks": 32
+}""",
+	"fixture_04_loop":
+	"""{
+  "schema_version": 1,
+  "id": "fixture_04_loop",
+  "title_key": "CARD_04_TITLE",
+  "goal_key": "CARD_04_GOAL",
+  "hint": {
+    "text_key": "CARD_04_HINT",
+    "icon": "hint.splitter"
+  },
+  "postcard_id": "postcard_04_fixture",
+  "board": {
+    "width": 5,
+    "height": 4,
+    "blocked": [
+      {
+        "x": 0,
+        "y": 2
+      }
+    ],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 1,
+        "y": 0,
+        "channel": "water",
+        "sides": [
+          "south"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_bloom",
+        "x": 4,
+        "y": 1,
+        "required_channels": [
+          "water"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 1,
+        "type": "splitter",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "delay",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "splitter",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "elbow",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "bridge",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "elbow",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "elbow",
+    "splitter",
+    "bridge",
+    "delay"
+  ],
+  "bloom_targets": [
+    "flower_bloom"
+  ],
+  "max_ticks": 12
+}""",
+}
+
 
 func _controller(paths: Array = [], validator: Callable = Callable()) -> SgPlayController:
+	if paths.is_empty():
+		paths = _fixture_paths()
 	return ControllerScript.new(paths, validator)
+
+
+func _fixture_paths() -> Array[String]:
+	var paths: Array[String] = []
+	for name: String in FIXTURE_NAMES:
+		var path: String = "user://sg_controller_%s.json" % name
+		var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+		assert_not_null(file)
+		file.store_string(String(FIXTURE_JSON[name]))
+		file.close()
+		paths.append(path)
+	return paths
 
 
 func _initial_valve_closed(board: BoardState) -> bool:
@@ -23,24 +431,30 @@ func _initial_valve_closed(board: BoardState) -> bool:
 	return tile != null and not tile.valve_open
 
 
-func test_default_load_discovers_dev_cards_in_order() -> void:
-	var controller: SgPlayController = _controller()
-	assert_eq(controller.card_count(), 4)
+func test_default_load_discovers_cards_in_order() -> void:
+	var controller: SgPlayController = ControllerScript.new()
+	assert_eq(controller.card_count(), 20)
 	assert_true(controller.has_valid_cards())
 	assert_eq(controller.current_card_index(), 0)
 	assert_not_null(controller.current_card())
 	assert_not_null(controller.board())
-	assert_eq(controller.current_card().id, "dev_01_first_sprout")
+	assert_eq(controller.current_card().id, "card_01_first_sprout")
 	assert_eq(
 		controller.current_card_path(),
-		"res://games/signal_garden/data/cards/dev_01_first_sprout.json"
+		"res://games/signal_garden/data/cards/card_01_first_sprout.json"
 	)
 	assert_false(controller.has_load_errors())
 	assert_null(controller.active_load_error())
 	assert_eq(controller.empty_state_key(), "")
 	assert_null(controller.card_at(-1))
-	assert_null(controller.card_at(4))
-	assert_eq(controller.card_path_at(4), "")
+	assert_null(controller.card_at(20))
+	assert_eq(controller.card_path_at(20), "")
+	var progress_text: String = TranslationServer.translate("SG_LABEL_CARD_PROGRESS")
+	assert_eq(progress_text % [1, controller.card_count()], "Card 1 of 20")
+	assert_true(controller.select_card(19).ok)
+	assert_eq(controller.current_card().id, "card_20_grand_bloom")
+	assert_eq(progress_text % [20, controller.card_count()], "Card 20 of 20")
+	assert_false(controller.has_load_errors())
 
 
 func test_explicit_paths_skip_missing_and_malformed_cards() -> void:
@@ -129,11 +543,13 @@ func test_all_invalid_paths_report_empty_state_without_crashing() -> void:
 
 
 func test_discover_paths_handles_missing_directory_and_filters_json() -> void:
-	assert_eq(ControllerScript.discover_dev_card_paths("res://no/such/cards"), [])
-	var discovered: Array[String] = ControllerScript.discover_dev_card_paths()
-	assert_eq(discovered.size(), 4)
-	for path: String in discovered:
+	assert_eq(ControllerScript.discover_card_paths("res://no/such/cards"), [])
+	var discovered: Array[String] = ControllerScript.discover_card_paths()
+	assert_eq(discovered.size(), 20)
+	for index: int in range(discovered.size()):
+		var path: String = discovered[index]
 		assert_true(path.ends_with(".json"))
+		assert_true(path.get_file().begins_with("card_%02d_" % (index + 1)), path)
 
 
 func test_tab_state_switches_and_rejects_unknown_tabs() -> void:
@@ -1051,7 +1467,7 @@ func test_grow_loop_card_plays_to_max_ticks_then_completes_and_next_wraps() -> v
 	var next: SgPlayController.ActionResult = controller.next_card()
 	assert_true(next.ok)
 	assert_eq(controller.current_card_index(), 0)
-	assert_eq(controller.current_card().id, "dev_01_first_sprout")
+	assert_eq(controller.current_card().id, "fixture_01_valve")
 	assert_false(controller.completion_visible())
 	assert_eq(controller.playback_status(), SgPlayController.PlaybackStatus.IDLE)
 	assert_null(controller.validation())
@@ -1193,7 +1609,7 @@ func test_hint_opens_for_current_card_at_no_cost_and_pauses_playback() -> void:
 	assert_eq(controller.status_key(), SgPlayController.KEY_STATUS_READY)
 	assert_true(controller.toggle_hint().ok)
 	assert_false(controller.hint_open())
-	# Every dev card hint icon is a known token and the current text follows the card.
+	# Every card hint icon is a known token and the current text follows the card.
 	for index: int in range(controller.card_count()):
 		assert_true(controller.select_card(index).ok)
 		var card: SgCardDefinition.CardDefinition = controller.current_card()

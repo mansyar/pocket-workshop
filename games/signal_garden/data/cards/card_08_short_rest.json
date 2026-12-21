@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "id": "card_08_short_rest",
+  "title_key": "CARD_08_TITLE",
+  "goal_key": "CARD_08_GOAL",
+  "hint": {
+    "text_key": "CARD_08_HINT",
+    "icon": "hint.delay"
+  },
+  "postcard_id": "postcard_08_short_rest",
+  "board": {
+    "width": 4,
+    "height": 2,
+    "blocked": [],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 0,
+        "y": 0,
+        "channel": "water",
+        "sides": [
+          "east"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_bloom",
+        "x": 3,
+        "y": 0,
+        "required_channels": [
+          "water"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 0,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "delay",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow",
+    "valve",
+    "splitter",
+    "filter",
+    "delay"
+  ],
+  "bloom_targets": [
+    "flower_bloom"
+  ],
+  "max_ticks": 16
+}

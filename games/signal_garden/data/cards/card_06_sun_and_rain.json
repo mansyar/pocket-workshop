@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "id": "card_06_sun_and_rain",
+  "title_key": "CARD_06_TITLE",
+  "goal_key": "CARD_06_GOAL",
+  "hint": {
+    "text_key": "CARD_06_HINT",
+    "icon": "hint.straight"
+  },
+  "postcard_id": "postcard_06_sun_and_rain",
+  "board": {
+    "width": 5,
+    "height": 2,
+    "blocked": [],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 0,
+        "y": 1,
+        "channel": "water",
+        "sides": [
+          "east"
+        ]
+      },
+      {
+        "id": "src_light",
+        "x": 0,
+        "y": 0,
+        "channel": "light",
+        "sides": [
+          "east"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_rainbow",
+        "x": 4,
+        "y": 1,
+        "required_channels": [
+          "water",
+          "light"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 0,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "elbow",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow",
+    "valve",
+    "splitter"
+  ],
+  "bloom_targets": [
+    "flower_rainbow"
+  ],
+  "max_ticks": 32
+}

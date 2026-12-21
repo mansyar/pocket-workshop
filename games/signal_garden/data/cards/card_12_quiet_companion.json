@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "id": "card_12_quiet_companion",
+  "title_key": "CARD_12_TITLE",
+  "goal_key": "CARD_12_GOAL",
+  "hint": {
+    "text_key": "CARD_12_HINT",
+    "icon": "hint.straight"
+  },
+  "postcard_id": "postcard_12_quiet_companion",
+  "board": {
+    "width": 5,
+    "height": 3,
+    "blocked": [],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 0,
+        "y": 2,
+        "channel": "water",
+        "sides": [
+          "east"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_bloom",
+        "x": 4,
+        "y": 2,
+        "required_channels": [
+          "water"
+        ]
+      },
+      {
+        "id": "flower_sleepy",
+        "x": 2,
+        "y": 1,
+        "required_channels": [
+          "water"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 2,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow",
+    "splitter"
+  ],
+  "bloom_targets": [
+    "flower_bloom"
+  ],
+  "max_ticks": 24,
+  "keep_closed": [
+    "flower_sleepy"
+  ]
+}

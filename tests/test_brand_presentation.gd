@@ -79,7 +79,7 @@ func test_sg_strings_are_externalized_in_translation_resource() -> void:
 	assert_eq(translation.get_message(&"SG_TAB_CARDS"), "Cards")
 	assert_eq(translation.get_message(&"SG_ACTION_GROW"), "Grow")
 	assert_eq(translation.get_message(&"SG_HINT_TITLE"), "Seed note")
-	assert_eq(translation.get_message(&"CARD_DEV_01_TITLE"), "First sprout")
+	assert_eq(translation.get_message(&"CARD_01_TITLE"), "First sprout")
 
 
 func test_project_settings_wire_branding_theme_and_new_main_scene() -> void:

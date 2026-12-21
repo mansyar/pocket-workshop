@@ -10,10 +10,39 @@ const Rules := preload("res://games/signal_garden/core/tile_rules.gd")
 const ControllerScript := preload("res://games/signal_garden/ui/play_controller.gd")
 const BoardViewScript := preload("res://games/signal_garden/ui/board_view.gd")
 
-const DEV_01: String = "res://games/signal_garden/data/cards/dev_01_first_sprout.json"
-const DEV_03: String = "res://games/signal_garden/data/cards/dev_03_quiet_companion.json"
+const CARD_01: String = "res://games/signal_garden/data/cards/card_01_first_sprout.json"
 const FIXTURE_CHANNELS: String = "res://tests/fixtures/cards/fixture_channels.json"
 const FIXTURE_LOCKED: String = "res://tests/fixtures/cards/fixture_locked.json"
+const GATE_FIXTURE_JSON: String = """{
+  "schema_version": 1,
+  "id": "fixture_gate",
+  "title_key": "CARD_10_TITLE",
+  "goal_key": "CARD_10_GOAL",
+  "hint": {"text_key": "CARD_10_HINT", "icon": "hint.gate"},
+  "postcard_id": "postcard_10_gate_and_key",
+  "board": {
+    "width": 5,
+    "height": 4,
+    "blocked": [{"x": 1, "y": 2}],
+    "sources": [
+      {"id": "src_water", "x": 4, "y": 0, "channel": "water", "sides": ["south", "west"]}
+    ],
+    "flowers": [
+      {"id": "flower_bloom", "x": 3, "y": 3, "required_channels": ["water"]},
+      {"id": "flower_sleepy", "x": 1, "y": 1, "required_channels": ["water"]}
+    ],
+    "initial_tiles": [
+      {"x": 3, "y": 0, "type": "elbow", "rotation": 1, "locked": true, "state": {}},
+      {"x": 4, "y": 1, "type": "elbow", "rotation": 1, "locked": false, "state": {}},
+      {"x": 3, "y": 1, "type": "gate", "rotation": 0, "locked": false, "state": {}}
+    ]
+  },
+  "allowed_tiles": ["straight", "elbow", "splitter", "gate"],
+  "bloom_targets": ["flower_bloom"],
+  "keep_closed": ["flower_sleepy"],
+  "max_tiles": 3,
+  "max_ticks": 32
+}"""
 
 
 func _view() -> SgBoardView:
@@ -26,6 +55,12 @@ func _view() -> SgBoardView:
 func _board_for(path: String) -> BoardState:
 	var controller: SgPlayController = ControllerScript.new([path])
 	return controller.board()
+
+
+func _gate_fixture_board() -> BoardState:
+	var parsed: SgCardDefinition.ParseResult = SgCardDefinition.parse_json(GATE_FIXTURE_JSON)
+	assert_true(parsed.is_ok(), "inline gate fixture should parse")
+	return parsed.card.create_board().board
 
 
 func _event(
@@ -250,7 +285,7 @@ func test_block_reason_keys_and_icon_mapping_for_all_six_reasons() -> void:
 
 func test_board_snapshot_renders_blocked_sources_flowers_tiles_locked_and_cues() -> void:
 	var view: SgBoardView = _view()
-	view.set_board(_board_for(DEV_03))
+	view.set_board(_gate_fixture_board())
 	var snapshot: Dictionary = view.get_render_snapshot()
 	assert_eq(snapshot["grid_size"], Vector2i(5, 4))
 	assert_eq(int(snapshot["layout"]["cell_size"]), 32)
@@ -326,7 +361,7 @@ func test_snapshot_tile_states_for_filter_light_valve_closed_and_both_flower() -
 
 func test_trace_events_pulses_blocks_receptions_flourish_and_final_settle() -> void:
 	var view: SgBoardView = _view()
-	view.set_board(_board_for(DEV_01))
+	view.set_board(_board_for(CARD_01))
 	var flower_cell := Vector2i(3, 1)
 	var emission: SgSimulation.TraceEvent = _event(
 		Sim.EVENT_EMISSION,
@@ -455,7 +490,7 @@ func test_trace_events_pulses_blocks_receptions_flourish_and_final_settle() -> v
 	assert_eq(int(flower["flourish_frame"]), -1)
 	# Final RunResult state settles partial and bloomed flowers without simulation.
 	var partial_view: SgBoardView = _view()
-	partial_view.set_board(_board_for(DEV_03))
+	partial_view.set_board(_gate_fixture_board())
 	var result: SgSimulation.RunResult = Sim.RunResult.new()
 	var partial_state: SgSimulation.FlowerRunState = Sim.FlowerRunState.new()
 	partial_state.id = "flower_sleepy"
@@ -488,11 +523,11 @@ func test_trace_events_pulses_blocks_receptions_flourish_and_final_settle() -> v
 
 func test_gate_activation_from_control_side_emission() -> void:
 	var view: SgBoardView = _view()
-	view.set_board(_board_for(DEV_03))
+	view.set_board(_gate_fixture_board())
 	var gate_cell := Vector2i(3, 1)
 	var gate: Dictionary = view.get_render_snapshot()["tiles"][gate_cell]
 	assert_false(bool(gate["gate_active"]))
-	var tile: Sg.TileState = _board_for(DEV_03).get_tile(gate_cell)
+	var tile: Sg.TileState = _gate_fixture_board().get_tile(gate_cell)
 	var control_side: int = Rules.control_port(tile.tile_type, tile.rotation)
 	var outbound_direction: int = Sg.opposite(control_side)
 	var from_cell: Vector2i = gate_cell + Sg.direction_offset(outbound_direction)
@@ -531,7 +566,7 @@ func test_gate_activation_from_control_side_emission() -> void:
 
 func test_terminal_completion_clears_bloom_flourish_to_settled_bloomed_sprite() -> void:
 	var view: SgBoardView = _view()
-	view.set_board(_board_for(DEV_01))
+	view.set_board(_board_for(CARD_01))
 	var flower_cell := Vector2i(3, 1)
 	var reception: SgSimulation.TraceEvent = _event(
 		Sim.EVENT_FLOWER_RECEPTION,
@@ -579,7 +614,7 @@ func test_terminal_completion_clears_bloom_flourish_to_settled_bloomed_sprite() 
 	assert_true((snapshot["flourishes"] as Dictionary).is_empty())
 	# Reduced Motion never starts a flourish and still settles directly to bloomed art.
 	var reduced_view: SgBoardView = _view()
-	reduced_view.set_board(_board_for(DEV_01))
+	reduced_view.set_board(_board_for(CARD_01))
 	reduced_view.set_reduced_motion(true)
 	reduced_view.apply_tick_events([reception, bloom])
 	assert_false(reduced_view.has_flourish(flower_cell))
@@ -591,7 +626,7 @@ func test_terminal_completion_clears_bloom_flourish_to_settled_bloomed_sprite() 
 
 func test_reduced_motion_uses_discrete_static_markers_without_flourish_or_glow() -> void:
 	var view: SgBoardView = _view()
-	view.set_board(_board_for(DEV_01))
+	view.set_board(_board_for(CARD_01))
 	view.set_reduced_motion(true)
 	var flower_cell := Vector2i(3, 1)
 	var emission: SgSimulation.TraceEvent = _event(
@@ -669,7 +704,7 @@ func test_reduced_motion_uses_discrete_static_markers_without_flourish_or_glow()
 
 func test_signal_labels_add_diagnostic_icon_text_cues() -> void:
 	var view: SgBoardView = _view()
-	view.set_board(_board_for(DEV_03))
+	view.set_board(_gate_fixture_board())
 	view.set_signal_labels(true)
 	var source_cell := Vector2i(4, 0)
 	var emission: SgSimulation.TraceEvent = _event(
@@ -741,7 +776,7 @@ func test_signal_labels_add_diagnostic_icon_text_cues() -> void:
 
 func test_signal_label_badges_stack_without_overlap_for_crowded_ticks() -> void:
 	var view: SgBoardView = _view()
-	view.set_board(_board_for(DEV_03))
+	view.set_board(_gate_fixture_board())
 	view.set_signal_labels(true)
 	var events: Array = []
 	for index: int in 3:
@@ -780,7 +815,7 @@ func test_signal_label_badges_stack_without_overlap_for_crowded_ticks() -> void:
 
 func test_invalid_nudge_and_clear_transient_clear_pulses_nudges_and_flower_state() -> void:
 	var view: SgBoardView = _view()
-	view.set_board(_board_for(DEV_01))
+	view.set_board(_board_for(CARD_01))
 	view.play_invalid_nudge(Vector2i(2, 1))
 	var nudge: Dictionary = view.get_render_snapshot()["nudge"]
 	assert_true(bool(nudge["active"]))
@@ -830,7 +865,7 @@ func test_invalid_nudge_and_clear_transient_clear_pulses_nudges_and_flower_state
 func test_left_click_and_primary_touch_activate_cells_other_inputs_ignored() -> void:
 	var view: SgBoardView = _view()
 	add_child_auto_free(view)
-	view.set_board(_board_for(DEV_01))
+	view.set_board(_board_for(CARD_01))
 	var clicked: Array[Vector2i] = []
 	view.cell_clicked.connect(func(cell: Vector2i) -> void: clicked.append(cell))
 	var layout: Dictionary = BoardViewScript.compute_layout(Vector2i(4, 3), view.size)
