@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "id": "card_19_clockwork_garden",
+  "title_key": "CARD_19_TITLE",
+  "goal_key": "CARD_19_GOAL",
+  "hint": {
+    "text_key": "CARD_19_HINT",
+    "icon": "hint.gate"
+  },
+  "postcard_id": "postcard_19_clockwork_garden",
+  "board": {
+    "width": 6,
+    "height": 5,
+    "blocked": [],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 0,
+        "y": 1,
+        "channel": "water",
+        "sides": [
+          "east"
+        ]
+      },
+      {
+        "id": "src_light",
+        "x": 4,
+        "y": 4,
+        "channel": "light",
+        "sides": [
+          "north"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_upper",
+        "x": 2,
+        "y": 0,
+        "required_channels": [
+          "water"
+        ]
+      },
+      {
+        "id": "flower_right",
+        "x": 5,
+        "y": 1,
+        "required_channels": [
+          "water"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 1,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "splitter",
+        "rotation": 0,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "gate",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "straight",
+        "rotation": 0,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "delay",
+        "rotation": 1,
+        "locked": false,
+        "state": {}
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow",
+    "valve",
+    "splitter",
+    "filter",
+    "delay",
+    "bridge",
+    "gate"
+  ],
+  "bloom_targets": [
+    "flower_upper",
+    "flower_right"
+  ],
+  "max_ticks": 32,
+  "max_tiles": 2
+}

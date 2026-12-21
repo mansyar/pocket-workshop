@@ -110,7 +110,7 @@ func _ready() -> void:
 		return
 	_wire_focus_neighbors()
 	if controller == null:
-		initialize_for_paths(SgPlayControllerScript.discover_dev_card_paths())
+		initialize_for_paths(SgPlayControllerScript.discover_card_paths())
 	else:
 		refresh_view()
 

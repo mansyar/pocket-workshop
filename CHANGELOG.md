@@ -36,31 +36,53 @@ for a later track.
   wired on top of it.
 - Card schema v1 JSON loader with strict typed structured errors, typed card
   definitions, and a board factory, plus schema v1 test-only fixture cards
-  under `tests/fixtures/cards/` (excluded from exports; real challenge cards
-  remain RM-4).
+  under `tests/fixtures/cards/` (excluded from exports; the shipped 20-card
+  progression lives under `games/signal_garden/data/cards/`).
 - Card validator with structured failures (bloom targets, `keep_closed`,
   `max_tiles` over unlocked tiles only, allowed tile types, and board/card
   layout match), simulation result and unlocked tile count, and integrated
   loader → board → simulation → validation tests.
 - Pure typed `SgPlayController` under `games/signal_garden/ui/` (no scene-tree
-  dependency) owning dev-card discovery and loading with a custom load-error
+  dependency) owning card discovery and loading from
+  `games/signal_garden/data/cards/` through `CARDS_DIR` and
+  `discover_card_paths()` (20 shipped cards in order) with a custom load-error
   state and recovery path, card/tab navigation, tray/board selection, tile
   placement/rotation/removal and valve/filter configuration, bounded
   undo/reset, Grow validation and single-trace tick-by-tick playback with
   pause/resume/replay, gentle validation/completion copy, Seed Note hints,
   in-memory Reduced Motion and Signal Labels flags, and `Space`/`Ctrl+Z`/`H`
   shortcut dispatch.
-- Four temporary schema-v1 development cards under
-  `games/signal_garden/data/cards/` (`dev_01_first_sprout`,
-  `dev_02_rainbow_mix`, `dev_03_quiet_companion`, `dev_04_endless_loop`)
-  with draft copy. They temporarily exercise all eight tile types, both
-  Water and Light channels, `keep_closed`, and `max_tiles`; they are preview
-  content for RM-3 and are to be replaced by the real 20 cards in RM-4.
+- Shipped the 20-card Signal Garden progression under
+  `games/signal_garden/data/cards/` (`card_01_first_sprout` …
+  `card_20_grand_bloom`), loaded in deterministic zero-padded filename order.
+  The set covers all eight tile types in allowed and starting tiles, both
+  Water and Light channels, flowers needing Water, Light, or both,
+  `keep_closed` on cards 12, 15, 17, and 20, and `max_tiles` on cards 14 and
+  19; every card starts unsolved and has a test-verified legal solution.
+- Twenty schema-v1 postcard metadata files under
+  `games/signal_garden/data/postcards/` (`postcard_01_first_sprout` …
+  `postcard_20_grand_bloom`) linked one-to-one with card `postcard_id`s, with
+  unique titles and Big Ideas and unique lowercase `art_key` slugs reserved
+  for later illustration composition.
+- Pure typed `SgPostcardDefinition` postcard metadata loader under
+  `games/signal_garden/core/` with `parse_dictionary`, `parse_json`, and
+  `load_file` entry points and strict structured errors for malformed JSON,
+  non-object roots, file errors, wrong schema version, missing/unknown keys,
+  wrong types, and invalid or empty values; covered by unit tests and
+  `tests/fixtures/postcards/` fixtures.
+- Content contract suite `tests/test_sg_cards.gd` covering 20-card
+  inventory/order, schema and board creation, progression and tile coverage,
+  legal-edit solvability, copy rules and translations, and postcard
+  one-to-one links.
 - Externalized Signal Garden copy in `common/i18n/sg_strings.csv` and the
   compiled `sg_strings.en.translation` resource, registered as the project's
   translation; all player-facing labels, status/completion/error/block copy,
-  constraint labels, and dev-card title/goal/hint copy resolve from
-  translation keys.
+  constraint labels, 20 cards' final title/goal/hint copy, and 20 postcards'
+  title/Big Idea copy resolve from translation keys (`CARD_NN_TITLE`,
+  `CARD_NN_GOAL`, `CARD_NN_HINT`, `POSTCARD_NN_TITLE`,
+  `POSTCARD_NN_BIG_IDEA`). Each card has one final action-oriented Seed Note
+  hint with a valid `KNOWN_HINT_ICONS` icon, available at no cost and never
+  affecting completion.
 - Custom Storybook Garden `Theme` at `common/ui/storybook_theme.tres`
   styling every Control used in play (panels, tray, Seed Note, header,
   completion, error, Sandbox frames, primary/secondary/Grow buttons, tabs,
@@ -85,12 +107,12 @@ for a later track.
   keyboard focus, keyboard accelerators, ≥44×44 discrete hit targets, board
   cell snap, and in-memory Reduced Motion/Signal Labels presentation hooks.
 - `gd-tools` 1.0.0 harness (native test runner, coverage, lint, format) with
-  255 tests (including new controller, dev-card, art/theme contract,
-  board-view, play-scene, brand, and export-preset suites) and an 80% line /
-  70% branch coverage gate; the current suite passes at 96.4% lines and
-  91.2% branches. Presentation glue `play_scene.gd`/`board_view.gd` is
-  excluded from coverage while `play_controller.gd` and core rules remain
-  measured.
+  266 tests (including controller, card content contract, postcard loader,
+  art/theme contract, board-view, play-scene, brand, and export-preset suites)
+  and an 80% line / 70% branch coverage gate; the current suite passes at 96.7%
+  lines and 91.7% branches. Presentation glue
+  `play_scene.gd`/`board_view.gd` is excluded from coverage while
+  `play_controller.gd` and core rules remain measured.
 - Windows Desktop release and Android debug export presets and locally
   verified builds: `build/windows/PocketWorkshop.exe` and
   `build/android/PocketWorkshop-debug.apk`, with Android application ID
@@ -117,6 +139,11 @@ for a later track.
 - Android and Windows export presets now ship the runtime Signal Garden
   cards, theme, art, and translation resources while continuing to exclude
   development-only paths.
+- The temporary four-card `dev_*` preview set, its `CARD_DEV_*` translation
+  strings, the `DEV_CARDS_DIR` / `discover_dev_card_paths()` naming, and
+  `tests/test_sg_dev_cards.gd` were retired; `SgPlayController` now discovers
+  and loads the 20 shipped cards through `CARDS_DIR` and `discover_card_paths()`
+  with zero load errors.
 
 ### Fixed
 
@@ -127,9 +154,8 @@ for a later track.
   delimited string sort key, preserving deterministic ordering without
   delimiter or prefix edge cases.
 - Validator documentation now clarifies that validation runs a clean tick-1
-  simulation against the supplied board without resetting or mutating it, and
-  the planned `games/signal_garden/data/` directory is marked as future RM-4
-  work. Delay-aligned Gate opening and Filter pass immutability are covered by
+  simulation against the supplied board without resetting or mutating it.
+  Delay-aligned Gate opening and Filter pass immutability are covered by
   tests.
 - Play-scene layout warning and quadrant offset fixed by removing the
   conflicting explicit root size, so the 640×360 screen renders centered.

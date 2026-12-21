@@ -2,7 +2,7 @@
 class_name SgPlayController
 extends RefCounted
 
-## Pure play controller for Signal Garden: dev-card loading, navigation, tile editing,
+## Pure play controller for Signal Garden: card loading, navigation, tile editing,
 ## undo/reset, Grow playback, hint, and in-memory accessibility flags.
 ## No scene tree, timers, input singletons, RNG, writes, or Engine side effects.
 
@@ -39,7 +39,7 @@ enum ResultCode {
 
 const Sg := preload("res://games/signal_garden/core/sg_types.gd")
 
-const DEV_CARDS_DIR: String = "res://games/signal_garden/data/cards"
+const CARDS_DIR: String = "res://games/signal_garden/data/cards"
 const CARD_FILE_SUFFIX: String = ".json"
 const UNDO_HISTORY_LIMIT: int = 12
 const FALLBACK_HINT_ICON: String = "hint"
@@ -258,14 +258,14 @@ func _init(
 	var paths: Array[String] = []
 	if card_paths.is_empty():
 		if discover_when_empty:
-			paths = discover_dev_card_paths()
+			paths = discover_card_paths()
 	else:
 		for item: Variant in card_paths:
 			paths.append(str(item))
 	_load_cards(paths)
 
 
-static func discover_dev_card_paths(dir_path: String = DEV_CARDS_DIR) -> Array[String]:
+static func discover_card_paths(dir_path: String = CARDS_DIR) -> Array[String]:
 	var result: Array[String] = []
 	if not DirAccess.dir_exists_absolute(dir_path):
 		return result

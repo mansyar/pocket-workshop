@@ -189,7 +189,7 @@ func test_export_presets_keep_runtime_cards_assets_and_translations() -> void:
 	var runtime_paths: Array[String] = [
 		"res://games/signal_garden/ui/play_scene.gd",
 		"res://games/signal_garden/ui/board_view.gd",
-		"res://games/signal_garden/data/cards/dev_01_first_sprout.json",
+		"res://games/signal_garden/data/cards/card_01_first_sprout.json",
 		"res://common/i18n/sg_strings.en.translation",
 		"res://common/ui/storybook_theme.tres",
 		"res://assets/art/sg/sg_tile_straight.png",

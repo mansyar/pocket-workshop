@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "card_02_little_turn",
+  "title_key": "CARD_02_TITLE",
+  "goal_key": "CARD_02_GOAL",
+  "hint": {
+    "text_key": "CARD_02_HINT",
+    "icon": "hint.elbow"
+  },
+  "postcard_id": "postcard_02_little_turn",
+  "board": {
+    "width": 3,
+    "height": 2,
+    "blocked": [],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 0,
+        "y": 0,
+        "channel": "water",
+        "sides": [
+          "east"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_bloom",
+        "x": 1,
+        "y": 1,
+        "required_channels": [
+          "water"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 0,
+        "type": "elbow",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow"
+  ],
+  "bloom_targets": [
+    "flower_bloom"
+  ],
+  "max_ticks": 12
+}

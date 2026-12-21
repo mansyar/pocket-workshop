@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "card_05_share_the_water",
+  "title_key": "CARD_05_TITLE",
+  "goal_key": "CARD_05_GOAL",
+  "hint": {
+    "text_key": "CARD_05_HINT",
+    "icon": "hint.splitter"
+  },
+  "postcard_id": "postcard_05_share_the_water",
+  "board": {
+    "width": 4,
+    "height": 2,
+    "blocked": [],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 0,
+        "y": 1,
+        "channel": "water",
+        "sides": [
+          "east"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_side",
+        "x": 2,
+        "y": 0,
+        "required_channels": [
+          "water"
+        ]
+      },
+      {
+        "id": "flower_bloom",
+        "x": 3,
+        "y": 1,
+        "required_channels": [
+          "water"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 1,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "splitter",
+        "rotation": 2,
+        "locked": false,
+        "state": {}
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow",
+    "valve",
+    "splitter"
+  ],
+  "bloom_targets": [
+    "flower_side",
+    "flower_bloom"
+  ],
+  "max_ticks": 16
+}

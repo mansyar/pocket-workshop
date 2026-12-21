@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "id": "fixture_invalid_art_key",
+  "title_key": "POSTCARD_FIXTURE_INVALID_ART_KEY_TITLE",
+  "big_idea_key": "POSTCARD_FIXTURE_INVALID_ART_KEY_BIG_IDEA",
+  "art_key": "Bad-Slug"
+}

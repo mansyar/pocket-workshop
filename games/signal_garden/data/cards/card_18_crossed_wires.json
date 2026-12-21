@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "id": "card_18_crossed_wires",
+  "title_key": "CARD_18_TITLE",
+  "goal_key": "CARD_18_GOAL",
+  "hint": {
+    "text_key": "CARD_18_HINT",
+    "icon": "hint.bridge"
+  },
+  "postcard_id": "postcard_18_crossed_wires",
+  "board": {
+    "width": 6,
+    "height": 5,
+    "blocked": [],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 0,
+        "y": 2,
+        "channel": "water",
+        "sides": [
+          "east"
+        ]
+      },
+      {
+        "id": "src_light",
+        "x": 2,
+        "y": 0,
+        "channel": "light",
+        "sides": [
+          "south"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_water_a",
+        "x": 5,
+        "y": 2,
+        "required_channels": [
+          "water"
+        ]
+      },
+      {
+        "id": "flower_water_b",
+        "x": 4,
+        "y": 1,
+        "required_channels": [
+          "water"
+        ]
+      },
+      {
+        "id": "flower_light",
+        "x": 2,
+        "y": 4,
+        "required_channels": [
+          "light"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 2,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "filter",
+        "rotation": 0,
+        "locked": false,
+        "state": {
+          "filter_channel": "water"
+        }
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "bridge",
+        "rotation": 0,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "straight",
+        "rotation": 0,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "filter",
+        "rotation": 1,
+        "locked": false,
+        "state": {
+          "filter_channel": "water"
+        }
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "splitter",
+        "rotation": 2,
+        "locked": false,
+        "state": {}
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow",
+    "valve",
+    "splitter",
+    "filter",
+    "delay",
+    "bridge",
+    "gate"
+  ],
+  "bloom_targets": [
+    "flower_water_a",
+    "flower_water_b",
+    "flower_light"
+  ],
+  "max_ticks": 32
+}

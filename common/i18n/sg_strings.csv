@@ -73,18 +73,106 @@ SG_TILE_VALVE,Valve tile
 SG_TILE_DELAY,Delay tile
 SG_TILE_FILTER,Filter tile
 SG_TILE_GATE,Gate tile
-CARD_DEV_01_TITLE,First sprout
-CARD_DEV_01_GOAL,Open the little valve so water reaches the flower.
-CARD_DEV_01_HINT,Tap the valve on the path and open it.
-CARD_DEV_02_TITLE,Rainbow mix
-CARD_DEV_02_GOAL,Guide both water and light into the same flower.
-CARD_DEV_02_HINT,Turn the corner elbow. Switch the filter to light and open the valve.
-CARD_DEV_03_TITLE,Quiet companion
-CARD_DEV_03_GOAL,Guide the gate signal to the bottom flower without waking the sleepy one.
-CARD_DEV_03_HINT,The gate opens when two signals arrive together. Turn the lower elbow and add a straight tile below the gate.
-CARD_DEV_04_TITLE,Endless loop
-CARD_DEV_04_GOAL,Let the signals circle while one reaches the flower.
-CARD_DEV_04_HINT,Turn the splitters and the delay so the loop can spin.
+CARD_01_TITLE,First sprout
+CARD_01_GOAL,Place a straight tile and turn it to reach the flower.
+CARD_01_HINT,Place a straight tile in the gap. Turn it until it lies flat.
+POSTCARD_01_TITLE,First sprout
+POSTCARD_01_BIG_IDEA,A signal needs a clear path to reach its flower.
+CARD_02_TITLE,Little turn
+CARD_02_GOAL,Turn the elbow so water reaches the flower.
+CARD_02_HINT,Turn the elbow until water can flow down to the flower.
+POSTCARD_02_TITLE,Little turn
+POSTCARD_02_BIG_IDEA,A turn can point a signal in a new direction.
+CARD_03_TITLE,Open valve
+CARD_03_GOAL,Open the valve so water can reach the flower.
+CARD_03_HINT,Tap the valve on the path and open it.
+POSTCARD_03_TITLE,Open valve
+POSTCARD_03_BIG_IDEA,A valve holds a signal back until you open it.
+CARD_04_TITLE,Sunbeam path
+CARD_04_GOAL,Guide the light around the corner to the flower.
+CARD_04_HINT,Turn the corner elbow until light can travel down to the flower.
+POSTCARD_04_TITLE,Sunbeam path
+POSTCARD_04_BIG_IDEA,"Light travels its own path, just like water."
+CARD_05_TITLE,Share the water
+CARD_05_GOAL,Split the water so both flowers bloom.
+CARD_05_HINT,Turn the splitter so one stream goes up and one goes right.
+POSTCARD_05_TITLE,Share the water
+POSTCARD_05_BIG_IDEA,A splitter shares one signal between two paths.
+CARD_06_TITLE,Sun and rain
+CARD_06_GOAL,Bring water and light to the same flower.
+CARD_06_HINT,Turn the elbow above the flower. Fill both rows with straight tiles.
+POSTCARD_06_TITLE,Sun and rain
+POSTCARD_06_BIG_IDEA,Some flowers need both water and light to bloom.
+CARD_07_TITLE,Pick a channel
+CARD_07_GOAL,Switch the filter so light reaches the flower.
+CARD_07_HINT,Tap the filter and switch it to let light through.
+POSTCARD_07_TITLE,Pick a channel
+POSTCARD_07_BIG_IDEA,A filter lets one kind of signal through.
+CARD_08_TITLE,Short rest
+CARD_08_GOAL,Guide the water through the delay to the flower.
+CARD_08_HINT,Turn the delay tile so the pulse can rest and move on.
+POSTCARD_08_TITLE,Short rest
+POSTCARD_08_BIG_IDEA,A delay gives a pulse a short rest before it moves on.
+CARD_09_TITLE,Overpass
+CARD_09_GOAL,Cross the two paths and bloom both flowers.
+CARD_09_HINT,Turn the elbow after the bridge so water reaches its flower.
+POSTCARD_09_TITLE,Overpass
+POSTCARD_09_BIG_IDEA,A bridge lets two paths cross without mixing.
+CARD_10_TITLE,Gate and key
+CARD_10_GOAL,Turn the gate so the two pulses meet.
+CARD_10_HINT,Turn the gate until its side faces the light source. Then let the pulses meet.
+POSTCARD_10_TITLE,Gate and key
+POSTCARD_10_BIG_IDEA,A gate opens only while a pulse reaches its side.
+CARD_11_TITLE,Just in time
+CARD_11_GOAL,Line up the two pulses so water reaches the flower.
+CARD_11_HINT,Turn the delay upright so the water pulse meets the light pulse at the gate.
+POSTCARD_11_TITLE,Just in time
+POSTCARD_11_BIG_IDEA,Timing matters: a delay can line up two pulses.
+CARD_12_TITLE,Quiet companion
+CARD_12_GOAL,Guide water to the bloom without waking the sleepy flower.
+CARD_12_HINT,Fill the row below the sleepy flower with straight tiles.
+POSTCARD_12_TITLE,Quiet companion
+POSTCARD_12_BIG_IDEA,A gentle path can leave a sleepy flower undisturbed.
+CARD_13_TITLE,Sorted stream
+CARD_13_GOAL,Send water to one flower and light to the other.
+CARD_13_HINT,Switch the filter to light. Fill the water row with straight tiles.
+POSTCARD_13_TITLE,Sorted stream
+POSTCARD_13_BIG_IDEA,Filters sort signals so each flower gets what it needs.
+CARD_14_TITLE,Tidy trail
+CARD_14_GOAL,Use at most four tiles to reach the flower.
+CARD_14_HINT,Turn the first elbow down. Lay straight and elbow tiles to follow the bend.
+POSTCARD_14_TITLE,Tidy trail
+POSTCARD_14_BIG_IDEA,A short path can be just as clever as a long one.
+CARD_15_TITLE,Color guard
+CARD_15_GOAL,Bloom the water flower while the sleepy one stays closed.
+CARD_15_HINT,Switch the filter to water to keep light away. Then fill the water row with straight tiles.
+POSTCARD_15_TITLE,Color guard
+POSTCARD_15_BIG_IDEA,Holding a signal back can protect a sleeping flower.
+CARD_16_TITLE,Round and round
+CARD_16_GOAL,Let the signals circle while one reaches the flower.
+CARD_16_HINT,Turn the splitters and the delay so the loop can spin. Then turn the lower elbow.
+POSTCARD_16_TITLE,Round and round
+POSTCARD_16_BIG_IDEA,A loop keeps a pulse moving round and round.
+CARD_17_TITLE,Double duty
+CARD_17_GOAL,Let one water signal do two jobs while the sleepy flower rests.
+CARD_17_HINT,Turn the splitter upright so water reaches the side flower and the gate.
+POSTCARD_17_TITLE,Double duty
+POSTCARD_17_BIG_IDEA,One signal can do two jobs on the way.
+CARD_18_TITLE,Crossed wires
+CARD_18_GOAL,Cross the two paths and bloom all three flowers.
+CARD_18_HINT,Switch the filter above the bridge to light. Turn the splitter to send water both ways.
+POSTCARD_18_TITLE,Crossed wires
+POSTCARD_18_BIG_IDEA,Clean crossings keep two channels from mixing.
+CARD_19_TITLE,Clockwork garden
+CARD_19_GOAL,Time the pulses to bloom both flowers.
+CARD_19_HINT,Turn the delay upright and add a straight tile before the gate.
+POSTCARD_19_TITLE,Clockwork garden
+POSTCARD_19_BIG_IDEA,Careful timing can open the way for a whole garden.
+CARD_20_TITLE,Grand bloom
+CARD_20_GOAL,Use all eight tile types to bloom three flowers.
+CARD_20_HINT,Open the valve and switch the filter to light. Turn the splitter upright and lay the delay flat.
+POSTCARD_20_TITLE,Grand bloom
+POSTCARD_20_BIG_IDEA,"Small pieces, well arranged, can make a whole garden bloom."
 SG_CONSTRAINT_KEEP_CLOSED,Sleepy stays closed
 SG_CONSTRAINT_MAX_TILES,Up to %d tiles
 SG_BLOCK_EMPTY,No path yet

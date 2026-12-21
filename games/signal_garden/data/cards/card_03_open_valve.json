@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "card_03_open_valve",
+  "title_key": "CARD_03_TITLE",
+  "goal_key": "CARD_03_GOAL",
+  "hint": {
+    "text_key": "CARD_03_HINT",
+    "icon": "hint.valve"
+  },
+  "postcard_id": "postcard_03_open_valve",
+  "board": {
+    "width": 4,
+    "height": 3,
+    "blocked": [],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 0,
+        "y": 1,
+        "channel": "water",
+        "sides": [
+          "east"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_bloom",
+        "x": 3,
+        "y": 1,
+        "required_channels": [
+          "water"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 1,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "valve",
+        "rotation": 1,
+        "locked": false,
+        "state": {
+          "valve_open": false
+        }
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow",
+    "valve"
+  ],
+  "bloom_targets": [
+    "flower_bloom"
+  ],
+  "max_ticks": 24
+}

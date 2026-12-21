@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "id": "card_17_double_duty",
+  "title_key": "CARD_17_TITLE",
+  "goal_key": "CARD_17_GOAL",
+  "hint": {
+    "text_key": "CARD_17_HINT",
+    "icon": "hint.splitter"
+  },
+  "postcard_id": "postcard_17_double_duty",
+  "board": {
+    "width": 5,
+    "height": 4,
+    "blocked": [],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 1,
+        "y": 1,
+        "channel": "water",
+        "sides": [
+          "east"
+        ]
+      },
+      {
+        "id": "src_light",
+        "x": 3,
+        "y": 3,
+        "channel": "light",
+        "sides": [
+          "north"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_gate",
+        "x": 4,
+        "y": 1,
+        "required_channels": [
+          "water"
+        ]
+      },
+      {
+        "id": "flower_side",
+        "x": 2,
+        "y": 0,
+        "required_channels": [
+          "water"
+        ]
+      },
+      {
+        "id": "flower_sleepy",
+        "x": 0,
+        "y": 0,
+        "required_channels": [
+          "water"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 2,
+        "y": 1,
+        "type": "splitter",
+        "rotation": 2,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "gate",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "straight",
+        "rotation": 0,
+        "locked": true,
+        "state": {}
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow",
+    "splitter",
+    "delay",
+    "gate"
+  ],
+  "bloom_targets": [
+    "flower_gate",
+    "flower_side"
+  ],
+  "max_ticks": 32,
+  "keep_closed": [
+    "flower_sleepy"
+  ]
+}

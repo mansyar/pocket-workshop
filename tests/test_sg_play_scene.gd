@@ -13,13 +13,408 @@ const SceneResource := preload("res://games/signal_garden/ui/play_scene.tscn")
 const ThemeResource := preload("res://common/ui/storybook_theme.tres")
 const WarmGardenPalette := preload("res://common/ui/warm_garden_palette.gd")
 
-const DEV_01: String = "res://games/signal_garden/data/cards/dev_01_first_sprout.json"
-const DEV_02: String = "res://games/signal_garden/data/cards/dev_02_rainbow_mix.json"
-const DEV_03: String = "res://games/signal_garden/data/cards/dev_03_quiet_companion.json"
-const DEV_04: String = "res://games/signal_garden/data/cards/dev_04_endless_loop.json"
 const FIXTURE_CHANNELS: String = "res://tests/fixtures/cards/fixture_channels.json"
 const FIXTURE_BASIC: String = "res://tests/fixtures/cards/fixture_basic.json"
-const ALL_DEV: Array[String] = [DEV_01, DEV_02, DEV_03, DEV_04]
+const CARD_FIXTURE_01: String = "user://sg_scene_fixture_01.json"
+const CARD_FIXTURE_02: String = "user://sg_scene_fixture_02.json"
+const CARD_FIXTURE_03: String = "user://sg_scene_fixture_03.json"
+const CARD_FIXTURE_04: String = "user://sg_scene_fixture_04.json"
+const ALL_CARD_FIXTURES: Array[String] = [
+	CARD_FIXTURE_01, CARD_FIXTURE_02, CARD_FIXTURE_03, CARD_FIXTURE_04
+]
+const CARD_FIXTURE_FILES: Dictionary = {
+	"user://sg_scene_fixture_01.json": "fixture_01_valve",
+	"user://sg_scene_fixture_02.json": "fixture_02_channels",
+	"user://sg_scene_fixture_03.json": "fixture_03_gate",
+	"user://sg_scene_fixture_04.json": "fixture_04_loop",
+}
+const CARD_FIXTURE_JSON: Dictionary = {
+	"fixture_01_valve":
+	"""{
+  "schema_version": 1,
+  "id": "fixture_01_valve",
+  "title_key": "CARD_01_TITLE",
+  "goal_key": "CARD_01_GOAL",
+  "hint": {
+    "text_key": "CARD_01_HINT",
+    "icon": "hint.valve"
+  },
+  "postcard_id": "postcard_01_fixture",
+  "board": {
+    "width": 4,
+    "height": 3,
+    "blocked": [],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 0,
+        "y": 1,
+        "channel": "water",
+        "sides": [
+          "east"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_bloom",
+        "x": 3,
+        "y": 1,
+        "required_channels": [
+          "water"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 1,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "valve",
+        "rotation": 1,
+        "locked": false,
+        "state": {
+          "valve_open": false
+        }
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow",
+    "valve",
+    "bridge"
+  ],
+  "bloom_targets": [
+    "flower_bloom"
+  ],
+  "max_ticks": 24
+}""",
+	"fixture_02_channels":
+	"""{
+  "schema_version": 1,
+  "id": "fixture_02_channels",
+  "title_key": "CARD_02_TITLE",
+  "goal_key": "CARD_02_GOAL",
+  "hint": {
+    "text_key": "CARD_02_HINT",
+    "icon": "hint.filter"
+  },
+  "postcard_id": "postcard_02_fixture",
+  "board": {
+    "width": 5,
+    "height": 3,
+    "blocked": [],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 0,
+        "y": 1,
+        "channel": "water",
+        "sides": [
+          "east"
+        ]
+      },
+      {
+        "id": "src_light",
+        "x": 0,
+        "y": 0,
+        "channel": "light",
+        "sides": [
+          "east"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_rainbow",
+        "x": 4,
+        "y": 1,
+        "required_channels": [
+          "water",
+          "light"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 0,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "filter",
+        "rotation": 1,
+        "locked": false,
+        "state": {
+          "filter_channel": "water"
+        }
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "delay",
+        "rotation": 1,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "elbow",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "bridge",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "valve",
+        "rotation": 1,
+        "locked": false,
+        "state": {
+          "valve_open": false
+        }
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow",
+    "bridge",
+    "valve",
+    "delay",
+    "filter"
+  ],
+  "bloom_targets": [
+    "flower_rainbow"
+  ],
+  "max_ticks": 32
+}""",
+	"fixture_03_gate":
+	"""{
+  "schema_version": 1,
+  "id": "fixture_03_gate",
+  "title_key": "CARD_03_TITLE",
+  "goal_key": "CARD_03_GOAL",
+  "hint": {
+    "text_key": "CARD_03_HINT",
+    "icon": "hint.gate"
+  },
+  "postcard_id": "postcard_03_fixture",
+  "board": {
+    "width": 5,
+    "height": 4,
+    "blocked": [
+      {
+        "x": 1,
+        "y": 2
+      }
+    ],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 4,
+        "y": 0,
+        "channel": "water",
+        "sides": [
+          "south",
+          "west"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_bloom",
+        "x": 3,
+        "y": 3,
+        "required_channels": [
+          "water"
+        ]
+      },
+      {
+        "id": "flower_sleepy",
+        "x": 1,
+        "y": 1,
+        "required_channels": [
+          "water"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 3,
+        "y": 0,
+        "type": "elbow",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "elbow",
+        "rotation": 1,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "gate",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow",
+    "splitter",
+    "gate"
+  ],
+  "bloom_targets": [
+    "flower_bloom"
+  ],
+  "keep_closed": [
+    "flower_sleepy"
+  ],
+  "max_tiles": 3,
+  "max_ticks": 32
+}""",
+	"fixture_04_loop":
+	"""{
+  "schema_version": 1,
+  "id": "fixture_04_loop",
+  "title_key": "CARD_04_TITLE",
+  "goal_key": "CARD_04_GOAL",
+  "hint": {
+    "text_key": "CARD_04_HINT",
+    "icon": "hint.splitter"
+  },
+  "postcard_id": "postcard_04_fixture",
+  "board": {
+    "width": 5,
+    "height": 4,
+    "blocked": [
+      {
+        "x": 0,
+        "y": 2
+      }
+    ],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 1,
+        "y": 0,
+        "channel": "water",
+        "sides": [
+          "south"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_bloom",
+        "x": 4,
+        "y": 1,
+        "required_channels": [
+          "water"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 1,
+        "type": "splitter",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "delay",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "splitter",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "elbow",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "bridge",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "elbow",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "elbow",
+    "splitter",
+    "bridge",
+    "delay"
+  ],
+  "bloom_targets": [
+    "flower_bloom"
+  ],
+  "max_ticks": 12
+}""",
+}
 
 const REQUIRED_NODES: Array[String] = [
 	"Background",
@@ -98,10 +493,31 @@ const THEME_VARIATIONS: Array[String] = [
 ]
 
 
+func _ensure_card_fixtures() -> void:
+	for path: String in CARD_FIXTURE_FILES.keys():
+		var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+		assert_not_null(file)
+		file.store_string(String(CARD_FIXTURE_JSON[CARD_FIXTURE_FILES[path]]))
+		file.close()
+
+
+func _remove_card_fixtures() -> void:
+	for path: String in CARD_FIXTURE_FILES.keys():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
 func _new_scene(paths: Array) -> SgPlayScene:
+	_ensure_card_fixtures()
 	var scene: SgPlayScene = SceneResource.instantiate()
 	add_child_auto_free(scene)
 	scene.initialize_for_paths(paths)
+	_remove_card_fixtures()
+	return scene
+
+
+func _new_default_scene() -> SgPlayScene:
+	var scene: SgPlayScene = SceneResource.instantiate()
+	add_child_auto_free(scene)
 	return scene
 
 
@@ -230,7 +646,7 @@ func _assert_all_visible_copy_is_localized(scene: Node, templates: Array[RegEx])
 
 
 func test_scene_loads_headlessly_with_required_nodes_theme_variations_sizes_and_layout() -> void:
-	var scene: SgPlayScene = _new_scene(ALL_DEV)
+	var scene: SgPlayScene = _new_scene(ALL_CARD_FIXTURES)
 	await wait_process_frame()
 	assert_not_null(scene.controller)
 	assert_true(scene is SgPlayScene)
@@ -343,8 +759,8 @@ func test_scene_loads_headlessly_with_required_nodes_theme_variations_sizes_and_
 	assert_eq((_node(scene, "ErrorOverlay") as Control).mouse_filter, Control.MOUSE_FILTER_STOP)
 	assert_eq((_node(scene, "ErrorDim") as Control).mouse_filter, Control.MOUSE_FILTER_STOP)
 	assert_true((_node(scene, "CardsContent") as Control).visible)
-	assert_eq(_label(scene, "TitleLabel").text, tr("CARD_DEV_01_TITLE"))
-	assert_eq(_label(scene, "GoalLabel").text, tr("CARD_DEV_01_GOAL"))
+	assert_eq(_label(scene, "TitleLabel").text, tr("CARD_01_TITLE"))
+	assert_eq(_label(scene, "GoalLabel").text, tr("CARD_01_GOAL"))
 	assert_eq(_label(scene, "ProgressLabel").text, tr("SG_LABEL_CARD_PROGRESS") % [1, 4])
 	assert_eq(_label(scene, "TickLabel").text, tr("SG_LABEL_TICK") % 0)
 
@@ -394,9 +810,9 @@ func test_all_visible_labels_and_buttons_resolve_from_translation_keys() -> void
 		assert_false(value.contains("wrong"), "banned word wrong in " + key)
 		assert_false(value.contains("error"), "banned word error in " + key)
 		assert_false(value.contains("fail"), "banned word fail in " + key)
-	var scene: SgPlayScene = _new_scene(ALL_DEV)
+	var scene: SgPlayScene = _new_scene(ALL_CARD_FIXTURES)
 	await wait_process_frame()
-	for card_index: int in range(ALL_DEV.size()):
+	for card_index: int in range(ALL_CARD_FIXTURES.size()):
 		scene.controller.select_card(card_index)
 		scene.refresh_view()
 		_assert_all_visible_copy_is_localized(scene, templates)
@@ -414,8 +830,22 @@ func test_all_visible_labels_and_buttons_resolve_from_translation_keys() -> void
 	_assert_all_visible_copy_is_localized(empty_scene, templates)
 
 
+func test_default_scene_loads_all_twenty_cards_and_progress_labels() -> void:
+	var scene: SgPlayScene = _new_default_scene()
+	await wait_process_frame()
+	assert_eq(scene.controller.card_count(), 20)
+	assert_eq(scene.controller.current_card().id, "card_01_first_sprout")
+	assert_eq(_label(scene, "TitleLabel").text, tr("CARD_01_TITLE"))
+	assert_eq(_label(scene, "ProgressLabel").text, tr("SG_LABEL_CARD_PROGRESS") % [1, 20])
+	assert_true(scene.controller.select_card(19).ok)
+	scene.refresh_view()
+	assert_eq(scene.controller.current_card().id, "card_20_grand_bloom")
+	assert_eq(_label(scene, "TitleLabel").text, tr("CARD_20_TITLE"))
+	assert_eq(_label(scene, "ProgressLabel").text, tr("SG_LABEL_CARD_PROGRESS") % [20, 20])
+
+
 func test_tray_selection_place_select_rotate_remove_and_undo_reset() -> void:
-	var scene: SgPlayScene = _new_scene([DEV_01])
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
 	await wait_process_frame()
 	var view: SgBoardView = _node(scene, "BoardView") as SgBoardView
 	var board: BoardState = scene.controller.board()
@@ -474,7 +904,7 @@ func test_tray_selection_place_select_rotate_remove_and_undo_reset() -> void:
 
 
 func test_valve_and_filter_context_controls_only_when_applicable() -> void:
-	var scene: SgPlayScene = _new_scene([DEV_01])
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
 	await wait_process_frame()
 	var context: Button = _button(scene, "ContextButton")
 	assert_false(context.visible)
@@ -559,7 +989,7 @@ func test_gentle_invalid_edit_feedback_and_fixtures_blocked_cells_never_mutate()
 
 
 func test_grow_pause_resume_replay_hint_pause_and_timer_binding() -> void:
-	var scene: SgPlayScene = _new_scene([DEV_01])
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
 	await wait_process_frame()
 	var view: SgBoardView = _node(scene, "BoardView") as SgBoardView
 	var timer: Timer = _timer(scene)
@@ -633,7 +1063,7 @@ func test_grow_pause_resume_replay_hint_pause_and_timer_binding() -> void:
 
 
 func test_completion_banner_next_card_replay_and_gentle_validation_copy() -> void:
-	var scene: SgPlayScene = _new_scene(ALL_DEV)
+	var scene: SgPlayScene = _new_scene(ALL_CARD_FIXTURES)
 	await wait_process_frame()
 	var view: SgBoardView = _node(scene, "BoardView") as SgBoardView
 	var timer: Timer = _timer(scene)
@@ -682,10 +1112,10 @@ func test_completion_banner_next_card_replay_and_gentle_validation_copy() -> voi
 	assert_eq(scene.controller.current_card_index(), 0)
 	_press(scene, "CompletionNextCardButton")
 	assert_eq(scene.controller.current_card_index(), 1)
-	assert_eq(_label(scene, "TitleLabel").text, tr("CARD_DEV_02_TITLE"))
+	assert_eq(_label(scene, "TitleLabel").text, tr("CARD_02_TITLE"))
 	assert_false(completion.visible)
 	# A failed validation shows gentle status copy, never completion.
-	var failed_scene: SgPlayScene = _new_scene([DEV_01])
+	var failed_scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
 	await wait_process_frame()
 	_press(failed_scene, "GrowButton")
 	guard = 0
@@ -714,7 +1144,7 @@ func test_completion_banner_next_card_replay_and_gentle_validation_copy() -> voi
 
 
 func test_seed_note_overlay_content_icon_close_and_no_board_or_completion_mutation() -> void:
-	var scene: SgPlayScene = _new_scene([DEV_01])
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
 	await wait_process_frame()
 	var board: BoardState = scene.controller.board()
 	var before_tiles: Array = board.get_tile_cells()
@@ -725,7 +1155,7 @@ func test_seed_note_overlay_content_icon_close_and_no_board_or_completion_mutati
 	assert_true(overlay.visible)
 	assert_true(scene.controller.hint_open())
 	assert_eq(_label(scene, "SeedTitle").text, tr("SG_HINT_TITLE"))
-	assert_eq(_label(scene, "HintTextLabel").text, tr("CARD_DEV_01_HINT"))
+	assert_eq(_label(scene, "HintTextLabel").text, tr("CARD_01_HINT"))
 	assert_eq(_label(scene, "HintIconLabel").text, tr("SG_HINT_ICON_LABEL"))
 	var pictogram: TextureRect = _node(scene, "HintPictogram") as TextureRect
 	assert_not_null(pictogram.texture)
@@ -750,7 +1180,7 @@ func test_seed_note_overlay_content_icon_close_and_no_board_or_completion_mutati
 		SceneScript.hint_icon_path(basic_scene.controller.hint_icon())
 	)
 	# Opening the seed note over a completed card preserves the completion state.
-	var completed_scene: SgPlayScene = _new_scene([DEV_01])
+	var completed_scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
 	await wait_process_frame()
 	_click_cell(completed_scene, Vector2i(2, 1))
 	_press(completed_scene, "ContextButton")
@@ -773,7 +1203,7 @@ func test_seed_note_overlay_content_icon_close_and_no_board_or_completion_mutati
 
 
 func test_sandbox_tab_stops_playback_shows_panel_and_return_preserves_board() -> void:
-	var scene: SgPlayScene = _new_scene([DEV_01])
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
 	await wait_process_frame()
 	var board: BoardState = scene.controller.board()
 	var timer: Timer = _timer(scene)
@@ -844,7 +1274,7 @@ func test_sandbox_tab_stops_playback_shows_panel_and_return_preserves_board() ->
 
 
 func test_card_navigation_header_progress_constraints_and_wrap() -> void:
-	var scene: SgPlayScene = _new_scene(ALL_DEV)
+	var scene: SgPlayScene = _new_scene(ALL_CARD_FIXTURES)
 	await wait_process_frame()
 	assert_false((_node(scene, "ConstraintKeepLabel") as Label).visible)
 	assert_false((_node(scene, "ConstraintMaxLabel") as Label).visible)
@@ -853,12 +1283,12 @@ func test_card_navigation_header_progress_constraints_and_wrap() -> void:
 	assert_eq(_label(scene, "ProgressLabel").text, tr("SG_LABEL_CARD_PROGRESS") % [1, 4])
 	_press(scene, "NextCardButton")
 	assert_eq(scene.controller.current_card_index(), 1)
-	assert_eq(_label(scene, "TitleLabel").text, tr("CARD_DEV_02_TITLE"))
-	assert_eq(_label(scene, "GoalLabel").text, tr("CARD_DEV_02_GOAL"))
+	assert_eq(_label(scene, "TitleLabel").text, tr("CARD_02_TITLE"))
+	assert_eq(_label(scene, "GoalLabel").text, tr("CARD_02_GOAL"))
 	assert_eq(_label(scene, "ProgressLabel").text, tr("SG_LABEL_CARD_PROGRESS") % [2, 4])
 	_press(scene, "NextCardButton")
 	assert_eq(scene.controller.current_card_index(), 2)
-	assert_eq(_label(scene, "TitleLabel").text, tr("CARD_DEV_03_TITLE"))
+	assert_eq(_label(scene, "TitleLabel").text, tr("CARD_03_TITLE"))
 	var keep_label: Label = _label(scene, "ConstraintKeepLabel")
 	var max_label: Label = _label(scene, "ConstraintMaxLabel")
 	var keep_icon: TextureRect = _node(scene, "ConstraintKeepIcon") as TextureRect
@@ -875,7 +1305,7 @@ func test_card_navigation_header_progress_constraints_and_wrap() -> void:
 	assert_true(max_icon.texture.resource_path.ends_with("ui_icon_cards.png"))
 	_press(scene, "NextCardButton")
 	assert_eq(scene.controller.current_card_index(), 3)
-	assert_eq(_label(scene, "TitleLabel").text, tr("CARD_DEV_04_TITLE"))
+	assert_eq(_label(scene, "TitleLabel").text, tr("CARD_04_TITLE"))
 	assert_false(keep_label.visible)
 	assert_false(max_label.visible)
 	_press(scene, "NextCardButton")
@@ -887,7 +1317,7 @@ func test_card_navigation_header_progress_constraints_and_wrap() -> void:
 
 
 func test_error_state_load_error_continue_and_zero_card_paths_no_crash() -> void:
-	var scene: SgPlayScene = _new_scene(["res://project.godot", DEV_01])
+	var scene: SgPlayScene = _new_scene(["res://project.godot", CARD_FIXTURE_01])
 	await wait_process_frame()
 	var overlay: Control = _node(scene, "ErrorOverlay") as Control
 	var panel: PanelContainer = _node(scene, "ErrorPanel") as PanelContainer
@@ -911,7 +1341,7 @@ func test_error_state_load_error_continue_and_zero_card_paths_no_crash() -> void
 	assert_null(scene.controller.active_load_error())
 	assert_false(overlay.visible)
 	assert_not_null(scene.controller.current_card())
-	assert_eq(_label(scene, "TitleLabel").text, tr("CARD_DEV_01_TITLE"))
+	assert_eq(_label(scene, "TitleLabel").text, tr("CARD_01_TITLE"))
 	# No cards at all: safe empty state, disabled Continue, no crash if invoked.
 	var empty_scene: SgPlayScene = _new_scene([])
 	await wait_process_frame()
@@ -949,7 +1379,7 @@ func test_error_state_load_error_continue_and_zero_card_paths_no_crash() -> void
 
 
 func test_keyboard_shortcuts_focus_order_and_equivalent_visible_buttons() -> void:
-	var scene: SgPlayScene = _new_scene([DEV_01])
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
 	await wait_process_frame()
 	var view: SgBoardView = _node(scene, "BoardView") as SgBoardView
 	var timer: Timer = _timer(scene)
@@ -1028,7 +1458,7 @@ func test_keyboard_shortcuts_focus_order_and_equivalent_visible_buttons() -> voi
 
 
 func test_error_overlay_blocks_shortcuts_and_timer_advance() -> void:
-	var scene: SgPlayScene = _new_scene(["res://project.godot", DEV_01])
+	var scene: SgPlayScene = _new_scene(["res://project.godot", CARD_FIXTURE_01])
 	await wait_process_frame()
 	assert_true((_node(scene, "ErrorOverlay") as Control).visible)
 	assert_eq(scene.controller.current_card_index(), 0)
@@ -1072,7 +1502,7 @@ func test_error_overlay_blocks_shortcuts_and_timer_advance() -> void:
 
 
 func test_focus_neighbors_are_scoped_to_visible_active_layer() -> void:
-	var scene: SgPlayScene = _new_scene([DEV_01])
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
 	await wait_process_frame()
 	var cards_chain: Array[Control] = scene._focus_chain()
 	assert_true(cards_chain.has(_button(scene, "GrowButton")))
@@ -1111,7 +1541,7 @@ func test_focus_neighbors_are_scoped_to_visible_active_layer() -> void:
 	assert_false(scene.controller.hint_open())
 	assert_true(scene._focus_chain().has(_button(scene, "GrowButton")))
 	# Error modal layer exposes only Continue when a fallback valid card exists.
-	var error_scene: SgPlayScene = _new_scene(["res://project.godot", DEV_01])
+	var error_scene: SgPlayScene = _new_scene(["res://project.godot", CARD_FIXTURE_01])
 	await wait_process_frame()
 	assert_true((_node(error_scene, "ErrorOverlay") as Control).visible)
 	var error_chain: Array[Control] = error_scene._focus_chain()
@@ -1122,7 +1552,7 @@ func test_focus_neighbors_are_scoped_to_visible_active_layer() -> void:
 
 
 func test_timer_timeout_applies_tick_events_and_stops_on_completion_and_guards() -> void:
-	var scene: SgPlayScene = _new_scene([DEV_01])
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
 	await wait_process_frame()
 	var view: SgBoardView = _node(scene, "BoardView") as SgBoardView
 	var timer: Timer = _timer(scene)
@@ -1179,13 +1609,13 @@ func test_timer_timeout_applies_tick_events_and_stops_on_completion_and_guards()
 	# initialize_for_paths stops any running timer.
 	_click_cell(scene, Vector2i(2, 1))
 	_press(scene, "ResetButton")
-	scene.initialize_for_paths([DEV_01])
+	scene.initialize_for_paths([CARD_FIXTURE_01])
 	assert_true(timer.is_stopped())
 	assert_false(scene.controller.is_playing())
 
 
 func test_tab_press_while_playing_stops_playback_and_clears_transient() -> void:
-	var scene: SgPlayScene = _new_scene([DEV_01])
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
 	await wait_process_frame()
 	var view: SgBoardView = _node(scene, "BoardView") as SgBoardView
 	var timer: Timer = _timer(scene)
@@ -1207,7 +1637,7 @@ func test_tab_press_while_playing_stops_playback_and_clears_transient() -> void:
 
 
 func test_reduced_motion_and_signal_labels_binding_refresh_view() -> void:
-	var scene: SgPlayScene = _new_scene([DEV_01])
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
 	await wait_process_frame()
 	var view: SgBoardView = _node(scene, "BoardView") as SgBoardView
 	scene.controller.set_reduced_motion(true)
@@ -1256,7 +1686,7 @@ func test_reduced_motion_and_signal_labels_binding_refresh_view() -> void:
 
 
 func test_exit_tree_stops_timer() -> void:
-	var scene: SgPlayScene = _new_scene([DEV_01])
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
 	await wait_process_frame()
 	var timer: Timer = _timer(scene)
 	_click_cell(scene, Vector2i(2, 1))
@@ -1268,7 +1698,7 @@ func test_exit_tree_stops_timer() -> void:
 
 
 func test_action_row_fits_longest_labels_and_tabs_mark_active_without_colour() -> void:
-	var scene: SgPlayScene = _new_scene([DEV_02, DEV_01])
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_02, CARD_FIXTURE_01])
 	await wait_process_frame()
 	_click_cell(scene, Vector2i(2, 0))
 	assert_true(_button(scene, "ContextButton").visible)

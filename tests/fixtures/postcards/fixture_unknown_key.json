@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "id": "fixture_unknown_key",
+  "title_key": "POSTCARD_FIXTURE_UNKNOWN_KEY_TITLE",
+  "big_idea_key": "POSTCARD_FIXTURE_UNKNOWN_KEY_BIG_IDEA",
+  "art_key": "fixture_motif",
+  "extra_key": "not allowed"
+}
