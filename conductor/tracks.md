@@ -4,5 +4,5 @@
 - [x] **Track: Implement the deterministic Signal Garden simulation core and card validator** - [20261221-signal-garden-sim-core](./archive/20261221-signal-garden-sim-core/index.md) - feature - high
 - [x] **Track: Build the playable Signal Garden board and custom Storybook Garden UI/HUD** - [20261221-signal-garden-board-ui](./archive/20261221-signal-garden-board-ui/index.md) - feature - high
 - [x] **Track: Author the 20-card Signal Garden progression, final hints, and postcard metadata** - [20261222-signal-garden-card-progression](./archive/20261222-signal-garden-card-progression/index.md) - feature - high
-- [~] **Track: Add versioned profile save, resume, settings, and Postcards collection** - [20261222-signal-garden-profile-postcards](./tracks/20261222-signal-garden-profile-postcards/index.md) - feature - high
+- [x] **Track: Add versioned profile save, resume, settings, and Postcards collection** - [20261222-signal-garden-profile-postcards](./archive/20261222-signal-garden-profile-postcards/index.md) - feature - high
 
