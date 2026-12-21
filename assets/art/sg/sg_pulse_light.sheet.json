@@ -1,0 +1,348 @@
+{
+  "v": 1,
+  "name": "sg_pulse_light",
+  "godot": {
+    "texture_path": "sg_pulse_light.sheet.png",
+    "filter": false,
+    "centered": false,
+    "offset": [
+      -7,
+      -7
+    ],
+    "anchors": {
+      "pivot": [
+        16,
+        16
+      ]
+    }
+  },
+  "generic": {
+    "canvas": {
+      "width": 32,
+      "height": 32
+    },
+    "trim": {
+      "x": 7,
+      "y": 7,
+      "w": 18,
+      "h": 18
+    },
+    "origin": {
+      "x": -7,
+      "y": -7
+    },
+    "alpha_mode": "binary",
+    "anchors": {
+      "pivot": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    "palette": [
+      {
+        "key": "main.0",
+        "hex": "#2b2119",
+        "rgba": [
+          43,
+          33,
+          25,
+          255
+        ]
+      },
+      {
+        "key": "main.1",
+        "hex": "#4a3324",
+        "rgba": [
+          74,
+          51,
+          36,
+          255
+        ]
+      },
+      {
+        "key": "main.2",
+        "hex": "#6e4b33",
+        "rgba": [
+          110,
+          75,
+          51,
+          255
+        ]
+      },
+      {
+        "key": "main.3",
+        "hex": "#8b5e3c",
+        "rgba": [
+          139,
+          94,
+          60,
+          255
+        ]
+      },
+      {
+        "key": "main.4",
+        "hex": "#f9efd7",
+        "rgba": [
+          249,
+          239,
+          215,
+          255
+        ]
+      },
+      {
+        "key": "main.5",
+        "hex": "#f0dfbb",
+        "rgba": [
+          240,
+          223,
+          187,
+          255
+        ]
+      },
+      {
+        "key": "main.6",
+        "hex": "#d8be92",
+        "rgba": [
+          216,
+          190,
+          146,
+          255
+        ]
+      },
+      {
+        "key": "main.7",
+        "hex": "#b9583a",
+        "rgba": [
+          185,
+          88,
+          58,
+          255
+        ]
+      },
+      {
+        "key": "main.8",
+        "hex": "#d97850",
+        "rgba": [
+          217,
+          120,
+          80,
+          255
+        ]
+      },
+      {
+        "key": "main.9",
+        "hex": "#f09d72",
+        "rgba": [
+          240,
+          157,
+          114,
+          255
+        ]
+      },
+      {
+        "key": "main.10",
+        "hex": "#2f5b3d",
+        "rgba": [
+          47,
+          91,
+          61,
+          255
+        ]
+      },
+      {
+        "key": "main.11",
+        "hex": "#4b8a4e",
+        "rgba": [
+          75,
+          138,
+          78,
+          255
+        ]
+      },
+      {
+        "key": "main.12",
+        "hex": "#7cb45c",
+        "rgba": [
+          124,
+          180,
+          92,
+          255
+        ]
+      },
+      {
+        "key": "main.13",
+        "hex": "#b9d97e",
+        "rgba": [
+          185,
+          217,
+          126,
+          255
+        ]
+      },
+      {
+        "key": "main.14",
+        "hex": "#2c6e9e",
+        "rgba": [
+          44,
+          110,
+          158,
+          255
+        ]
+      },
+      {
+        "key": "main.15",
+        "hex": "#4fa3d9",
+        "rgba": [
+          79,
+          163,
+          217,
+          255
+        ]
+      },
+      {
+        "key": "main.16",
+        "hex": "#9bd6ef",
+        "rgba": [
+          155,
+          214,
+          239,
+          255
+        ]
+      },
+      {
+        "key": "main.17",
+        "hex": "#c07f2c",
+        "rgba": [
+          192,
+          127,
+          44,
+          255
+        ]
+      },
+      {
+        "key": "main.18",
+        "hex": "#f2b544",
+        "rgba": [
+          242,
+          181,
+          68,
+          255
+        ]
+      },
+      {
+        "key": "main.19",
+        "hex": "#ffe08a",
+        "rgba": [
+          255,
+          224,
+          138,
+          255
+        ]
+      }
+    ],
+    "recipe_hash": "sha256:6df2afaea3a85a7d356385333187e045b44bcace7dd844591bd8d640e6b8f02f",
+    "sheet": [
+      {
+        "index": 0,
+        "x": 0,
+        "y": 0,
+        "width": 32,
+        "height": 32,
+        "trim": {
+          "x": 7,
+          "y": 7,
+          "w": 18,
+          "h": 18
+        },
+        "origin": {
+          "x": -7,
+          "y": -7
+        }
+      },
+      {
+        "index": 1,
+        "x": 32,
+        "y": 0,
+        "width": 32,
+        "height": 32,
+        "trim": {
+          "x": 5,
+          "y": 5,
+          "w": 22,
+          "h": 22
+        },
+        "origin": {
+          "x": -5,
+          "y": -5
+        },
+        "id": "ray1",
+        "duration": 140
+      },
+      {
+        "index": 2,
+        "x": 64,
+        "y": 0,
+        "width": 32,
+        "height": 32,
+        "trim": {
+          "x": 3,
+          "y": 3,
+          "w": 26,
+          "h": 26
+        },
+        "origin": {
+          "x": -3,
+          "y": -3
+        },
+        "id": "ray2",
+        "duration": 140
+      },
+      {
+        "index": 3,
+        "x": 96,
+        "y": 0,
+        "width": 32,
+        "height": 32,
+        "trim": {
+          "x": 2,
+          "y": 2,
+          "w": 28,
+          "h": 28
+        },
+        "origin": {
+          "x": -2,
+          "y": -2
+        },
+        "id": "ray3",
+        "duration": 140
+      }
+    ],
+    "timeline": {
+      "frames": [
+        {
+          "index": 0,
+          "start_ms": 0
+        },
+        {
+          "index": 1,
+          "id": "ray1",
+          "start_ms": 0,
+          "duration_ms": 140
+        },
+        {
+          "index": 2,
+          "id": "ray2",
+          "start_ms": 140,
+          "duration_ms": 140
+        },
+        {
+          "index": 3,
+          "id": "ray3",
+          "start_ms": 280,
+          "duration_ms": 140
+        }
+      ],
+      "total_ms": 420
+    }
+  }
+}

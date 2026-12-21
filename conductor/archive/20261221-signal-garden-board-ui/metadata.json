@@ -1,0 +1,31 @@
+{
+  "id": "20261221-signal-garden-board-ui",
+  "title": "Build the playable Signal Garden board and custom Storybook Garden UI/HUD",
+  "type": "feature",
+  "status": "complete",
+  "priority": "high",
+  "depends_on": [],
+  "created_at": "2026-12-21T18:57:34+11:00",
+  "updated_at": "2026-12-21T22:28:22+11:00",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "feat/20261221-signal-garden-board-ui",
+  "base_branch": "main",
+  "base_sha": "36deeb0949a1b1b45004f25662605742a5fbede0",
+  "progress": {
+    "phases_total": 6,
+    "phases_verified": 6,
+    "tasks_total": 45,
+    "tasks_done": 45
+  },
+  "last_checkpoint": "e5247ed",
+  "review_verdict": "PASS WITH FINDINGS",
+  "review_rounds": 2,
+  "doc_sync": "updated",
+  "pr_url": "https://github.com/mansyar/pocket-workshop/pull/3",
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": "2026-12-21T22:28:22+11:00",
+  "archive_path": "conductor/archive/20261221-signal-garden-board-ui"
+}

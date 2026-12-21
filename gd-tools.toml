@@ -46,6 +46,8 @@ exclude = [
     "autoload",
     "common/ui",
     "tests",
+    "games/signal_garden/ui/play_scene.gd",
+    "games/signal_garden/ui/board_view.gd",
 ]
 test_dirs = [
     "tests",

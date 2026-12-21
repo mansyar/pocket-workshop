@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "id": "dev_04_endless_loop",
+  "title_key": "CARD_DEV_04_TITLE",
+  "goal_key": "CARD_DEV_04_GOAL",
+  "hint": {
+    "text_key": "CARD_DEV_04_HINT",
+    "icon": "hint.splitter"
+  },
+  "postcard_id": "postcard_dev_04_endless_loop",
+  "board": {
+    "width": 5,
+    "height": 4,
+    "blocked": [{ "x": 0, "y": 2 }],
+    "sources": [
+      { "id": "src_water", "x": 1, "y": 0, "channel": "water", "sides": ["south"] }
+    ],
+    "flowers": [
+      { "id": "flower_bloom", "x": 4, "y": 1, "required_channels": ["water"] }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 1,
+        "type": "splitter",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "delay",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "splitter",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "elbow",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "bridge",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "elbow",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      }
+    ]
+  },
+  "allowed_tiles": ["elbow", "splitter", "bridge", "delay"],
+  "bloom_targets": ["flower_bloom"],
+  "max_ticks": 12
+}

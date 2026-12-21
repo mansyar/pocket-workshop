@@ -21,7 +21,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-3 | Build the playable Signal Garden board and custom Storybook Garden UI/HUD | feature | high | RM-2 | — | user |
 | RM-4 | Author the 20-card progression, hints, and postcard metadata | feature | high | RM-2 | — | user |
 | RM-5 | Add versioned profile save, resume, settings, and Postcards collection | feature | high | RM-3, RM-4 | — | user |
 | RM-6 | Add the seeded free-play Sandbox with presets and persistence | feature | high | RM-3, RM-5 | — | user |

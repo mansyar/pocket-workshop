@@ -1,0 +1,95 @@
+keys,en
+SG_TAB_CARDS,Cards
+SG_TAB_SANDBOX,Sandbox
+SG_LABEL_CARD_PROGRESS,Card %d of %d
+SG_LABEL_TICK,Tick %d
+SG_LABEL_TRAY,Tiles
+SG_LABEL_SANDBOX_TITLE,Sandbox
+SG_LABEL_SANDBOX_BODY,A quiet space to play with tiles. Your cards will wait here.
+SG_LABEL_SEED_NOTE,Seed note
+SG_ACTION_GROW,Grow
+SG_ACTION_GROW_AGAIN,Grow again
+SG_ACTION_PAUSE,Pause
+SG_ACTION_RESUME,Resume
+SG_ACTION_UNDO,Undo
+SG_ACTION_RESET,Reset
+SG_ACTION_HINT,Seed note
+SG_ACTION_CLOSE,Close
+SG_ACTION_CONTINUE,Continue
+SG_ACTION_NEXT_CARD,Next card
+SG_ACTION_PREVIOUS_CARD,Previous card
+SG_ACTION_ROTATE,Turn
+SG_ACTION_REMOVE,Remove
+SG_ACTION_OPEN_VALVE,Open valve
+SG_ACTION_CLOSE_VALVE,Close valve
+SG_ACTION_SWITCH_FILTER,Switch filter
+SG_CHANNEL_WATER,Water
+SG_CHANNEL_LIGHT,Light
+SG_STATUS_READY,Ready when you are.
+SG_STATUS_PLAYING,Growing...
+SG_STATUS_PAUSED,Paused for a moment.
+SG_STATUS_COMPLETED,Every flower is glowing.
+SG_STATUS_NEEDS_BLOOM,Some flowers are still waiting for their signal.
+SG_STATUS_KEEP_CLOSED,A sleepy flower woke up. Try routing around it.
+SG_STATUS_TOO_MANY_TILES,There are more tiles here than this card allows.
+SG_STATUS_LAYOUT_CHANGED,The garden layout needs another look.
+SG_STATUS_NOT_READY,The garden needs a little more tending.
+SG_COMPLETION_TITLE,In full bloom
+SG_COMPLETION_NOTE,Beautifully grown. Ready for the next card?
+SG_HINT_TITLE,Seed note
+SG_HINT_ICON_LABEL,Garden hint
+SG_ACCESS_TITLE,Comfort options
+SG_ACCESS_REDUCED_MOTION,Reduce motion
+SG_ACCESS_SIGNAL_LABELS,Show signal labels
+SG_LOAD_ERROR_CARD,This card could not be opened. You can keep playing the other cards.
+SG_LOAD_ERROR_BOARD,This card's garden could not be prepared. You can keep playing the other cards.
+SG_LOAD_ERROR_NO_CARDS,No cards are ready yet. Check that the card files are in place.
+SG_RESULT_PLAYBACK_ACTIVE,Let the garden finish this run first.
+SG_RESULT_INVALID_TAB,That view is not ready yet.
+SG_RESULT_NO_CARDS,No cards are ready yet.
+SG_RESULT_CARD_NOT_FOUND,That card is not in this set.
+SG_RESULT_TRAY_TILE_NOT_ALLOWED,That tile is not part of this card.
+SG_RESULT_INVALID_TILE,That tile is not available here.
+SG_RESULT_OUT_OF_BOUNDS,That spot is off the board.
+SG_RESULT_BLOCKED_CELL,That spot is resting.
+SG_RESULT_FIXTURE_CELL,That spot belongs to a fixture.
+SG_RESULT_LOCKED_TILE,That tile is fixed in place.
+SG_RESULT_NO_TRAY_SELECTION,Pick a tile from the tray first.
+SG_RESULT_NO_CELL_SELECTION,Tap a tile on the board first.
+SG_RESULT_STALE_SELECTION,That tile has moved. Tap it again to select it.
+SG_RESULT_EMPTY_CELL,There is no tile there.
+SG_RESULT_NOT_A_VALVE,Only valves can open and close.
+SG_RESULT_NOT_A_FILTER,Only filters can switch between water and light.
+SG_RESULT_UNDO_EMPTY,There is nothing to undo yet.
+SG_RESULT_UNKNOWN_SHORTCUT,That shortcut is not assigned to an action.
+SG_RESULT_NOT_PLAYING,The garden is not growing right now.
+SG_RESULT_BOARD_REJECTED,That change did not fit here.
+SG_RESULT_RESET_UNCHANGED,The garden is already in its starting layout.
+SG_TILE_STRAIGHT,Straight tile
+SG_TILE_ELBOW,Elbow tile
+SG_TILE_SPLITTER,Splitter tile
+SG_TILE_BRIDGE,Bridge tile
+SG_TILE_VALVE,Valve tile
+SG_TILE_DELAY,Delay tile
+SG_TILE_FILTER,Filter tile
+SG_TILE_GATE,Gate tile
+CARD_DEV_01_TITLE,First sprout
+CARD_DEV_01_GOAL,Open the little valve so water reaches the flower.
+CARD_DEV_01_HINT,Tap the valve on the path and open it.
+CARD_DEV_02_TITLE,Rainbow mix
+CARD_DEV_02_GOAL,Guide both water and light into the same flower.
+CARD_DEV_02_HINT,Turn the corner elbow. Switch the filter to light and open the valve.
+CARD_DEV_03_TITLE,Quiet companion
+CARD_DEV_03_GOAL,Guide the gate signal to the bottom flower without waking the sleepy one.
+CARD_DEV_03_HINT,The gate opens when two signals arrive together. Turn the lower elbow and add a straight tile below the gate.
+CARD_DEV_04_TITLE,Endless loop
+CARD_DEV_04_GOAL,Let the signals circle while one reaches the flower.
+CARD_DEV_04_HINT,Turn the splitters and the delay so the loop can spin.
+SG_CONSTRAINT_KEEP_CLOSED,Sleepy stays closed
+SG_CONSTRAINT_MAX_TILES,Up to %d tiles
+SG_BLOCK_EMPTY,No path yet
+SG_BLOCK_BLOCKED_CELL,Resting stone
+SG_BLOCK_NO_PORT,No port here
+SG_BLOCK_CLOSED_VALVE,Valve is closed
+SG_BLOCK_FILTERED,Filtered here
+SG_BLOCK_GATE_CLOSED,Gate is waiting

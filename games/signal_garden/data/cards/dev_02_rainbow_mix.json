@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "id": "dev_02_rainbow_mix",
+  "title_key": "CARD_DEV_02_TITLE",
+  "goal_key": "CARD_DEV_02_GOAL",
+  "hint": {
+    "text_key": "CARD_DEV_02_HINT",
+    "icon": "hint.filter"
+  },
+  "postcard_id": "postcard_dev_02_rainbow_mix",
+  "board": {
+    "width": 5,
+    "height": 3,
+    "blocked": [],
+    "sources": [
+      { "id": "src_water", "x": 0, "y": 1, "channel": "water", "sides": ["east"] },
+      { "id": "src_light", "x": 0, "y": 0, "channel": "light", "sides": ["east"] }
+    ],
+    "flowers": [
+      {
+        "id": "flower_rainbow",
+        "x": 4,
+        "y": 1,
+        "required_channels": ["water", "light"]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 0,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "filter",
+        "rotation": 1,
+        "locked": false,
+        "state": { "filter_channel": "water" }
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "delay",
+        "rotation": 1,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "elbow",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "bridge",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "valve",
+        "rotation": 1,
+        "locked": false,
+        "state": { "valve_open": false }
+      }
+    ]
+  },
+  "allowed_tiles": ["straight", "elbow", "bridge", "valve", "delay", "filter"],
+  "bloom_targets": ["flower_rainbow"],
+  "max_ticks": 32
+}
