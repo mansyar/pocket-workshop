@@ -35,7 +35,8 @@ Pocket Workshop is a small, dependency-light Godot 4.8 project using typed GDScr
 - **Attribution:** `CREDITS.md` maintained from day one for every third-party asset and tool.
 
 ## Data & Schemas
-- **Card and postcard definitions:** readable JSON under `games/signal_garden/data/cards/` today (postcards under `data/postcards/` when added in RM-4/RM-5), validated by schema/consistency tests.
+- **Card and postcard definitions:** readable JSON under `games/signal_garden/data/cards/` (20 shipped cards) and `games/signal_garden/data/postcards/` (20 schema-v1 postcard metadata files authored in RM-4, 2026-12-22), validated by schema/consistency tests and the `SgCardDefinition` / `SgPostcardDefinition` loaders.
+  - _2026-12-22 (RM-4):_ `data/postcards/` is now populated with 20 postcard metadata files linked one-to-one with the shipped cards; the earlier "when added in RM-4/RM-5" plan note is superseded.
 - **Tile and simulation rules:** typed GDScript modules under `games/signal_garden/core/`.
 - **Profile save:** versioned JSON at `user://profile.json`, with `schema_version`, profile/settings, and a namespaced `games.signal_garden` section; atomic writes and migration helpers.
 - **Art metadata:** px-rendered `.sheet.meta.json` files kept beside exported spritesheets where useful.
