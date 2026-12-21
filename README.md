@@ -30,6 +30,10 @@ What exists today:
 - A `gd-tools` 1.0.0 harness with 36 unit and contract tests and an 80% line
   / 70% branch coverage gate.
 - Windows Desktop release and Android debug export presets, verified locally.
+- A GitHub Actions CI workflow (`.github/workflows/ci.yml`) with `checks`,
+  `windows-export`, and `android-export` jobs on pull requests and pushes to
+  `main`; CI uploads the Windows executable and Android debug APK as build
+  artifacts.
 
 ## Requirements
 
@@ -47,9 +51,9 @@ What exists today:
 - **Windows export:** standard Godot 4.8 export templates installed under
   `%APPDATA%\Godot\export_templates\4.8.stable`.
 - **Android export:** JDK 21, Android SDK with platform 36, build-tools
-  36.1.0, and NDK 29.0.14206865 (as used by the Godot 4.8 Gradle template),
-  plus a local debug keystore configured in Godot's editor settings. No
-  release signing keys are needed.
+  36.1.0, NDK 29.0.14206865, and CMake 3.22.1 (as used by the Godot 4.8
+  Gradle build), plus a local debug keystore configured in Godot's editor
+  settings. No release signing keys are needed.
 
 ## Setup and commands
 
@@ -99,6 +103,7 @@ gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 
 Top-level files and directories in this foundation phase:
 
 ```
+.github/workflows/ci.yml # GitHub Actions checks and platform export jobs
 .gitignore              # ignores .conductor/, .godot/, build/, .gd-tools/
 AGENTS.md               # agent instructions and Conductor entry point
 CHANGELOG.md            # notable changes (Keep a Changelog style)
@@ -120,8 +125,10 @@ project.godot           # Godot 4.8 project settings and main scene
 tests/                  # gd-tools native test suites
 ```
 
-`build/` exists only after a local export and is never committed. There is no
-`.github/` workflow yet; CI is planned for a later phase of this track.
+`build/` exists only after a local export and is never committed. GitHub
+Actions CI (`.github/workflows/ci.yml`) runs the checks and both exports from a
+clean checkout and uploads the Windows executable and Android debug APK as
+workflow artifacts.
 
 ## Credits and licensing
 
@@ -147,8 +154,7 @@ for later tracks and are not present yet:
 - Final `px` gameplay art kit and Storybook UI/theme beyond the boot card
 - Audio kit, SFX and ambient buses, and settings controls
 - Workshop shell (bench registry, pause/settings page, shared shell)
-- GitHub Actions CI (added in the next phase of this track) and the `v*`
-  tag release workflow (RM-8)
+- The `v*` tag release workflow and GitHub Release artifacts (RM-8)
 
 Development process and quality gates are described in
 [conductor/workflow.md](conductor/workflow.md); product scope is in

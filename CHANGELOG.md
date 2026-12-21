@@ -33,6 +33,10 @@ for a later track.
   `build/android/PocketWorkshop-debug.apk`, with Android application ID
   `com.mansyar.pocketworkshop`, Android 10+ (API 29), `arm64-v8a`, landscape,
   and immersive mode.
+- GitHub Actions CI workflow (`.github/workflows/ci.yml`) with `checks`,
+  `windows-export`, and `android-export` jobs on pull requests and pushes to
+  `main`, uploading the Windows release executable and Android debug APK as
+  workflow artifacts.
 - Repository documentation and licensing: `README.md`, `CHANGELOG.md`,
   `CREDITS.md`, MIT `LICENSE`, CC BY 4.0 `LICENSE-ASSETS`, and `.gitignore`
   rules for `.conductor/`, `.godot/`, `build/`, and `.gd-tools/`.

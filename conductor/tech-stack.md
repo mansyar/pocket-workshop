@@ -5,7 +5,7 @@ Pocket Workshop is a small, dependency-light Godot 4.8 project using typed GDScr
 
 ## Languages & Runtimes
 - **Language:** GDScript only, typed where practical.
-- **Engine:** Godot `4.8.stable.mono.official` (installed .NET build; C#/.NET is not used).
+- **Engine:** Godot `4.8.stable.official` standard build (local version string `4.8.stable.official.6b1d9928d`; C#/.NET is not used). **2026-12-21:** the project is GDScript-only, so the earlier `.mono` 4.8 install was retired for the standard build; no .NET runtime is required.
 - **Renderer:** Compatibility renderer for broad Android support and simple 2D pixel rendering.
 - **Targets:** Windows x86_64 desktop; Android 10+ (API 29), arm64-v8a, landscape phones and tablets.
 - **No .NET runtime, Node.js, or native extensions** in the project.
@@ -16,7 +16,7 @@ Pocket Workshop is a small, dependency-light Godot 4.8 project using typed GDScr
 - **Scaling:** preserve the 16:9 640×360 playfield with nearest-neighbor scaling; letterbox on non-16:9 displays instead of stretching. Integer scale where the display allows it.
 - **Windowed toggle:** `F11` / `Alt+Enter` switches between borderless fullscreen and a resizable **1280×720** window; the chosen mode is saved in settings.
 - **Input:** mouse and keyboard on Windows; touch on Android; no gamepad requirement for the MVP.
-- **Android export:** immersive landscape orientation, API 29 minimum, arm64-v8a, debug APK for MVP verification; release signing is a human-only local step.
+- **Android export:** immersive landscape orientation, API 29 minimum, arm64-v8a, debug APK for MVP verification; release signing is a human-only local step. **2026-12-21:** the prebuilt Godot 4.8 Android template pins minSdk 24, so the Android preset uses Godot's Gradle build (`gradle_build/use_gradle_build=true`, `gradle_build/min_sdk="29"`, Gradle output under `res://build/android`).
 - **Pin:** Godot `4.8-stable` for the MVP; no engine upgrades during tracks.
 
 ## Libraries, Addons & Tooling
@@ -73,15 +73,15 @@ build/                        # local export artifacts (ignored)
 ## CI, Hosting & Deployment
 - **Repo:** public GitHub repo `mansyar/pocket-workshop` (`https://github.com/mansyar/pocket-workshop`).
 - **PR flow:** feature/track branch → PR to `main`; required CI check; no direct pushes to `main`; `main` protected after the first push and first CI run.
-- **CI:** `.github/workflows/ci.yml` on `pull_request` and `push` to `main`, running the full gate on `ubuntu-latest` with Python 3.13, `gd-tools==1.0.0`, and Godot 4.8 stable headless Linux. It activates once `project.godot` exists.
-- **Builds:** Windows and Android debug APK exports in GitHub Actions when export presets exist; release Android signing stays local/human-only. Local builds remain available on this machine.
+- **CI:** `.github/workflows/ci.yml` on `pull_request` and `push` to `main`, with three independent jobs pinned to Python 3.13, `gd-tools-cli==1.0.0`, `gdtoolkit==4.8.0`, Godot `4.8-stable` / templates `4.8.stable`, and Temurin Java 21: `checks` on `ubuntu-latest` (`gd-tools doctor --fix`, format check, lint, coverage-gated tests, headless import and smoke); `windows-export` on `windows-latest` (Windows release export, artifact `pocket-workshop-windows-x86_64`); `android-export` on `ubuntu-latest` (Android SDK packages `platform-tools`, `platforms;android-36`, `build-tools;36.1.0`, `ndk;29.0.14206865`, `cmake;3.22.1`, generated debug keystore and `editor_settings-4.8.tres`, Gradle debug APK, artifact `pocket-workshop-android-debug`). **2026-12-21:** workflow implemented and validated locally; first hosted run is on the foundation PR.
+- **Builds:** Windows release and Android debug APK are built both in GitHub Actions and locally; release Android signing stays local/human-only.
 - **Hosting:** no runtime server, database, or external service. Distribution artifacts are CI/local build files for now.
 - **Secrets:** only standard `GITHUB_TOKEN` in CI; no runtime secrets.
 
 ## Local Development Environment
 - **Host:** Windows, native (no containers).
-- **Godot:** `4.8.stable.mono.official` at `C:\Godot\godot.exe`; `GODOT_BIN` set. Previous `4.7.2` .NET install backed up at `C:\Godot\backup-4.7.2.stable.mono`.
-- **Android:** Android SDK at `C:\Users\Ansyar\AppData\Local\Android\Sdk`, JDK 21 at `JAVA_HOME`, debug keystore configured in Godot editor settings.
+- **Godot:** standard (non-.NET) `4.8.stable.official.6b1d9928d` at `C:\Godot\godot.exe` and `C:\Godot\godot_console.exe`; standard templates installed under `%APPDATA%\Godot\export_templates\4.8.stable`; `GODOT_BIN` set. Earlier installs backed up at `C:\Godot\backup-4.7.2.stable.mono` and `C:\Godot\backup-4.8.stable.mono`. **2026-12-21:** retired the 4.8 `.mono` build for standard 4.8 because the project is GDScript-only and the `.mono` editor required an external .NET 10 runtime on this host; no `DOTNET_ROOT` override is needed.
+- **Android:** Android SDK at `C:\Users\Ansyar\AppData\Local\Android\Sdk` (platform 36, build-tools 36.1.0, NDK 29.0.14206865, CMake 3.22.1), JDK 21 at `JAVA_HOME`, debug keystore configured in Godot editor settings (`%APPDATA%\Godot\keystores\debug.keystore`). The Android export uses Godot's Gradle build (`res://build/android`) with minSdk 29; CI provisions the same packages plus JDK 21.
 - **Python:** 3.13.5 with `gd-tools 1.0.0` and `gdtoolkit 4.8.0`.
 - **Art:** `px` MCP tools available in the agent host.
 - **Notable local detail:** `adb` is not on PATH; use the SDK's `platform-tools` path or add it to PATH for device testing.
@@ -111,4 +111,4 @@ build/                        # local export artifacts (ignored)
 
 ## Open Questions & Assumptions
 - **No unresolved stack questions.**
-- Assumptions: CI verification runs on Ubuntu; Windows/Android export jobs will be finalized once export presets exist; UI look-and-feel metaphors and pixel font choice are settled in `product-guidelines.md`; `gd-tools init` will be run in the first implementation track to deploy its addon and configuration.
+- Assumptions: CI verification runs on GitHub-hosted Ubuntu and Windows runners; UI look-and-feel metaphors and pixel font choice are settled in `product-guidelines.md`. **2026-12-21:** the foundation track implemented `gd-tools` initialization and export presets, and `.github/workflows/ci.yml` now contains the `checks`, `windows-export`, and `android-export` jobs; no stack assumptions remain open.
