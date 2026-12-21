@@ -20,6 +20,8 @@
 - `gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered` - exit 0 (339/339 passed, 96.1% lines / 89.0% branches)
 - `godot --headless --path . --import` - exit 0
 - `godot --headless --path . --quit-after 2` - exit 0
+- `godot --headless --path . --export-release "Windows Desktop" build/windows/PocketWorkshop.exe` - exit 0 (105,009,032 bytes)
+- `godot --headless --path . --export-debug "Android" build/android/PocketWorkshop-debug.apk` - exit 0 (78,344,362 bytes; benign `EditorSettings` shutdown_adb_on_exit message)
 
 ## Result
 

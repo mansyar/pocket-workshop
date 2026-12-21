@@ -3,24 +3,24 @@
 - **Track:** `20261222-signal-garden-profile-postcards`
 - **Type:** `feature`
 - **Branch:** `feat/20261222-signal-garden-profile-postcards`
-- **Range:** `6ef9d5b9ea17c3b139930350b7e7f409d0332632..049a817`
-- **Date:** `2026-12-22T03:32:00+11:00`
-- **Verdict:** `BLOCK`
+- **Range:** `6ef9d5b9ea17c3b139930350b7e7f409d0332632..8186d06`
+- **Date:** `2026-12-22T04:00:00+11:00`
+- **Verdict:** `PASS WITH FINDINGS`
 
 ## Summary
 
-Round 1 found one blocking High defect: `SgPlayScene` never loads or subscribes to `ProfileStore`'s Reduced Motion and Signal Labels settings, so toggling accessibility controls in the Garden Shed persists to `user://profile.json` but never applies to `SgPlayController` or `SgBoardView` at runtime or on restart. Three Medium findings cover Sandbox resume clobbering `last_card_id`, an Esc/Back dead-end on the unrecoverable error overlay, and a test helper ordering mismatch that masks that dead-end. Three Low findings cover a Sandbox reset focus edge case, an unused field, and icon-only nav button icon reuse (deferred to RM-7 art). All configured headless checks and both platform exports pass via integrated verification freshness reuse; visual/manual capture remains pending.
+Round 1 blocked on one High defect (accessibility settings never applied to gameplay), three Medium defects (Sandbox resume clobbering `last_card_id`, Esc/Back dead-end on the unrecoverable error overlay, and a test helper ordering mismatch), and three Lows (Sandbox reset focus, unused field, reused nav icons). Round 1 fixes (`c7a3a0e`) resolved F1-F6 at root cause with regression tests; delta re-review round 2 confirmed all six fixed and raised one non-blocking Low (F8: transient profile writes during Sandbox resume), which was fixed directly on the trivial-fix fast path (`8186d06`) with a regression assertion. Remaining F7 icon art is deferred to RM-7. Final verdict: PASS WITH FINDINGS (0 Critical, 0 High, 0 Medium, 0 open Low; F8 fixed, F7 deferred debt).
 
 ## Verification
 
 | Layer | Command | Result | Evidence |
 | --- | --- | --- | --- |
-| static / format + lint | `gd-tools check --skip-test` | pass | Reused via `verification/integrated.md` freshness rule (no non-conductor changes since `e433322`): exit 0, format/lint clean |
-| typecheck / import | `godot --headless --path . --import` | pass | Reused via `verification/integrated.md`: exit 0 |
-| unit + contract + coverage | `gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered` | pass | Reused via `verification/integrated.md`: 335/335 tests, 96.1% lines / 89.0% branches |
-| smoke | `godot --headless --path . --quit-after 2` | pass | Reused via `verification/integrated.md`: exit 0 |
-| build / Windows | `godot --headless --path . --export-release "Windows Desktop" build/windows/PocketWorkshop.exe` | pass | `verification/integrated.md` on `71f5bde`: exit 0 |
-| build / Android | `godot --headless --path . --export-debug "Android" build/android/PocketWorkshop-debug.apk` | pass | `verification/integrated.md` on `71f5bde`: exit 0 |
+| static / format + lint | `gd-tools check --skip-test` | pass | `verification/phase-R2.md`: exit 0, format/lint clean on `8186d06` |
+| typecheck / import | `godot --headless --path . --import` | pass | `verification/phase-R2.md`: exit 0 on `8186d06` |
+| unit + contract + coverage | `gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered` | pass | `verification/phase-R2.md`: 339/339 tests, 96.1% lines / 89.0% branches on `8186d06` |
+| smoke | `godot --headless --path . --quit-after 2` | pass | `verification/phase-R2.md`: exit 0 on `8186d06` |
+| build / Windows | `godot --headless --path . --export-release "Windows Desktop" build/windows/PocketWorkshop.exe` | pass | exit 0 on `8186d06`, 105,009,032 bytes |
+| build / Android | `godot --headless --path . --export-debug "Android" build/android/PocketWorkshop-debug.apk` | pass | exit 0 on `8186d06`, 78,344,362 bytes |
 | visual / manual | Windows screenshots / Android device | pending | Headless UI contract tests cover layouts/focus/StatusRow; Windows screenshots pending before PR media upload; Android physical-device check covered by documented manual exception when unavailable |
 
 ## Requirements
@@ -30,18 +30,18 @@ Round 1 found one blocking High defect: `SgPlayScene` never loads or subscribes 
 | FR-1 | `common/core/profile_schema.gd`, `games/signal_garden/core/sg_profile_state.gd` (P1) | `tests/test_profile_schema.gd`, `tests/test_sg_profile_state.gd`, fixtures | covered |
 | FR-2 | `common/core/profile_schema.gd:90`, `autoload/profile_store.gd:50` (P1) | `tests/test_profile_schema.gd`, `tests/test_profile_store.gd` | covered |
 | FR-3 | `autoload/profile_store.gd`, `project.godot` (P1) | `tests/test_profile_store.gd` | covered |
-| FR-4 | `games/signal_garden/ui/garden_shed_page.gd`, `play_scene.gd` (P2/P3) | `tests/test_garden_shed_page.gd`, `tests/test_sg_play_scene.gd`; partially blocked by F1 and F3 | partial |
+| FR-4 | `games/signal_garden/ui/garden_shed_page.gd`, `play_scene.gd` (P2/P3, R1) | `tests/test_garden_shed_page.gd`, `tests/test_sg_play_scene.gd`; F1/F3 fixed | covered |
 | FR-5 | `default_bus_layout.tres`, `autoload/audio_director.gd`, `autoload/display_adapter.gd` (P2) | `tests/test_audio_director.gd`, `tests/test_display_shortcuts.gd` | covered |
 | FR-6 | `play_controller.gd:959`, `play_scene.gd:188` (P3) | `tests/test_sg_play_controller.gd`, `tests/test_sg_play_scene.gd` | covered |
-| FR-7 | `play_scene.gd:202` (P3) | `tests/test_sg_play_scene.gd:1828`; partial due to F2 | partial |
+| FR-7 | `play_scene.gd:203` (P3, R1/R2) | `tests/test_sg_play_scene.gd:1828`; F2/F8 fixed | covered |
 | FR-8 | `postcards_page.gd`, `postcard_illustration.gd` (P3) | `tests/test_sg_postcards_page.gd`, `tests/test_sg_postcard_illustration.gd`, `tests/test_sg_play_scene.gd` | covered |
 | FR-9 | `garden_shed_page.gd:399`, `play_scene.gd:1661` (P2/P3) | `tests/test_garden_shed_page.gd:492`, `tests/test_sg_play_scene.gd:1954`; minor focus edge F5 | covered |
 | FR-10 | `play_scene.gd:1029`, `play_controller.gd:459`, dedicated Shed/Postcards scripts (P3) | `tests/test_sg_play_scene.gd`, `tests/test_sg_play_controller.gd`; minor test parity note F4 | covered |
 | FR-11 | `common/i18n/sg_strings.csv`, compiled translation, `README.md`, `CHANGELOG.md` (P2-P4) | `verification/phase-4.md` copy audit; product docs untouched | covered |
 | NFR-1 | `profile_schema.gd`, `sg_profile_state.gd` (P1) | purity tests in Phase 1 suites | covered |
 | NFR-2 | `profile_store.gd:235`, `profile_schema.gd:127` (P1) | round-trip/backup/save-failure tests | covered |
-| NFR-3 | `audio_director.gd`, `display_adapter.gd`, `garden_shed_page.gd` (P2) | audio/display live tests; partial because F1 accessibility settings do not apply live | partial |
-| NFR-4 | `garden_shed_page.gd`, `postcards_page.gd`, `play_scene.gd` (P2/P3) | custom theme/targets/focus tests; partial due to F3 and F7 | partial |
+| NFR-3 | `audio_director.gd`, `display_adapter.gd`, `garden_shed_page.gd` (P2, R1) | audio/display live tests and accessibility live/reload tests | covered |
+| NFR-4 | `garden_shed_page.gd`, `postcards_page.gd`, `play_scene.gd` (P2/P3, R1) | custom theme/targets/focus/back tests; F7 icon art deferred debt | covered |
 | NFR-5 | all phases | 335/335 tests; 96.1% lines / 89.0% branches | covered |
 | NFR-6 | `profile_store.gd:17` (local `user://` only) | zero network/secrets; reset keeps settings | covered |
 | NFR-7 | `display_adapter.gd`, `play_scene.gd` (P2/P3) | Windows/Android exports exit 0; all tests within timeout | covered |
@@ -49,10 +49,10 @@ Round 1 found one blocking High defect: `SgPlayScene` never loads or subscribes 
 | AC-1 | P1 (`9a8c075`) | `tests/test_profile_schema.gd`, `tests/test_profile_store.gd` | covered |
 | AC-2 | P1 | `tests/test_profile_schema.gd`, `tests/test_profile_store.gd`, fixtures | covered |
 | AC-3 | P1 | `tests/test_profile_store.gd` | covered |
-| AC-4 | P2/P3 (`d7a88c3`, `65ad942`) | `tests/test_garden_shed_page.gd`, `tests/test_sg_play_scene.gd`; blocked by F1 and F3 | partial |
+| AC-4 | P2/P3/R1 (`d7a88c3`, `65ad942`, `c7a3a0e`) | `tests/test_garden_shed_page.gd`, `tests/test_sg_play_scene.gd` | covered |
 | AC-5 | P2 | `tests/test_audio_director.gd`, `tests/test_display_shortcuts.gd` | covered |
 | AC-6 | P3 | `tests/test_sg_play_controller.gd`, `tests/test_sg_play_scene.gd` | covered |
-| AC-7 | P3 | `tests/test_sg_play_scene.gd:1828`; partial due to F2 | partial |
+| AC-7 | P3/R1/R2 | `tests/test_sg_play_scene.gd:1828`; F2/F8 fixed | covered |
 | AC-8 | P3 | `tests/test_sg_postcards_page.gd`, `tests/test_sg_postcard_illustration.gd`, `tests/test_sg_play_scene.gd` | covered |
 | AC-9 | P3 | `tests/test_sg_play_scene.gd`, `tests/test_sg_play_controller.gd`; minor F4 | covered |
 | AC-10 | P4 (`7fbfc0b`) | Phase 4 copy audit, README/CHANGELOG diff, product docs untouched | covered |
@@ -102,29 +102,10 @@ Round 1 found one blocking High defect: `SgPlayScene` never loads or subscribes 
 
 ### Low
 
-- **F5 - Sandbox reset restores focus to hidden control**
-  - **File:** `games/signal_garden/ui/play_scene.gd:1661`
-  - **What:** `_on_reset_confirmed()` closes the Garden Shed (restoring prior focus) before switching from Sandbox to Cards and selecting Card 1; focus can land on a hidden Sandbox control.
-  - **Why:** Minor focus-loss edge case after reset initiated from Sandbox.
-  - **Fix:** After selecting Cards/Card 1, focus a visible Cards-mode control when the current focus owner is null or hidden.
-  - **Requirement:** FR-9, FR-10, NFR-4
-  - **Test gap:** Reset flow tests only cover Cards mode.
-
-- **F6 - Unused `_loaded_card_paths` field**
-  - **File:** `games/signal_garden/ui/play_scene.gd:109`
-  - **What:** `_loaded_card_paths` is populated in `initialize_for_paths()` and never read.
-  - **Why:** Dead state introduced in Phase 3.
-  - **Fix:** Remove the field and its assignment loop.
-  - **Requirement:** none
-  - **Test gap:** none
-
-- **F7 - Icon-only Garden Shed and Postcards buttons reuse adjacent icons**
-  - **File:** `games/signal_garden/ui/play_scene.gd:542`
-  - **What:** `GardenShedButton` uses `ui_icon_grow.png` (Grow icon) and `PostcardsButton`/`CompletionPostcardsButton` use `ui_icon_cards.png` (adjacent Cards tab icon).
-  - **Why:** Reduces visual distinctness for all-ages/touch players without tooltips.
-  - **Fix:** Add distinct px icons for Garden Shed and Postcards or visible labels in RM-7 and wire them to these buttons.
-  - **Requirement:** NFR-4, FR-4, FR-8
-  - **Test gap:** none
+- **F5 - Sandbox reset restores focus to hidden control** - resolved in `c7a3a0e` (`_ensure_visible_focus_after_reset()` + test `test_reset_confirmed_from_sandbox_restores_focus_to_visible_cards_control`).
+- **F6 - Unused `_loaded_card_paths` field** - resolved in `c7a3a0e` (field and assignment loop removed; full suite covers it).
+- **F7 - Icon-only Garden Shed and Postcards buttons reuse adjacent icons** (`play_scene.gd:542`, accepted debt) - `GardenShedButton` uses `ui_icon_grow.png` and the Postcards buttons use `ui_icon_cards.png`; distinct px icons or labels are deferred to RM-7.
+- **F8 - Sandbox resume transiently writes profile during restore** - found in round 2 delta review (`play_scene.gd:215`); resolved in `8186d06` with `_profile_restoring` guard so `_persist_last_active()` runs once after restore, asserted by zero transient `progress_changed` signals in `test_resume_restores_last_valid_mode_and_card_with_fallback_and_fresh_boards`.
 
 ## Overrides
 
@@ -149,10 +130,13 @@ All four planned phases are marked verified with checkpoints and evidence (`veri
 
 ## Doc sync
 
-`pending` - evaluate after review fixes.
+`none` - no documentation changes were required after review fixes; `conductor/tech-stack.md` was already synchronized in `049a817`, and `conductor/product.md`/`conductor/product-guidelines.md` remain untouched.
 
 ## History
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | BLOCK | 0 | 1 | 3 | 3 | 6 |
+| 2 | PASS WITH FINDINGS | 0 | 0 | 0 | 1 | 1 |
+
+Round 1 fixes (`c7a3a0e`) resolved F1-F6; delta re-review round 2 confirmed all six fixed and raised non-blocking F8, resolved directly via the trivial-fix fast path (`8186d06`). F7 remains accepted debt for RM-7. Final verdict `PASS WITH FINDINGS`.
