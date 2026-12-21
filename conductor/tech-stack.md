@@ -14,7 +14,7 @@ Pocket Workshop is a small, dependency-light Godot 4.8 project using typed GDScr
 - **Resolution:** 640×360 base viewport, landscape 16:9, nearest-neighbor texture filtering, integer-friendly scaling, safe-area margins on Android.
 - **Desktop presentation:** start in **borderless fullscreen** at the monitor's native resolution (`WINDOW_MODE_FULLSCREEN`, project setting `display/window/size/mode=3`). This is non-exclusive fullscreen: no border, alt-tab friendly, no display-mode switch.
 - **Scaling:** preserve the 16:9 640×360 playfield with nearest-neighbor scaling; letterbox on non-16:9 displays instead of stretching. Integer scale where the display allows it.
-- **Windowed toggle:** `F11` / `Alt+Enter` switches between borderless fullscreen and a resizable **1280×720** window; the chosen mode is saved in settings.
+- **Windowed toggle:** `F11` / `Alt+Enter` switches between borderless fullscreen and a resizable **1280×720** window; the chosen mode is not persisted yet (preference persistence arrives with settings in RM-5).
 - **Input:** mouse and keyboard on Windows; touch on Android; no gamepad requirement for the MVP.
 - **Android export:** immersive landscape orientation, API 29 minimum, arm64-v8a, debug APK for MVP verification; release signing is a human-only local step. **2026-12-21:** the prebuilt Godot 4.8 Android template pins minSdk 24, so the Android preset uses Godot's Gradle build (`gradle_build/use_gradle_build=true`, `gradle_build/min_sdk="29"`, Gradle output under `res://build/android`).
 - **Pin:** Godot `4.8-stable` for the MVP; no engine upgrades during tracks.
@@ -35,7 +35,7 @@ Pocket Workshop is a small, dependency-light Godot 4.8 project using typed GDScr
 - **Attribution:** `CREDITS.md` maintained from day one for every third-party asset and tool.
 
 ## Data & Schemas
-- **Card and postcard definitions:** readable JSON under `games/signal_garden/data/`, validated by schema/consistency tests.
+- **Card and postcard definitions:** readable JSON under `games/signal_garden/data/cards/` today (postcards under `data/postcards/` when added in RM-4/RM-5), validated by schema/consistency tests.
 - **Tile and simulation rules:** typed GDScript modules under `games/signal_garden/core/`.
 - **Profile save:** versioned JSON at `user://profile.json`, with `schema_version`, profile/settings, and a namespaced `games.signal_garden` section; atomic writes and migration helpers.
 - **Art metadata:** px-rendered `.sheet.meta.json` files kept beside exported spritesheets where useful.
@@ -43,7 +43,7 @@ Pocket Workshop is a small, dependency-light Godot 4.8 project using typed GDScr
 ## Repository Layout
 ```
 project.godot
-autoload/                     # shared save/settings/audio/scene routing
+autoload/                     # runtime autoloads (display adapter today; future save/settings/audio/scene routing)
 common/                       # shared UI theme, helpers, tests
 games/signal_garden/
   core/                       # simulation, tile rules, card validators, save schema
@@ -64,7 +64,7 @@ build/                        # local export artifacts (ignored)
 - **Full verification gate:**
   1. `gd-tools check --skip-test` — format check + lint
   2. `gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered` — native tests + coverage gate
-  3. `godot --headless --path . --import` / load smoke check once the project exists
+  3. `godot --headless --path . --import` — headless import/load check (plus `godot --headless --path . --quit-after 2` smoke boot when the main scene/boot path changes)
   4. Manual visual check on Windows and Android for layout, touch targets, UI/HUD quality, and audio
 - **Coverage scope:** 80% line / 70% branch on core logic — signal simulation, tile rules, card validation, and save serialization. UI and scene glue are excluded via `gd-tools.toml` `coverage.exclude`.
 - **Art checks:** `px_validate` on changed recipes; `px_render` review; `px_inspect`/`px_histogram` where useful. UI/HUD is checked against the custom-theme rule before a phase is accepted.
