@@ -104,13 +104,16 @@
 - **Covers:** FR-6, NFR-1, NFR-2, NFR-3, NFR-4, AC-6, AC-7
 - **Touches:** `games/signal_garden/core/card_validator.gd`, `tests/test_sg_card_validator.gd`, `tests/fixtures/cards/**`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** c122b47
+- **Evidence:** `conductor/tracks/20261221-signal-garden-sim-core/verification/phase-5.md`
 
-- [ ] **P5.T1: Implement card validator** — covers: FR-6
-  - [ ] **P5.T1.1: Implement validation** — simulate from the card board, check bloom targets, keep-closed flowers, `max_tiles` over unlocked tiles, allowed tile types, and board/card layout match; return structured failures, simulation result, and tile count in deterministic order.
-  - [ ] **P5.T1.2: Add validator tests** for passing solutions (including alternative wirings), every failure type, locked-tile exclusion, mismatched boards, and repeated-run determinism.
-- [ ] **P5.T2: Add integrated scenario tests and verify the phase gate** — covers: AC-6, AC-7
-  - [ ] **P5.T2.1: Add end-to-end scenario tests** across loader, board editing, simulation trace, and validation; run the full gate, confirm determinism and no scene-tree/network/persistence dependency, and write evidence.
+- [x] **P5.T1: Implement card validator** - covers: FR-6
+  - [x] **P5.T1.1: Implement validation** - simulate from the card board, check bloom targets, keep-closed flowers, `max_tiles` over unlocked tiles, allowed tile types, and board/card layout match; return structured failures, simulation result, and tile count in deterministic order.
+  - [x] **P5.T1.2: Add validator tests** for passing solutions (including alternative wirings), every failure type, locked-tile exclusion, mismatched boards, and repeated-run determinism.
+- [x] **P5.T2: Add integrated scenario tests and verify the phase gate** - covers: AC-6, AC-7
+  - [x] **P5.T2.1: Add end-to-end scenario tests** across loader, board editing, simulation trace, and validation; run the full gate, confirm determinism and no scene-tree/network/persistence dependency, and write evidence.
 
 ## Phase 6: Documentation sync
 
