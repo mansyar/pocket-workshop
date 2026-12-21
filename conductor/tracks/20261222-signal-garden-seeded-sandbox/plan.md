@@ -87,8 +87,11 @@
 - **Covers:** F1, F2, F3, F4, F5
 - **Touches:** `games/signal_garden/ui/play_scene.gd`, `games/signal_garden/ui/play_controller.gd`, `common/i18n/sg_strings.csv`, `common/i18n/sg_strings.en.translation`, `tests/test_sg_play_controller.gd`, `tests/test_sg_play_scene.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** b147b02
+- **Evidence:** conductor/tracks/20261222-signal-garden-seeded-sandbox/verification/phase-R1.md
 
-- [ ] **R1.T1: Resolve Sandbox header overlap, empty Clear playback, status feedback, zero-card resume, and hint guard** - covers: F1, F2, F3, F4, F5
-  - [ ] **R1.T1.1: Hide ConstraintRow when no constraint applies, stop Sandbox playback on empty Clear, preserve saved last_card_id on zero-card Sandbox launch, and guard hint API in Sandbox**
-  - [ ] **R1.T1.2: Expose active-tab action results for Sandbox feedback, add focused regression tests for F1-F5, regenerate translation if any copy key is added, and run the full gate with smoke**
+- [x] **R1.T1: Resolve Sandbox header overlap, empty Clear playback, status feedback, zero-card resume, and hint guard** - covers: F1, F2, F3, F4, F5
+  - [x] **R1.T1.1: Hide ConstraintRow when no constraint applies, stop Sandbox playback on empty Clear, preserve saved last_card_id on zero-card Sandbox launch, and guard hint API in Sandbox**
+  - [x] **R1.T1.2: Expose active-tab action results for Sandbox feedback, add focused regression tests for F1-F5, regenerate translation if any copy key is added, and run the full gate with smoke**
