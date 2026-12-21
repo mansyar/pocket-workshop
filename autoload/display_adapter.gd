@@ -51,11 +51,12 @@ static func _is_shortcut_press(event: InputEventKey) -> bool:
 
 
 static func _matches_toggle_chord(event: InputEventKey) -> bool:
-	var matched: bool = _matches_key(event, TOGGLE_KEY)
 	if event.alt_pressed:
 		for alt_key: Key in TOGGLE_ALT_KEYS:
-			matched = matched or _matches_key(event, alt_key)
-	return matched
+			if _matches_key(event, alt_key):
+				return true
+		return false
+	return _matches_key(event, TOGGLE_KEY)
 
 
 static func _matches_key(event: InputEventKey, key: Key) -> bool:

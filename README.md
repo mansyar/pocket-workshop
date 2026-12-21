@@ -27,7 +27,7 @@ What exists today:
 - Bundled Pixelify Sans Regular (SIL OFL 1.1) and original `px` art: the
   seed/sprout boot motif, placeholder application icon, boot splash, and
   20-colour warm garden morning palette.
-- A `gd-tools` 1.0.0 harness with 36 unit and contract tests and an 80% line
+- A `gd-tools` 1.0.0 harness with 37 unit and contract tests and an 80% line
   / 70% branch coverage gate.
 - Windows Desktop release and Android debug export presets, verified locally.
 - A GitHub Actions CI workflow (`.github/workflows/ci.yml`) with `checks`,
@@ -73,6 +73,17 @@ scaffolding and managed addons. Run all commands from the repository root.
 | Windows release build | `godot --headless --path . --export-release "Windows Desktop" build/windows/PocketWorkshop.exe` |
 | Android debug build | `godot --headless --path . --export-debug "Android" build/android/PocketWorkshop-debug.apk` |
 
+On a fresh clone, create the export output directories before the first local
+export; Godot does not create them automatically:
+
+```bash
+mkdir -p build/windows build/android
+```
+
+```powershell
+New-Item -ItemType Directory -Force build/windows, build/android
+```
+
 Open the editor with `godot -e --path .`. Before committing, run the combined
 gate:
 
@@ -115,7 +126,7 @@ addons/                 # managed gd-tools Godot addons
 art/recipes/            # px source recipes (source of truth for art)
 assets/                 # bundled font, OFL text, and rendered px art
 autoload/               # runtime autoloads (DisplayAdapter)
-build/                  # local export outputs (ignored, created on export)
+build/                  # local export outputs (ignored; create before export)
 common/                 # shared core logic, UI boot card, palette, i18n
 conductor/              # project context, specs, plans, workflow, evidence
 export_presets.cfg      # Windows Desktop release and Android debug presets
@@ -125,10 +136,12 @@ project.godot           # Godot 4.8 project settings and main scene
 tests/                  # gd-tools native test suites
 ```
 
-`build/` exists only after a local export and is never committed. GitHub
-Actions CI (`.github/workflows/ci.yml`) runs the checks and both exports from a
-clean checkout and uploads the Windows executable and Android debug APK as
-workflow artifacts.
+`build/` is never committed. On a fresh clone, create the `build/windows` and
+`build/android` directories before the first local export as noted under
+[Setup and commands](#setup-and-commands); GitHub Actions CI
+(`.github/workflows/ci.yml`) creates them and runs the checks and both exports
+from a clean checkout, uploading the Windows executable and Android debug APK
+as workflow artifacts.
 
 ## Credits and licensing
 

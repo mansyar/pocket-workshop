@@ -13,6 +13,12 @@ const ANDROID_GRADLE_DIR := "res://build/android"
 const ANDROID_PACKAGE_ID := "com.mansyar.pocketworkshop"
 const PRODUCT_NAME := "Pocket Workshop"
 const ANDROID_MIN_SDK := "29"
+const DEVELOPMENT_EXCLUDE_FILTERS: Array[String] = [
+	"addons/gd-tools-*",
+	"tests/*",
+	"art/recipes/*",
+	"conductor/*",
+]
 
 
 func _load_presets() -> ConfigFile:
@@ -162,6 +168,20 @@ func test_export_presets_keep_signing_material_out_of_repo() -> void:
 	var raw := FileAccess.get_file_as_string(PRESETS_PATH).to_lower()
 	for forbidden: String in ["c:/", "c:\\", "appdata", ".keystore", ".jks", "users/"]:
 		assert_false(raw.contains(forbidden), "preset file must not embed %s" % forbidden)
+
+
+func test_export_presets_exclude_development_only_paths() -> void:
+	var presets := _load_presets()
+	for preset_name: String in [WINDOWS_PRESET_NAME, ANDROID_PRESET_NAME]:
+		var section := _preset_section(presets, preset_name)
+		var exclude_filter: String = presets.get_value(section, "exclude_filter", "")
+		var patterns: Array[String] = []
+		for pattern: String in exclude_filter.split(","):
+			patterns.append(pattern.strip_edges())
+		for expected: String in DEVELOPMENT_EXCLUDE_FILTERS:
+			assert_true(
+				patterns.has(expected), "%s preset should exclude %s" % [preset_name, expected]
+			)
 
 
 func test_export_outputs_and_gradle_workspace_stay_ignored() -> void:

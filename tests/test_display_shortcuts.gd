@@ -41,6 +41,8 @@ func test_extra_modifiers_block_shortcuts() -> void:
 	var ctrl_f11 := _key_event(KEY_F11)
 	ctrl_f11.ctrl_pressed = true
 	assert_false(DisplayAdapterScript.is_toggle_shortcut(ctrl_f11))
+	var alt_f11 := _key_event(KEY_F11, true, true)
+	assert_false(DisplayAdapterScript.is_toggle_shortcut(alt_f11))
 
 
 func test_physical_keycode_matches_shortcuts() -> void:
