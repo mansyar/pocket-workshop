@@ -36,3 +36,10 @@ All configured headless verification layers pass on the integrated track tree. T
 - **Windows release export:** exit 0 on fixed tree; `build/windows/PocketWorkshop.exe` rebuilt (105,008,872 bytes).
 - **Android debug export:** exit 0 on fixed tree; `build/android/PocketWorkshop-debug.apk` rebuilt (78,344,162 bytes).
 - **Visual / manual:** Windows screenshots pending PR media capture; Android physical-device check covered by documented manual exception when unavailable.
+
+### Round 2 trivial fix (F8)
+
+- **Fix commit:** `8186d06` (`F8` Sandbox resume guard), tree verified at review-record commit `1fb633d` (only `conductor/` changed after `8186d06`).
+- **Command:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2` — exit 0; format/lint clean; 339/339 tests passed; 96.1% lines / 89.0% branches; headless import and smoke boot clean.
+- **Platform builds:** Windows release export exit 0 (`build/windows/PocketWorkshop.exe`, 105,009,032 bytes); Android debug export exit 0 (`build/android/PocketWorkshop-debug.apk`, 78,344,362 bytes) on `8186d06`.
+- **Result:** PASS; final review verdict `PASS WITH FINDINGS` (F1-F6 and F8 fixed; F7 deferred to RM-7). Visual/manual status unchanged: Windows screenshots captured before PR media upload; Android physical-device check covered by documented manual exception when unavailable.
