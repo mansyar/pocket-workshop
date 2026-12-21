@@ -25,3 +25,14 @@
 ## Summary
 
 All configured headless verification layers pass on the integrated track tree. The final phase gate and smoke run were reused via freshness reuse because no non-`conductor/` file changed after checkpoint `7fbfc0b`; the remaining pre-PR build layers (Windows release export and Android debug APK export) were executed independently on the current tree and both exited 0. Acceptance criteria AC-1 through AC-10 are covered by `spec.md`, `verification/phase-1.md` through `verification/phase-4.md`; AC-11 is covered by the passing gate and both platform builds. Result: PASS.
+
+## Post-review verification
+
+- **Date:** 2026-12-22
+- **Review fixes:** Phase R1 `c7a3a0e` (`F1`-`F6`), tree verified at state commit `fd0b479` (only `conductor/` changed after `c7a3a0e`).
+- **Command:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
+- **Exit code:** 0
+- **Result:** PASS — format/lint clean; 339/339 tests passed; 96.1% lines / 89.0% branches; headless import and smoke boot clean.
+- **Windows release export:** exit 0 on fixed tree; `build/windows/PocketWorkshop.exe` rebuilt (105,008,872 bytes).
+- **Android debug export:** exit 0 on fixed tree; `build/android/PocketWorkshop-debug.apk` rebuilt (78,344,162 bytes).
+- **Visual / manual:** Windows screenshots pending PR media capture; Android physical-device check covered by documented manual exception when unavailable.
