@@ -16,7 +16,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-1 | Bootstrap the Godot 4.8 project, gd-tools harness, export presets, and CI | chore | high | — | 20261221-bootstrap-godot-foundation | user |
 
 ## Next
 
