@@ -29,7 +29,9 @@ What exists today:
   20-colour warm garden morning palette.
 - A `gd-tools` 1.0.0 harness with 37 unit and contract tests and an 80% line
   / 70% branch coverage gate.
-- Windows Desktop release and Android debug export presets, verified locally.
+- Windows Desktop release and Android debug export presets, verified locally;
+  exports exclude development-only addons, tests, art recipes, and Conductor
+  files.
 - A GitHub Actions CI workflow (`.github/workflows/ci.yml`) with `checks`,
   `windows-export`, and `android-export` jobs on pull requests and pushes to
   `main`; CI uploads the Windows executable and Android debug APK as build
@@ -114,6 +116,7 @@ gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 
 Top-level files and directories in this foundation phase:
 
 ```
+.gitattributes          # enforces LF line endings for GDScript and rc files
 .github/workflows/ci.yml # GitHub Actions checks and platform export jobs
 .gitignore              # ignores .conductor/, .godot/, build/, .gd-tools/
 AGENTS.md               # agent instructions and Conductor entry point

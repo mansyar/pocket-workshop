@@ -16,7 +16,8 @@ for a later track.
   (`WINDOW_MODE_FULLSCREEN`), and a resizable 1280×720 windowed fallback.
 - `F11` and `Alt+Enter` fullscreen/windowed toggle on Windows through a typed
   display-preferences core and runtime adapter; both shortcuts are safe no-ops
-  on Android and headless runs. Preference persistence is not implemented yet.
+  on Android and headless runs. `Alt+F11` and other modified chords are ignored.
+  Preference persistence is not implemented yet.
 - Static, custom-drawn Storybook-garden foundation boot title card showing
   `Pocket Workshop`, `Signal Garden`, and a small "Foundation preview" note,
   with no stock Godot controls and all player-facing strings externalized
@@ -27,18 +28,20 @@ for a later track.
   boot splash, and 20-colour warm garden morning palette, committed as source
   recipes with rendered PNGs.
 - `gd-tools` 1.0.0 harness (native test runner, coverage, lint, format) with
-  36 tests and an 80% line / 70% branch coverage gate.
+  37 tests and an 80% line / 70% branch coverage gate.
 - Windows Desktop release and Android debug export presets and locally
   verified builds: `build/windows/PocketWorkshop.exe` and
   `build/android/PocketWorkshop-debug.apk`, with Android application ID
   `com.mansyar.pocketworkshop`, Android 10+ (API 29), `arm64-v8a`, landscape,
-  and immersive mode.
+  and immersive mode. Both presets exclude development-only addons, tests, art
+  recipes, and Conductor files from shipped builds.
 - GitHub Actions CI workflow (`.github/workflows/ci.yml`) with `checks`,
   `windows-export`, and `android-export` jobs on pull requests and pushes to
   `main`, uploading the Windows release executable and Android debug APK as
   workflow artifacts.
 - Repository documentation and licensing: `README.md`, `CHANGELOG.md`,
-  `CREDITS.md`, MIT `LICENSE`, CC BY 4.0 `LICENSE-ASSETS`, and `.gitignore`
-  rules for `.conductor/`, `.godot/`, `build/`, and `.gd-tools/`.
+  `CREDITS.md`, MIT `LICENSE`, CC BY 4.0 `LICENSE-ASSETS`, `.gitignore` rules
+  for `.conductor/`, `.godot/`, `build/`, and `.gd-tools/`, and `.gitattributes`
+  LF rules for GDScript and rc files.
 
 [Unreleased]: https://github.com/mansyar/pocket-workshop/commits/main

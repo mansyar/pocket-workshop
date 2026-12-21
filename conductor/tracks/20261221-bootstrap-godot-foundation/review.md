@@ -126,7 +126,7 @@ All 5 phases (39/39 tasks) and Phase R1 (2/2 tasks) are accounted for and verifi
 
 ## Doc sync
 
-`pending` — post-review sync runs after Round 2.
+`updated` — post-review sync refreshed `README.md`, `CHANGELOG.md`, and `conductor/tech-stack.md` for the Round 1 fixes (export package hygiene, 37 tests, fresh-clone export directories, `Alt+F11` gating, LF line-ending rules). No product or product-guidelines changes were needed.
 
 ## History
 
