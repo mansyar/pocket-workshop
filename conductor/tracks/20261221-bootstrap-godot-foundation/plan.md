@@ -85,11 +85,14 @@
 - **Covers:** FR-8, NFR-1, NFR-3, AC-8
 - **Touches:** `README.md`, `CHANGELOG.md`, `CREDITS.md`, `LICENSE`, `LICENSE-ASSETS`, `.gitignore`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
+- **Result:** `README.md`, `CHANGELOG.md`, `CREDITS.md`, MIT `LICENSE` (2026 mansyar), and CC BY 4.0 `LICENSE-ASSETS` are committed and accurately describe the foundation preview; commands match `workflow.md`; 36/36 tests at 100% lines / 100% branches; gate exit 0; no absolute paths, secrets, or unignored artifacts.
+- **Checkpoint:** `357c82f` — `docs(foundation): document foundation preview, licensing, credits, and changelog`
+- **Evidence:** `verification/phase-4.md`
 
-- [ ] **P4.T1: Write the README** — overview, foundation preview status, requirements, run/test/build commands, Windows/Android notes, layout, and what is not yet implemented.
-- [ ] **P4.T2: Write licensing, credits, and changelog** — MIT `LICENSE` (`mansyar`, 2026), CC BY 4.0 `LICENSE-ASSETS`, complete `CREDITS.md` (Pixelify Sans OFL, px originals, tools), and `CHANGELOG.md`.
-- [ ] **P4.T3: Verify docs, commands, and repo hygiene** — cross-check commands against `workflow.md`; verify no ignored artifacts, secrets, or absolute local paths; confirm `.gitignore` coverage.
+- [x] **P4.T1: Write the README** — overview, foundation preview status, requirements, run/test/build commands, Windows/Android notes, layout, and what is not yet implemented.
+- [x] **P4.T2: Write licensing, credits, and changelog** — MIT `LICENSE` (`mansyar`, 2026), CC BY 4.0 `LICENSE-ASSETS`, complete `CREDITS.md` (Pixelify Sans OFL, px originals, tools), and `CHANGELOG.md`.
+- [x] **P4.T3: Verify docs, commands, and repo hygiene** — cross-check commands against `workflow.md`; verify no ignored artifacts, secrets, or absolute local paths; confirm `.gitignore` coverage.
 
 ## Phase 5: GitHub Actions CI
 
