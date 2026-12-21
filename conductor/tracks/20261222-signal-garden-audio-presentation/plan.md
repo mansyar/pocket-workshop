@@ -36,12 +36,17 @@
 - **Covers:** FR-5, FR-6, FR-7, FR-8, FR-9, FR-10, NFR-2, NFR-3, NFR-4, AC-4, AC-5, AC-6, AC-7, AC-8
 - **Touches:** `autoload/audio_director.gd`, `games/signal_garden/ui/play_scene.gd`, `games/signal_garden/ui/garden_shed_page.gd`, `games/signal_garden/ui/postcards_page.gd`, `tests/test_audio_director.gd`, `tests/test_sg_play_scene.gd`, `tests/test_garden_shed_page.gd`, `tests/test_sg_postcards_page.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Extend `AudioDirector` with cue catalog/voice pool, looping ambient player and single pulse-hum API** — covers: FR-5, FR-6, FR-7, NFR-2, NFR-3
-- [ ] **P2.T2: Wire gameplay/UI cue events and ambient/pulse lifecycle across play, Garden Shed and Postcards** — covers: FR-6, FR-7, FR-8, FR-9, NFR-4
-- [ ] **P2.T3: Add AudioDirector tests for cue playback, unknown/missing cues, ambient gain/loop/stop, pulse-hum lifecycle and headless safety** — covers: FR-10, AC-4, AC-5, AC-6, AC-8
-- [ ] **P2.T4: Add scene/page tests for cue event mapping, bloom deduplication, newly-completed-only card completion, no slider-drag clicks and pulse stop paths** — covers: FR-8, FR-9, FR-10, AC-7
+- [x] **P2.T1: Extend `AudioDirector` with cue catalog/voice pool, looping ambient player and single pulse-hum API** - covers: FR-5, FR-6, FR-7, NFR-2, NFR-3
+- [x] **P2.T2: Wire gameplay/UI cue events and ambient/pulse lifecycle across play, Garden Shed and Postcards** - covers: FR-6, FR-7, FR-8, FR-9, NFR-4
+- [x] **P2.T3: Add AudioDirector tests for cue playback, unknown/missing cues, ambient gain/loop/stop, pulse-hum lifecycle and headless safety** - covers: FR-10, AC-4, AC-5, AC-6, AC-8
+- [x] **P2.T4: Add scene/page tests for cue event mapping, bloom deduplication, newly-completed-only card completion, no slider-drag clicks and pulse stop paths** - covers: FR-8, FR-9, FR-10, AC-7
+
+**Result:** verified
+**Checkpoint:** 9cf9263
+**Evidence:** conductor/tracks/20261222-signal-garden-audio-presentation/verification/phase-2.md
+**Note:** Ambient bed is trimmed by `-6.0 dB` on the Ambient bus above the `-10 dBFS` asset master. No gate-toggle action exists in the current controller/board/UI; `valve_toggle` covers valve open/close and filter switch only.
 
 ## Phase 3: Final px wordmark, icon, splash and recipe audit
 
