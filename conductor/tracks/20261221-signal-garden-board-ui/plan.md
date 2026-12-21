@@ -38,16 +38,19 @@
 - **Covers:** FR-6, NFR-2, NFR-3, AC-6
 - **Touches:** `art/recipes/sg/**`, `art/recipes/ui/**`, `assets/art/sg/**`, `assets/art/ui/**`, `common/ui/storybook_theme.tres`, `common/ui/warm_garden_palette.gd`, `tests/test_sg_art_contract.gd`, `tests/test_sg_theme_contract.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 4738ff6
+- **Evidence:** `conductor/tracks/20261221-signal-garden-board-ui/verification/phase-2.md`
 
-- [ ] **P2.T1: Author initial gameplay px art and recipes** — covers: FR-6, AC-6
-  - [ ] **P2.T1.1: Create recipes and renders** for all eight tile types with distinct grayscale-readable silhouettes, Valve open/closed, Filter Water/Light, Gate active/passive cues, locked marker, blocked cell, Water/Light sources, flowers with required/accumulated/bloomed cues, Water/Light pulses, block puff/wobble, and bloom flourish, using the central warm-garden-morning palette.
-  - [ ] **P2.T1.2: Validate and critique the gameplay art** with px validation/render/inspect/histogram tools; iterate until channel cues use colour + icon + shape, edges/outlines match Storybook Garden, and silhouettes stay distinct at 32×32; record the critique in phase evidence.
-- [ ] **P2.T2: Author UI px art and build the custom Theme** — covers: FR-6, NFR-2, AC-6
-  - [ ] **P2.T2.1: Create recipes and renders for UI pieces** — rounded storybook 9-slice panels/frames, buttons in all states, tabs, tray/slot frames, Seed Note, completion/error frames, and the icon set (Water, Light, Grow, Undo, Reset, Rotate, Remove, Hint, lock, previous/next, Cards/Sandbox) with palette and touch-padding guidance.
-  - [ ] **P2.T2.2: Build `storybook_theme.tres`** with default/hover/pressed/focus/disabled styles, tabs, panels, labels, and textures for every Control used in play; keep Pixelify Sans, custom font sizes, 9-slice margins, and no stock default chrome; add contract tests for required styles, textures, palette consistency, and recipe/PNG presence.
-- [ ] **P2.T3: Verify the Phase 2 gate** — covers: AC-6, NFR-2
-  - [ ] **P2.T3.1: Run the Phase 2 verification command**, confirm art/theme contracts and import pass, and record px critique and evidence.
+- [x] **P2.T1: Author initial gameplay px art and recipes** — covers: FR-6, AC-6
+  - [x] **P2.T1.1: Create recipes and renders** for all eight tile types with distinct grayscale-readable silhouettes, Valve open/closed, Filter Water/Light, Gate active/passive cues, locked marker, blocked cell, Water/Light sources, flowers with required/accumulated/bloomed cues, Water/Light pulses, block puff/wobble, and bloom flourish, using the central warm-garden-morning palette.
+  - [x] **P2.T1.2: Validate and critique the gameplay art** with px validation/render/inspect/histogram tools; iterate until channel cues use colour + icon + shape, edges/outlines match Storybook Garden, and silhouettes stay distinct at 32×32; record the critique in phase evidence.
+- [x] **P2.T2: Author UI px art and build the custom Theme** — covers: FR-6, NFR-2, AC-6
+  - [x] **P2.T2.1: Create recipes and renders for UI pieces** — rounded storybook 9-slice panels/frames, buttons in all states, tabs, tray/slot frames, Seed Note, completion/error frames, and the icon set (Water, Light, Grow, Undo, Reset, Rotate, Remove, Hint, lock, previous/next, Cards/Sandbox) with palette and touch-padding guidance.
+  - [x] **P2.T2.2: Build `storybook_theme.tres`** with default/hover/pressed/focus/disabled styles, tabs, panels, labels, and textures for every Control used in play; keep Pixelify Sans, custom font sizes, 9-slice margins, and no stock default chrome; add contract tests for required styles, textures, palette consistency, and recipe/PNG presence.
+- [x] **P2.T3: Verify the Phase 2 gate** — covers: AC-6, NFR-2
+  - [x] **P2.T3.1: Run the Phase 2 verification command**, confirm art/theme contracts and import pass, and record px critique and evidence.
 
 ## Phase 3: Playable scene, board view, HUD shell, and playback presentation
 
