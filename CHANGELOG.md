@@ -27,8 +27,27 @@ for a later track.
 - Original `px` art: seed/sprout boot motif, placeholder application icon,
   boot splash, and 20-colour warm garden morning palette, committed as source
   recipes with rendered PNGs.
+- Headless Signal Garden simulation core under `games/signal_garden/core/`:
+  typed model and rotation-aware tile geometry (Water/Light channels, N/E/S/W
+  directions, all eight tile types, 0–3 clockwise rotations, 1–12 rectangular
+  boards with default 7×7), editable `BoardState` (blocked cells, fixed
+  sources/flowers, locked and editable tiles, allowed tile types, valve/filter
+  state, edit operations, reset/copy, unlocked tile count), and deterministic
+  pure tick simulation (one pulse per source side on tick 1, one-tick-per-edge
+  propagation, flower accumulation/bloom, all eight tile rules, structured
+  block reasons and trace, `max_ticks` default 64, quiescent early stop, no
+  board mutation). This is headless only: there is still no playable board,
+  UI, save system, or real cards.
+- Card schema v1 JSON loader with strict typed structured errors, typed card
+  definitions, and a board factory, plus schema v1 test-only fixture cards
+  under `tests/fixtures/cards/` (excluded from exports; no real cards yet).
+- Card validator with structured failures (bloom targets, `keep_closed`,
+  `max_tiles` over unlocked tiles only, allowed tile types, and board/card
+  layout match), simulation result and unlocked tile count, and integrated
+  loader → board → simulation → validation tests.
 - `gd-tools` 1.0.0 harness (native test runner, coverage, lint, format) with
-  37 tests and an 80% line / 70% branch coverage gate.
+  149 tests and an 80% line / 70% branch coverage gate; the current suite
+  passes at 98.6% lines and 96.7% branches.
 - Windows Desktop release and Android debug export presets and locally
   verified builds: `build/windows/PocketWorkshop.exe` and
   `build/android/PocketWorkshop-debug.apk`, with Android application ID
