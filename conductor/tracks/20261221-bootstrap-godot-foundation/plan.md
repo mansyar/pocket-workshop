@@ -14,20 +14,23 @@
 - **Covers:** FR-1, FR-4, FR-6, NFR-1, NFR-2, NFR-5, AC-2, AC-3, AC-6
 - **Touches:** `project.godot`, `.gitignore`, `gd-tools.toml`, `gdformatrc`, `gdlintrc`, `.gd-tools/**`, `addons/**`, `common/core/**`, `autoload/**`, `common/ui/foundation_boot.*`, `tests/**`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
+- **Result:** Bootable Godot 4.8 project with 640×360 viewport, borderless fullscreen default, gd-tools 9/9, typed display-preferences core, and 12/12 tests at 100% lines / 100% branches; full gate exits 0.
+- **Checkpoint:** `d4e4b3d` — `chore(foundation): scaffold Godot 4.8 project, gd-tools harness, and display-preferences core`
+- **Evidence:** `verification/phase-1.md`
 
-- [ ] **P1.T1: Initialize Godot 4.8 project settings and ignore rules** — covers: FR-1
-  - [ ] **P1.T1.1: Create `project.godot`** with app name, 640×360 viewport, Compatibility renderer, nearest filtering, aspect-preserving scaling, borderless fullscreen default (`mode=3`), and main scene; add `.gitignore` entries for `.godot/` and `build/`.
-  - [ ] **P1.T1.2: Add the minimal `foundation_boot` main scene/script placeholder** so the project boots and passes headless smoke.
-- [ ] **P1.T2: Bootstrap gd-tools configuration and coverage scope** — covers: FR-6
-  - [ ] **P1.T2.1: Run `gd-tools init --non-interactive --no-agent-setup`**; commit generated config/addons; set test dirs and presentation-only coverage excludes.
-  - [ ] **P1.T2.2: Confirm `gd-tools doctor` passes** for the managed tooling.
-- [ ] **P1.T3: Implement display-preferences core and runtime adapter** — covers: FR-4, NFR-5
-  - [ ] **P1.T3.1: Add a typed display-preferences helper** with default borderless fullscreen, 1280×720 resizable windowed size, toggle behavior, and platform/headless guard.
-  - [ ] **P1.T3.2: Add the runtime `DisplayServer` adapter** and register it as an autoload.
-  - [ ] **P1.T3.3: Add unit tests** for defaults, both toggle directions, windowed size, and guard/headless no-op.
-- [ ] **P1.T4: Verify the phase gate** — covers: AC-3, AC-6
-  - [ ] **P1.T4.1: Run the Phase 1 verification command**, record evidence, and confirm no unignored build artifacts.
+- [x] **P1.T1: Initialize Godot 4.8 project settings and ignore rules** — covers: FR-1
+  - [x] **P1.T1.1: Create `project.godot`** with app name, 640×360 viewport, Compatibility renderer, nearest filtering, aspect-preserving scaling, borderless fullscreen default (`mode=3`), and main scene; add `.gitignore` entries for `.godot/` and `build/`.
+  - [x] **P1.T1.2: Add the minimal `foundation_boot` main scene/script placeholder** so the project boots and passes headless smoke.
+- [x] **P1.T2: Bootstrap gd-tools configuration and coverage scope** — covers: FR-6
+  - [x] **P1.T2.1: Run `gd-tools init --non-interactive --no-agent-setup`**; commit generated config/addons; set test dirs and presentation-only coverage excludes.
+  - [x] **P1.T2.2: Confirm `gd-tools doctor` passes** for the managed tooling.
+- [x] **P1.T3: Implement display-preferences core and runtime adapter** — covers: FR-4, NFR-5
+  - [x] **P1.T3.1: Add a typed display-preferences helper** with default borderless fullscreen, 1280×720 resizable windowed size, toggle behavior, and platform/headless guard.
+  - [x] **P1.T3.2: Add the runtime `DisplayServer` adapter** and register it as an autoload.
+  - [x] **P1.T3.3: Add unit tests** for defaults, both toggle directions, windowed size, and guard/headless no-op.
+- [x] **P1.T4: Verify the phase gate** — covers: AC-3, AC-6
+  - [x] **P1.T4.1: Run the Phase 1 verification command**, record evidence, and confirm no unignored build artifacts.
 
 ## Phase 2: Foundation boot title card, Pixelify Sans, and px art
 
