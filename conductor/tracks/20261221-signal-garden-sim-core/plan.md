@@ -137,13 +137,16 @@
 - **Covers:** F1, F2, F3, F4, F5, F6, F7
 - **Touches:** `games/signal_garden/core/card_definition.gd`, `games/signal_garden/core/simulation.gd`, `README.md`, `tests/test_sg_card_definition.gd`, `tests/test_sg_simulation_basic.gd`, `tests/test_sg_simulation_advanced.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 18341ac
+- **Evidence:** `conductor/tracks/20261221-signal-garden-sim-core/verification/phase-R1.md`
 
-- [ ] **R1.T1: Resolve F1 (load_file open-error classification)** — covers: F1
-- [ ] **R1.T2: Resolve F2 (README validator reset wording)** — covers: F2
-- [ ] **R1.T3: Resolve F3 (JSON number normalization docs/tests)** — covers: F3
-- [ ] **R1.T4: Resolve F4 (event sort key direct field comparison)** — covers: F4
-- [ ] **R1.T5: Resolve F5 (README planned data directory)** — covers: F5
-- [ ] **R1.T6: Resolve F6 (stale FILTER pending test)** — covers: F6
-- [ ] **R1.T7: Resolve F7 (Delay-aligned Gate opening test)** — covers: F7
-- [ ] **R1.T8: Verify full gate and record phase-R1 evidence** — covers: F1, F2, F3, F4, F5, F6, F7
+- [x] **R1.T1: Resolve F1 (load_file open-error classification)** - covers: F1
+- [x] **R1.T2: Resolve F2 (README validator reset wording)** - covers: F2
+- [x] **R1.T3: Resolve F3 (JSON number normalization docs/tests)** - covers: F3
+- [x] **R1.T4: Resolve F4 (event sort key direct field comparison)** - covers: F4
+- [x] **R1.T5: Resolve F5 (README planned data directory)** - covers: F5
+- [x] **R1.T6: Resolve F6 (stale FILTER pending test)** - covers: F6
+- [x] **R1.T7: Resolve F7 (Delay-aligned Gate opening test)** - covers: F7
+- [x] **R1.T8: Verify full gate and record phase-R1 evidence** - covers: F1, F2, F3, F4, F5, F6, F7

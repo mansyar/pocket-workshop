@@ -159,4 +159,4 @@ was clean after review.
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | PASS WITH FINDINGS | 0 | 0 | 2 | 5 | 0 |
+| 1 | PASS WITH FINDINGS | 0 | 0 | 2 | 5 | F1-F7 (Phase R1 `18341ac`) |
