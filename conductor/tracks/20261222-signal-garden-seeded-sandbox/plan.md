@@ -71,8 +71,11 @@
 - **Covers:** FR-9, NFR-5, AC-10
 - **Touches:** `README.md`, `CHANGELOG.md`, `conductor/tracks/20261222-signal-garden-seeded-sandbox/verification/phase-4.md`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 3b53447
+- **Evidence:** conductor/tracks/20261222-signal-garden-seeded-sandbox/verification/phase-4.md
 
-- [ ] **P4.T1: Documentation and final verification** — covers: FR-9
-  - [ ] **P4.T1.1: Update `README.md` and `CHANGELOG.md` for four Sandbox seeds, all-eight-tile free play, Clear/Undo/run controls, saved layout/resume, and deferred RM-7/RM-8 follow-ups**
-  - [ ] **P4.T1.2: Run the copy audit and full verification gate with smoke boot, record the final evidence summary, and leave `conductor/tech-stack.md` sync to the primary doc-sync step**
+- [x] **P4.T1: Documentation and final verification** - covers: FR-9
+  - [x] **P4.T1.1: Update `README.md` and `CHANGELOG.md` for four Sandbox seeds, all-eight-tile free play, Clear/Undo/run controls, saved layout/resume, and deferred RM-7/RM-8 follow-ups**
+  - [x] **P4.T1.2: Run the copy audit and full verification gate with smoke boot, record the final evidence summary, and leave `conductor/tech-stack.md` sync to the primary doc-sync step**
