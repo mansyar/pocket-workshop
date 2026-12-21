@@ -82,16 +82,20 @@
 - **Covers:** FR-5, NFR-2, NFR-3, AC-5
 - **Touches:** `games/signal_garden/core/card_definition.gd`, `tests/test_sg_card_definition.gd`, `tests/fixtures/cards/**`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P4.T1: Implement card definition and schema validation** — covers: FR-5
-  - [ ] **P4.T1.1: Parse schema v1 from Dictionary/JSON** into typed definitions covering all FR-5 fields; reject missing/unknown keys and wrong types.
-  - [ ] **P4.T1.2: Validate values and consistency** — ranges, channels/sides/tile types/rotations, unique fixture IDs, non-overlapping/in-bounds cells, in-bounds source sides, allowed tile coverage, constraint ID existence/overlap, tile-state compatibility, and defaults.
-- [ ] **P4.T2: Add JSON loader, board factory, and fixture cards** — covers: FR-5
-  - [ ] **P4.T2.1: Implement JSON loading with parse-error handling** and `create_board()` returning fixtures, blocked cells, initial/locked tiles, and allowed tiles with structured errors.
-  - [ ] **P4.T2.2: Commit valid fixture cards under `tests/fixtures/cards/`** and tests for every FR-5 rejection case; confirm fixtures stay under the excluded `tests/*` path.
-- [ ] **P4.T3: Verify the phase gate** — covers: AC-5
-  - [ ] **P4.T3.1: Run the Phase 4 verification command**, record evidence, and confirm no crashes or unignored artifacts.
+**Result:** verified
+**Checkpoint:** c3444a8
+**Evidence:** conductor/tracks/20261221-signal-garden-sim-core/verification/phase-4.md
+
+- [x] **P4.T1: Implement card definition and schema validation** — covers: FR-5
+  - [x] **P4.T1.1: Parse schema v1 from Dictionary/JSON** into typed definitions covering all FR-5 fields; reject missing/unknown keys and wrong types.
+  - [x] **P4.T1.2: Validate values and consistency** — ranges, channels/sides/tile types/rotations, unique fixture IDs, non-overlapping/in-bounds cells, in-bounds source sides, allowed tile coverage, constraint ID existence/overlap, tile-state compatibility, and defaults.
+- [x] **P4.T2: Add JSON loader, board factory, and fixture cards** — covers: FR-5
+  - [x] **P4.T2.1: Implement JSON loading with parse-error handling** and `create_board()` returning fixtures, blocked cells, initial/locked tiles, and allowed tiles with structured errors.
+  - [x] **P4.T2.2: Commit valid fixture cards under `tests/fixtures/cards/`** and tests for every FR-5 rejection case; confirm fixtures stay under the excluded `tests/*` path.
+- [x] **P4.T3: Verify the phase gate** — covers: AC-5
+  - [x] **P4.T3.1: Run the Phase 4 verification command**, record evidence, and confirm no crashes or unignored artifacts.
 
 ## Phase 5: Card validator and integrated core scenario
 
