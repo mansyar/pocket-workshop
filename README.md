@@ -5,13 +5,14 @@ tinkering toys built in Godot 4.8. Its MVP bench is **Signal Garden**: a
 tile-based logic garden where players route Water and Light channels to make
 flowers bloom.
 
-> **Status: foundation preview.** The project currently boots to a static
-> Storybook boot title card. There is no gameplay, simulation, cards, saving,
-> or audio yet; see [Not yet implemented](#not-yet-implemented).
+> **Status: headless core preview.** The project currently boots to a static
+> Storybook boot title card and includes the pure headless Signal Garden
+> gameplay core, card schema v1 loader, and card validator. There is still no
+> playable board or game scenes/UI/HUD/input/animations, no save/profile, no
+> audio, and no real challenge cards or postcards; see
+> [Not yet implemented](#not-yet-implemented).
 
-## Foundation preview
-
-What exists today:
+## What exists today
 
 - A Godot 4.8 project with a 640×360 landscape viewport, Compatibility
   renderer, nearest-neighbour integer scaling, and aspect-preserving
@@ -27,15 +28,60 @@ What exists today:
 - Bundled Pixelify Sans Regular (SIL OFL 1.1) and original `px` art: the
   seed/sprout boot motif, placeholder application icon, boot splash, and
   20-colour warm garden morning palette.
-- A `gd-tools` 1.0.0 harness with 37 unit and contract tests and an 80% line
-  / 70% branch coverage gate.
+- A `gd-tools` 1.0.0 harness with 152 unit and contract tests and an 80% line
+  / 70% branch coverage gate; the current suite passes at 98.7% lines and
+  96.8% branches.
 - Windows Desktop release and Android debug export presets, verified locally;
-  exports exclude development-only addons, tests, art recipes, and Conductor
-  files.
+  exports exclude development-only addons, `tests/` (including
+  `tests/fixtures/cards/`), art recipes, and Conductor files.
 - A GitHub Actions CI workflow (`.github/workflows/ci.yml`) with `checks`,
   `windows-export`, and `android-export` jobs on pull requests and pushes to
   `main`; CI uploads the Windows executable and Android debug APK as build
   artifacts.
+
+### Signal Garden headless core
+
+Under `games/signal_garden/core/`, the project now includes a pure, typed
+GDScript gameplay core with no scenes, autoloads, network, persistence, or
+randomness:
+
+- **Typed model and tile geometry:** Water/Light channel masks, N/E/S/W
+  directions, all eight tile types (Straight, Elbow, Splitter, Bridge, Valve,
+  Delay, Filter, Gate), 0–3 clockwise rotations, and 1–12 rectangular board
+  dimensions with a default 7×7 board.
+- **Board state (`BoardState`):** blocked cells, fixed sources and flowers,
+  locked and editable tiles, allowed tile types, per-tile valve/filter state,
+  edit operations (place, rotate, remove, toggle valve, set filter channel),
+  reset and copy, and unlocked tile count.
+- **Deterministic simulation (`SgSimulation`):** synchronous tick simulation
+  with one pulse per source per configured side on tick 1, one-tick-per-edge
+  propagation, channel masks, flower accumulation and bloom, all eight tile
+  rules, structured block reasons (`empty`, `blocked cell`, `no port`,
+  `closed valve`, `filtered`, `gate closed`), a tick cap of `max_ticks`
+  (default 64, card-overridable), quiescent early stop, and no mutation of
+  board state. Runs return a structured trace and summary of ticks, events,
+  stop reason, and flower states.
+- **Card schema v1 and loader (`SgCardDefinition`):** local JSON card files
+  designed to live under `games/signal_garden/data/` use schema version 1
+  with fields `schema_version`, `id`, `title_key`, `goal_key`, `hint`
+  (`text_key`, `icon`), `postcard_id`, `board` (`width`, `height`, `blocked`,
+  `sources`, `flowers`, `initial_tiles`), `allowed_tiles`, and
+  `bloom_targets`, plus optional `keep_closed`, `max_tiles`, and `max_ticks`.
+  Coordinates are 0-based `{ "x", "y" }` objects; channel, direction, and tile
+  type values are lower-case strings. The loader parses JSON into typed
+  definitions with strict typed structured errors and a board factory; no
+  real cards exist yet (authoring them is deferred to RM-4).
+- **Card validator (`CardValidator`):** runs a clean tick-1 simulation against
+  the supplied card board without mutating or resetting it (preserving player
+  edits) and returns structured failures for missing blooms, `keep_closed`
+  flowers that bloomed, `max_tiles` exceeded (counting unlocked tiles only,
+  excluding locked tiles), disallowed tile types, and board/card layout
+  mismatches, together with the simulation result and unlocked tile count.
+- **Test-only fixture cards:** `tests/fixtures/cards/` holds schema version 1
+  fixture cards for development and tests only, including integrated
+  loader → board → simulation → validation tests. They are excluded from
+  Windows and Android exports by the `tests/*` export filter; no real
+  challenge cards or postcards exist yet.
 
 ## Requirements
 
@@ -113,7 +159,7 @@ gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 
 
 ## Project layout
 
-Top-level files and directories in this foundation phase:
+Top-level files and directories:
 
 ```
 .gitattributes          # enforces LF line endings for GDScript and rc files
@@ -133,10 +179,13 @@ build/                  # local export outputs (ignored; create before export)
 common/                 # shared core logic, UI boot card, palette, i18n
 conductor/              # project context, specs, plans, workflow, evidence
 export_presets.cfg      # Windows Desktop release and Android debug presets
+games/signal_garden/core/ # headless typed GDScript core
+games/signal_garden/data/ # planned for RM-4; not yet created
 gd-tools.toml           # gd-tools test, coverage, lint, and format config
 gdformatrc, gdlintrc    # formatter and linter configuration
 project.godot           # Godot 4.8 project settings and main scene
 tests/                  # gd-tools native test suites
+tests/fixtures/cards/   # test-only fixture cards (excluded from exports)
 ```
 
 `build/` is never committed. On a fresh clone, create the `build/windows` and
@@ -159,16 +208,18 @@ as workflow artifacts.
 
 ## Not yet implemented
 
-The foundation preview is intentionally limited. The following are planned
-for later tracks and are not present yet:
+The current preview is intentionally limited. The headless core exists, but
+the following are planned for later tracks and are not present yet:
 
-- Signal Garden simulation, board, tile set, challenge cards, and card
-  validators
-- Progression, hints, and postcards
+- Playable Signal Garden board and game scenes, UI/HUD, input handling, and
+  animations (RM-3)
+- Real 20 challenge cards with hint copy and postcard metadata (RM-4)
+- Progression, hints, and the postcards collection screen (RM-4, RM-5)
 - Saves, settings, and display-preference persistence (RM-5)
-- Sandbox mode
+- Sandbox mode (RM-6)
 - Final `px` gameplay art kit and Storybook UI/theme beyond the boot card
-- Audio kit, SFX and ambient buses, and settings controls
+  (RM-7)
+- Audio kit, SFX and ambient buses, and settings controls (RM-7)
 - Workshop shell (bench registry, pause/settings page, shared shell)
 - The `v*` tag release workflow and GitHub Release artifacts (RM-8)
 
