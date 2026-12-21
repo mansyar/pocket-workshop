@@ -21,6 +21,7 @@ boot_splash/use_filter=false
 
 [autoload]
 
+ProfileStore="*res://autoload/profile_store.gd"
 DisplayAdapter="*res://autoload/display_adapter.gd"
 
 [display]

@@ -1,0 +1,5 @@
+{
+	"schema_version": 2,
+	"settings": {"audio": {"master": 0.5}},
+	"games": {"signal_garden": {}}
+}
