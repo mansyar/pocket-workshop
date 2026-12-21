@@ -98,16 +98,19 @@
 - **Covers:** FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, NFR-2, NFR-3, NFR-4, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-9
 - **Touches:** `games/signal_garden/ui/**`, `common/ui/storybook_theme.tres`, `assets/art/sg/**`, `assets/art/ui/**`, `art/recipes/sg/**`, `art/recipes/ui/**`, `tests/test_sg_play_scene.gd`, `tests/test_sg_board_view.gd`, `tests/test_sg_theme_contract.gd`, `tests/test_sg_art_contract.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 8b10e87
+- **Evidence:** `conductor/tracks/20261221-signal-garden-board-ui/verification/phase-5.md`
 
-- [ ] **P5.T1: Capture and review Windows runtime visual evidence** — covers: FR-2, FR-6, FR-7, NFR-2, NFR-3, AC-2, AC-6, AC-7, AC-9
-  - [ ] **P5.T1.1: Capture runtime screenshots** of all four card starts, selection/tray state, invalid nudge, Grow playback mid-tick, pause, completion, Seed Note, error state, and Sandbox future page using an automated Godot capture path; save images under the track verification evidence folder.
-  - [ ] **P5.T1.2: Review and fix visual issues** against product guidelines — 640×360 frame, 8px-aligned layout, 16px body text, contrast, grayscale tile/source/state readability, no stock chrome, clear focus/hover/pressed/disabled states, and touch spacing; rerun capture after fixes.
-- [ ] **P5.T2: Verify Android layout and touch/accessibility behavior** — covers: FR-3, FR-4, FR-5, NFR-3, NFR-4, AC-3, AC-4, AC-5, AC-9
-  - [ ] **P5.T2.1: Export the Android debug APK locally** (`build/android` prepared first) and inspect or run it on an available emulator/device; if no emulator/device is available, record the result under the workflow manual exception and rely on export + Android input/layout tests without claiming device QA.
-  - [ ] **P5.T2.2: Audit and fix touch/focus/lifecycle behavior** — hit areas ≥44px for discrete controls, board snapping, no hover-only paths, visible keyboard focus, playback timer cleanup on navigation/exit, and reduced-motion/signal-label flag presentation; expand headless tests for these contracts where practical.
-- [ ] **P5.T3: Expand visual/contract tests and verify the Phase 5 gate** — covers: AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-9
-  - [ ] **P5.T3.1: Strengthen automated visual/theme/scene contract tests** for state coverage, translation keys, icons, target sizes, and Sandbox/error/completion layouts; run the exact Phase 5 verification command and record visual evidence and findings.
+- [x] **P5.T1: Capture and review Windows runtime visual evidence** — covers: FR-2, FR-6, FR-7, NFR-2, NFR-3, AC-2, AC-6, AC-7, AC-9
+  - [x] **P5.T1.1: Capture runtime screenshots** of all four card starts, selection/tray state, invalid nudge, Grow playback mid-tick, pause, completion, Seed Note, error state, and Sandbox future page using an automated Godot capture path; save images under the track verification evidence folder.
+  - [x] **P5.T1.2: Review and fix visual issues** against product guidelines — 640×360 frame, 8px-aligned layout, 16px body text, contrast, grayscale tile/source/state readability, no stock chrome, clear focus/hover/pressed/disabled states, and touch spacing; rerun capture after fixes.
+- [x] **P5.T2: Verify Android layout and touch/accessibility behavior** — covers: FR-3, FR-4, FR-5, NFR-3, NFR-4, AC-3, AC-4, AC-5, AC-9
+  - [x] **P5.T2.1: Export the Android debug APK locally** (`build/android` prepared first) and inspect or run it on an available emulator/device; if no emulator/device is available, record the result under the workflow manual exception and rely on export + Android input/layout tests without claiming device QA.
+  - [x] **P5.T2.2: Audit and fix touch/focus/lifecycle behavior** — hit areas ≥44px for discrete controls, board snapping, no hover-only paths, visible keyboard focus, playback timer cleanup on navigation/exit, and reduced-motion/signal-label flag presentation; expand headless tests for these contracts where practical.
+- [x] **P5.T3: Expand visual/contract tests and verify the Phase 5 gate** — covers: AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-9
+  - [x] **P5.T3.1: Strengthen automated visual/theme/scene contract tests** for state coverage, translation keys, icons, target sizes, and Sandbox/error/completion layouts; run the exact Phase 5 verification command and record visual evidence and findings.
 
 ## Phase 6: Documentation sync and final local verification
 
