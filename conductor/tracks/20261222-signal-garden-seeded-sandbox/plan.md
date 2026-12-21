@@ -79,3 +79,16 @@
 - [x] **P4.T1: Documentation and final verification** - covers: FR-9
   - [x] **P4.T1.1: Update `README.md` and `CHANGELOG.md` for four Sandbox seeds, all-eight-tile free play, Clear/Undo/run controls, saved layout/resume, and deferred RM-7/RM-8 follow-ups**
   - [x] **P4.T1.2: Run the copy audit and full verification gate with smoke boot, record the final evidence summary, and leave `conductor/tech-stack.md` sync to the primary doc-sync step**
+
+## Phase R1: Review Fixes
+
+- **Goal:** Resolve review findings F1-F5.
+- **Depends on:** Phase 4
+- **Covers:** F1, F2, F3, F4, F5
+- **Touches:** `games/signal_garden/ui/play_scene.gd`, `games/signal_garden/ui/play_controller.gd`, `common/i18n/sg_strings.csv`, `common/i18n/sg_strings.en.translation`, `tests/test_sg_play_controller.gd`, `tests/test_sg_play_scene.gd`
+- **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
+- **Status:** pending
+
+- [ ] **R1.T1: Resolve Sandbox header overlap, empty Clear playback, status feedback, zero-card resume, and hint guard** - covers: F1, F2, F3, F4, F5
+  - [ ] **R1.T1.1: Hide ConstraintRow when no constraint applies, stop Sandbox playback on empty Clear, preserve saved last_card_id on zero-card Sandbox launch, and guard hint API in Sandbox**
+  - [ ] **R1.T1.2: Expose active-tab action results for Sandbox feedback, add focused regression tests for F1-F5, regenerate translation if any copy key is added, and run the full gate with smoke**
