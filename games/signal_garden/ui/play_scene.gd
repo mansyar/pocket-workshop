@@ -47,6 +47,9 @@ const KEY_CONSTRAINT_MAX_TILES: String = "SG_CONSTRAINT_MAX_TILES"
 const KEY_NAV_GARDEN_SHED: String = "SG_NAV_GARDEN_SHED"
 const KEY_NAV_POSTCARDS: String = "SG_NAV_POSTCARDS"
 const KEY_ACTION_POSTCARDS: String = "SG_ACTION_POSTCARDS"
+const KEY_ACTION_CLEAR: String = "SG_ACTION_CLEAR"
+const KEY_ACTION_PREVIOUS_SEED: String = "SG_ACTION_PREVIOUS_SEED"
+const KEY_ACTION_NEXT_SEED: String = "SG_ACTION_NEXT_SEED"
 
 var controller: SgPlayController = null
 
@@ -60,6 +63,8 @@ var _garden_shed_button: Button
 var _postcards_button: Button
 var _prev_button: Button
 var _next_button: Button
+var _prev_seed_button: Button
+var _next_seed_button: Button
 var _rotate_button: Button
 var _remove_button: Button
 var _hint_button: Button
@@ -88,10 +93,6 @@ var _completion_postcards_button: Button
 var _next_card_button: Button
 var _status_row: HBoxContainer
 var _side_info: VBoxContainer
-var _sandbox_panel: PanelContainer
-var _sandbox_title: Label
-var _sandbox_body: Label
-var _return_to_cards_button: Button
 var _seed_overlay: Control
 var _seed_panel: PanelContainer
 var _seed_title: Label
@@ -174,6 +175,8 @@ func _connect_controller_signals() -> void:
 		controller.card_changed.connect(_on_controller_card_changed)
 	if not controller.tab_changed.is_connected(_on_controller_tab_changed):
 		controller.tab_changed.connect(_on_controller_tab_changed)
+	if not controller.sandbox_changed.is_connected(_on_controller_sandbox_changed):
+		controller.sandbox_changed.connect(_on_controller_sandbox_changed)
 
 
 func _disconnect_controller_signals() -> void:
@@ -185,6 +188,8 @@ func _disconnect_controller_signals() -> void:
 		controller.card_changed.disconnect(_on_controller_card_changed)
 	if controller.tab_changed.is_connected(_on_controller_tab_changed):
 		controller.tab_changed.disconnect(_on_controller_tab_changed)
+	if controller.sandbox_changed.is_connected(_on_controller_sandbox_changed):
+		controller.sandbox_changed.disconnect(_on_controller_sandbox_changed)
 
 
 func _on_controller_card_completed(card_id: String, postcard_id: String) -> void:
@@ -201,6 +206,15 @@ func _on_controller_tab_changed(_tab: int) -> void:
 	_persist_last_active()
 
 
+func _on_controller_sandbox_changed(seed: String, layout: Dictionary) -> void:
+	if _profile_restoring:
+		return
+	var store: Node = _store_node()
+	if store == null:
+		return
+	store.set_sandbox_layout(seed, layout.get("tiles", []))
+
+
 func _restore_profile_position_once() -> void:
 	if controller == null or _profile_restored:
 		return
@@ -211,6 +225,7 @@ func _restore_profile_position_once() -> void:
 	_profile_restoring = true
 	var mode: String = str(store.get_last_mode())
 	var card_id: String = str(store.get_last_card_id())
+	controller.load_sandbox_layout(str(store.get_sandbox_seed()), store.get_sandbox_tiles())
 	var index: int = controller.card_index_by_id(card_id)
 	if index < 0 and controller.has_valid_cards():
 		index = 0
@@ -341,7 +356,6 @@ func _build_interface() -> void:
 	_build_status_row()
 	_build_completion_panel()
 	_build_nav_row()
-	_build_sandbox_panel()
 	_build_seed_overlay()
 	_build_error_overlay()
 	_build_overlay_pages()
@@ -426,6 +440,18 @@ func _build_header_panel() -> void:
 	_progress_label = _make_label("ProgressLabel", "SubtleLabel")
 	_progress_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	top_row.add_child(_progress_label)
+	_prev_seed_button = _make_button(
+		"PreviousSeedButton", "IconButton", "", ART_UI + "ui_icon_prev.png"
+	)
+	_prev_seed_button.visible = false
+	_prev_seed_button.disabled = true
+	top_row.add_child(_prev_seed_button)
+	_next_seed_button = _make_button(
+		"NextSeedButton", "IconButton", "", ART_UI + "ui_icon_next.png"
+	)
+	_next_seed_button.visible = false
+	_next_seed_button.disabled = true
+	top_row.add_child(_next_seed_button)
 
 	_goal_label = _make_label("GoalLabel", "BodyLabel")
 	_goal_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -617,38 +643,6 @@ func _build_nav_row() -> void:
 	_sandbox_tab.item_rect_changed.connect(_position_active_tab_marker)
 
 
-func _build_sandbox_panel() -> void:
-	_sandbox_panel = PanelContainer.new()
-	_sandbox_panel.name = "SandboxPanel"
-	_sandbox_panel.theme_type_variation = "SandboxPanel"
-	_sandbox_panel.position = Vector2(16, 72)
-	_sandbox_panel.size = Vector2(608, 264)
-	_sandbox_panel.visible = false
-	add_child(_sandbox_panel)
-	var content: VBoxContainer = VBoxContainer.new()
-	content.name = "SandboxContent"
-	content.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_theme_constant_override("separation", 16)
-	_sandbox_panel.add_child(content)
-	_sandbox_title = _make_label("SandboxTitle", "HeadingLabel")
-	_sandbox_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	content.add_child(_sandbox_title)
-	_sandbox_body = _make_label("SandboxBody", "BodyLabel")
-	_sandbox_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_sandbox_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_sandbox_body.custom_minimum_size = Vector2(560, 40)
-	content.add_child(_sandbox_body)
-	var button_row: HBoxContainer = HBoxContainer.new()
-	button_row.name = "SandboxButtonRow"
-	button_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_child(button_row)
-	_return_to_cards_button = _make_button(
-		"ReturnToCardsButton", "PrimaryButton", "", ART_UI + "ui_icon_cards.png"
-	)
-	_return_to_cards_button.custom_minimum_size = Vector2(200, 54)
-	button_row.add_child(_return_to_cards_button)
-
-
 func _build_seed_overlay() -> void:
 	_seed_overlay = Control.new()
 	_seed_overlay.name = "SeedNoteOverlay"
@@ -797,14 +791,12 @@ func _apply_static_copy() -> void:
 	_next_card_button.tooltip_text = _next_card_button.text
 	_prev_button.tooltip_text = tr(SgPlayControllerScript.KEY_ACTION_PREVIOUS_CARD)
 	_next_button.tooltip_text = tr(SgPlayControllerScript.KEY_ACTION_NEXT_CARD)
+	_prev_seed_button.tooltip_text = tr(KEY_ACTION_PREVIOUS_SEED)
+	_next_seed_button.tooltip_text = tr(KEY_ACTION_NEXT_SEED)
 	_seed_close_button.text = tr(SgPlayControllerScript.KEY_ACTION_CLOSE)
 	_seed_close_button.tooltip_text = _seed_close_button.text
 	_error_continue_button.text = tr(SgPlayControllerScript.KEY_ACTION_CONTINUE)
 	_error_continue_button.tooltip_text = _error_continue_button.text
-	_return_to_cards_button.text = tr(SgPlayControllerScript.KEY_TAB_CARDS)
-	_return_to_cards_button.tooltip_text = _return_to_cards_button.text
-	_sandbox_title.text = tr(SgPlayControllerScript.KEY_LABEL_SANDBOX_TITLE)
-	_sandbox_body.text = tr(SgPlayControllerScript.KEY_LABEL_SANDBOX_BODY)
 	_constraint_keep_label.text = tr(KEY_CONSTRAINT_KEEP_CLOSED)
 	_constraint_max_label.text = tr(KEY_CONSTRAINT_MAX_TILES) % 0
 
@@ -812,9 +804,10 @@ func _apply_static_copy() -> void:
 func _wire_button_signals() -> void:
 	_cards_tab.pressed.connect(_on_cards_tab_pressed)
 	_sandbox_tab.pressed.connect(_on_sandbox_tab_pressed)
-	_return_to_cards_button.pressed.connect(_on_cards_tab_pressed)
 	_prev_button.pressed.connect(_on_previous_card_pressed)
 	_next_button.pressed.connect(_on_next_card_pressed)
+	_prev_seed_button.pressed.connect(_on_previous_seed_pressed)
+	_next_seed_button.pressed.connect(_on_next_seed_pressed)
 	_rotate_button.pressed.connect(_on_rotate_pressed)
 	_remove_button.pressed.connect(_on_remove_pressed)
 	_hint_button.pressed.connect(_on_hint_pressed)
@@ -840,20 +833,19 @@ func refresh_view() -> void:
 	if controller == null:
 		return
 	var sandbox: bool = controller.is_sandbox_tab()
-	var has_card: bool = controller.current_card() != null and controller.board() != null
+	var has_board: bool = controller.board() != null
+	var has_card: bool = controller.current_card() != null and has_board
 	var has_valid: bool = controller.has_valid_cards()
 	var active_error: SgPlayController.CardLoadError = controller.active_load_error()
 	var error_pending: bool = controller.has_load_errors() and active_error != null
 	var error_visible: bool = not sandbox and (error_pending or not has_valid)
 	var hint_visible: bool = controller.hint_open() and has_card and not sandbox
 
-	_cards_content.visible = not sandbox
-	_sandbox_panel.visible = sandbox
 	_refresh_tabs(sandbox)
 	_refresh_header(sandbox, has_valid)
-	_refresh_tray(has_card, sandbox)
-	_refresh_board(has_card, sandbox)
-	_refresh_actions(has_card, sandbox, has_valid)
+	_refresh_tray(has_board, sandbox)
+	_refresh_board(has_board, sandbox)
+	_refresh_actions(has_card, has_board, sandbox, has_valid, error_visible or hint_visible)
 	_refresh_status()
 	_refresh_completion(sandbox)
 	_refresh_seed_overlay(hint_visible)
@@ -888,7 +880,11 @@ func _position_active_tab_marker() -> void:
 
 func _refresh_header(sandbox: bool, has_valid: bool) -> void:
 	var card: SgCardDefinition.CardDefinition = controller.current_card()
-	if card != null:
+	if sandbox:
+		_title_label.text = tr(controller.sandbox_title_key())
+		_goal_label.text = tr(controller.sandbox_note_key())
+		_progress_label.text = ""
+	elif card != null:
 		_title_label.text = tr(card.title_key)
 		_goal_label.text = tr(card.goal_key)
 		if controller.card_count() > 0:
@@ -907,29 +903,41 @@ func _refresh_header(sandbox: bool, has_valid: bool) -> void:
 		_progress_label.text = ""
 	_title_label.tooltip_text = _title_label.text
 	_goal_label.tooltip_text = _goal_label.text
-	var show_keep: bool = card != null and not card.keep_closed.is_empty()
+	_progress_label.visible = not sandbox
+	var show_keep: bool = not sandbox and card != null and not card.keep_closed.is_empty()
 	_constraint_keep_icon.visible = show_keep
 	_constraint_keep_label.visible = show_keep
 	_constraint_keep_label.text = tr(KEY_CONSTRAINT_KEEP_CLOSED)
-	var show_max: bool = card != null and card.has_max_tiles
+	var show_max: bool = not sandbox and card != null and card.has_max_tiles
 	_constraint_max_icon.visible = show_max
 	_constraint_max_label.visible = show_max
 	_constraint_max_label.text = (
 		tr(KEY_CONSTRAINT_MAX_TILES) % (card.max_tiles if card != null else 0)
 	)
+	_prev_seed_button.visible = sandbox
+	_next_seed_button.visible = sandbox
+	_prev_seed_button.disabled = not sandbox
+	_next_seed_button.disabled = not sandbox
+	_prev_seed_button.tooltip_text = tr(KEY_ACTION_PREVIOUS_SEED)
+	_next_seed_button.tooltip_text = tr(KEY_ACTION_NEXT_SEED)
+	_prev_button.visible = not sandbox
+	_next_button.visible = not sandbox
 	_prev_button.disabled = not has_valid or sandbox
 	_next_button.disabled = not has_valid or sandbox
 
 
-func _refresh_tray(has_card: bool, sandbox: bool) -> void:
+func _refresh_tray(has_board: bool, sandbox: bool) -> void:
 	var tiles: Array[int] = []
-	if has_card and not sandbox:
+	if has_board:
 		tiles = controller.tray_tiles()
+	var seed_part: String = controller.sandbox_seed() if sandbox else ""
 	var signature: String = (
-		"%d|%s"
+		"%d|%s|%s|%s"
 		% [
 			controller.current_card_index(),
 			str(tiles),
+			str(sandbox),
+			seed_part,
 		]
 	)
 	if signature != _tray_signature:
@@ -941,7 +949,7 @@ func _refresh_tray(has_card: bool, sandbox: bool) -> void:
 		var button: Button = _tray_buttons[tile_type]
 		var selected: bool = controller.is_tray_tile_selected(tile_type)
 		button.button_pressed = selected
-		button.disabled = not controller.can_edit() or sandbox
+		button.disabled = not controller.can_edit()
 		var label: String = tr(SgPlayController.tile_label_key(tile_type))
 		button.tooltip_text = label
 		button.set_meta("selected", selected)
@@ -981,8 +989,8 @@ func _make_slot_icon(tile_type: int) -> Texture2D:
 	return atlas
 
 
-func _refresh_board(has_card: bool, sandbox: bool) -> void:
-	_board_view.set_board(controller.board() if has_card else null)
+func _refresh_board(has_board: bool, _sandbox: bool) -> void:
+	_board_view.set_board(controller.board() if has_board else null)
 	var board_selected: bool = (
 		controller.has_selection()
 		and controller.selection_kind() == SgPlayControllerScript.SelectionKind.BOARD
@@ -992,23 +1000,31 @@ func _refresh_board(has_card: bool, sandbox: bool) -> void:
 	if controller.selection_kind() == SgPlayControllerScript.SelectionKind.TRAY:
 		tray_selected = controller.selected_tray_tile()
 	_board_view.set_tray_tile(tray_selected)
-	_board_view.set_editing_enabled(controller.can_edit() and not sandbox)
+	_board_view.set_editing_enabled(controller.can_edit())
 	_board_view.set_reduced_motion(controller.should_reduce_motion())
 	_board_view.set_signal_labels(controller.should_show_signal_labels())
 
 
-func _refresh_actions(has_card: bool, sandbox: bool, has_valid: bool) -> void:
+func _refresh_actions(
+	has_card: bool, has_board: bool, sandbox: bool, has_valid: bool, blocked: bool
+) -> void:
 	_grow_button.text = tr(controller.grow_action_label_key())
 	_grow_button.tooltip_text = _grow_button.text
-	_grow_button.disabled = not has_valid or sandbox or not has_card
-	_undo_button.disabled = not controller.can_undo() or sandbox or not has_card
-	_rotate_button.disabled = not controller.can_rotate_selected() or sandbox
-	_remove_button.disabled = not controller.can_remove_selected() or sandbox
-	_hint_button.disabled = not controller.hint_available() or sandbox
-	_reset_button.disabled = not has_card or sandbox
+	_grow_button.disabled = (
+		not has_board or blocked or (not sandbox and (not has_valid or not has_card))
+	)
+	_undo_button.disabled = not controller.can_undo() or not has_board
+	_rotate_button.disabled = not controller.can_rotate_selected()
+	_remove_button.disabled = not controller.can_remove_selected()
+	_hint_button.visible = not sandbox
+	_hint_button.disabled = not controller.hint_available()
+	_reset_button.disabled = not has_board
 	_hint_button.text = tr(SgPlayControllerScript.KEY_ACTION_HINT)
 	_hint_button.tooltip_text = _hint_button.text
-	_reset_button.text = tr(SgPlayControllerScript.KEY_ACTION_RESET)
+	if sandbox:
+		_reset_button.text = tr(KEY_ACTION_CLEAR)
+	else:
+		_reset_button.text = tr(SgPlayControllerScript.KEY_ACTION_RESET)
 	_reset_button.tooltip_text = _reset_button.text
 	_rotate_button.text = tr(SgPlayControllerScript.KEY_ACTION_ROTATE)
 	_rotate_button.tooltip_text = _rotate_button.text
@@ -1016,8 +1032,8 @@ func _refresh_actions(has_card: bool, sandbox: bool, has_valid: bool) -> void:
 	_remove_button.tooltip_text = _remove_button.text
 	_undo_button.text = tr(SgPlayControllerScript.KEY_ACTION_UNDO)
 	_undo_button.tooltip_text = _undo_button.text
-	var show_valve: bool = controller.can_toggle_valve_selected() and not sandbox
-	var show_filter: bool = controller.can_switch_filter_selected() and not sandbox
+	var show_valve: bool = controller.can_toggle_valve_selected()
+	var show_filter: bool = controller.can_switch_filter_selected()
 	_context_button.visible = show_valve or show_filter
 	if show_valve:
 		_context_button.text = tr(controller.valve_action_label_key())
@@ -1044,7 +1060,12 @@ func _refresh_status() -> void:
 		key = SgPlayControllerScript.KEY_STATUS_READY
 	var text: String = tr(key)
 	var result: SgPlayController.ActionResult = controller.last_result()
-	if result != null and result.message_key != "" and not controller.is_playing():
+	if (
+		not controller.is_sandbox_tab()
+		and result != null
+		and result.message_key != ""
+		and not controller.is_playing()
+	):
 		if not result.ok or result.code == SgPlayControllerScript.ResultCode.RESET_UNCHANGED:
 			text = tr(result.message_key)
 	apply_status_text(text)
@@ -1109,7 +1130,12 @@ func status_text_full() -> String:
 	if controller == null:
 		return text
 	var result: SgPlayController.ActionResult = controller.last_result()
-	if result != null and result.message_key != "" and not controller.is_playing():
+	if (
+		not controller.is_sandbox_tab()
+		and result != null
+		and result.message_key != ""
+		and not controller.is_playing()
+	):
 		if not result.ok or result.code == SgPlayControllerScript.ResultCode.RESET_UNCHANGED:
 			text = tr(result.message_key)
 	return text
@@ -1198,12 +1224,11 @@ func _restore_focus_if_possible(target: Control) -> void:
 	target.grab_focus()
 
 
-func _refresh_timer(sandbox: bool, hint_visible: bool, error_visible: bool) -> void:
+func _refresh_timer(_sandbox: bool, hint_visible: bool, error_visible: bool) -> void:
 	if _playback_timer == null:
 		return
 	var should_run: bool = (
 		controller.is_playing()
-		and not sandbox
 		and not hint_visible
 		and not error_visible
 		and not _is_any_page_open()
@@ -1228,6 +1253,8 @@ func _all_focus_controls() -> Array[Control]:
 		_sandbox_tab,
 		_prev_button,
 		_next_button,
+		_prev_seed_button,
+		_next_seed_button,
 		_rotate_button,
 		_remove_button,
 		_hint_button,
@@ -1241,7 +1268,6 @@ func _all_focus_controls() -> Array[Control]:
 		_postcards_button,
 		_seed_close_button,
 		_error_continue_button,
-		_return_to_cards_button,
 	]
 	for tile_type: int in _tray_buttons.keys():
 		var button: Button = _tray_buttons[tile_type]
@@ -1277,8 +1303,26 @@ func _focus_chain() -> Array[Control]:
 			_sandbox_tab,
 			_garden_shed_button,
 			_postcards_button,
-			_return_to_cards_button,
+			_prev_seed_button,
+			_next_seed_button,
 		]
+		for tile_type: int in _tray_buttons.keys():
+			var button: Button = _tray_buttons[tile_type]
+			if is_instance_valid(button):
+				candidates.append(button)
+		(
+			candidates
+			. append_array(
+				[
+					_rotate_button,
+					_remove_button,
+					_reset_button,
+					_grow_button,
+					_undo_button,
+					_context_button,
+				]
+			)
+		)
 	else:
 		candidates = [
 			_cards_tab,
@@ -1491,7 +1535,11 @@ func _on_reset_pressed() -> void:
 		return
 	if _playback_timer != null:
 		_playback_timer.stop()
-	var result: SgPlayController.ActionResult = controller.reset_board()
+	var result: SgPlayController.ActionResult
+	if controller.is_sandbox_tab():
+		result = controller.clear_sandbox()
+	else:
+		result = controller.reset_board()
 	_board_view.clear_transient()
 	_board_view.set_animation_paused(false)
 	if not result.ok:
@@ -1532,14 +1580,44 @@ func _after_card_nav(result: SgPlayController.ActionResult) -> void:
 	refresh_view()
 
 
+func _on_previous_seed_pressed() -> void:
+	if controller == null:
+		return
+	_prepare_for_seed_switch()
+	var result: SgPlayController.ActionResult = controller.previous_sandbox_seed()
+	if not result.ok:
+		board_view_nudge(Vector2i(-1, -1))
+	refresh_view()
+
+
+func _on_next_seed_pressed() -> void:
+	if controller == null:
+		return
+	_prepare_for_seed_switch()
+	var result: SgPlayController.ActionResult = controller.next_sandbox_seed()
+	if not result.ok:
+		board_view_nudge(Vector2i(-1, -1))
+	refresh_view()
+
+
+func _prepare_for_seed_switch() -> void:
+	if _playback_timer != null:
+		_playback_timer.stop()
+	_board_view.clear_transient()
+	_board_view.set_animation_paused(false)
+
+
 func _on_cards_tab_pressed() -> void:
 	if controller == null:
 		return
 	if _playback_timer != null:
 		_playback_timer.stop()
+	var was_active_run: bool = controller.is_playing() or controller.is_paused()
+	var was_sandbox: bool = controller.is_sandbox_tab()
 	controller.select_tab(SgPlayControllerScript.Tab.CARDS)
 	if controller.is_playing() or controller.is_paused():
 		controller.stop_playback()
+	if was_active_run or was_sandbox:
 		_board_view.clear_transient()
 		_board_view.set_animation_paused(false)
 	refresh_view()
@@ -1712,6 +1790,11 @@ func _on_reset_confirmed() -> void:
 	if controller != null:
 		if controller.hint_open():
 			controller.toggle_hint()
+		if controller.is_playing() or controller.is_paused():
+			controller.stop_playback()
+		_profile_restoring = true
+		controller.load_sandbox_layout(SgSandboxPresets.DEFAULT_SEED, [])
+		_profile_restoring = false
 		controller.select_tab(SgPlayControllerScript.Tab.CARDS)
 		if controller.has_valid_cards():
 			controller.select_card(0)
@@ -1761,8 +1844,7 @@ func _on_playback_timer_timeout() -> void:
 			_playback_timer.stop()
 		return
 	if (
-		controller.is_sandbox_tab()
-		or controller.hint_open()
+		controller.hint_open()
 		or not controller.is_playing()
 		or _is_any_page_open()
 		or (_error_overlay != null and _error_overlay.visible)
