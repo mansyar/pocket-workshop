@@ -42,7 +42,7 @@ theme/custom="res://common/ui/storybook_theme.tres"
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://common/i18n/boot_strings.en.translation")
+locale/translations=PackedStringArray("res://common/i18n/boot_strings.en.translation", "res://common/i18n/sg_strings.en.translation")
 locale/fallback="en"
 
 [rendering]
