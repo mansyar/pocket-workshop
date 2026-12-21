@@ -3,9 +3,9 @@
 - **Track:** `20261221-signal-garden-sim-core`
 - **Type:** `feature`
 - **Branch:** `feat/20261221-signal-garden-sim-core`
-- **Range:** `2e8169e096e0bd3c192a20bb99369d0bb0eeb551..8f69ff6d4e0db330ef28b1aa8b670251e62f27b9`
-- **Date:** `2026-12-21T18:12:00+11:00`
-- **Verdict:** `PASS WITH FINDINGS`
+- **Range:** `2e8169e096e0bd3c192a20bb99369d0bb0eeb551..414ff0f6523cc751e6b381bb846afde6b8e2bec0`
+- **Date:** `2026-12-21T18:18:00+11:00`
+- **Verdict:** `PASS`
 
 ## Summary
 
@@ -19,6 +19,11 @@ misclassification and misleading README wording about validator reset
 semantics) and five Low hygiene, edge-case, and test-gap findings, all accepted
 for a Review Fixes phase.
 
+Round 2 delta re-review: all seven findings (F1–F7) were fixed at their root
+causes in Phase R1 (`18341ac`); the fix delta (`6122a26..18341ac`) was reviewed
+with no new findings, no regressions, and no contract drift. Final verdict:
+`PASS` (0 Critical, 0 High, 0 Medium, 0 Low).
+
 Volume strategy: the non-`conductor/` diff is large (35 files, 8,296
 insertions, 19 deletions). Reviewed each phase checkpoint diff
 (`81e7f12..1151fea`, `1151fea..ed34010`, `ed34010..d3db6f5`,
@@ -29,12 +34,15 @@ cross-phase integration diff; duplicate observations were merged.
 
 | Layer | Command | Result | Evidence |
 | --- | --- | --- | --- |
-| lint + format | `gd-tools check --skip-test` | pass (exit 0, freshness reused) | `verification/integrated.md` at `287d067` |
-| test + coverage | `gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered` | pass (149/149, 98.6% lines / 96.7% branches) | `verification/integrated.md` at `287d067` |
-| typecheck / import | `godot --headless --path . --import` | pass (exit 0) | `verification/integrated.md` at `287d067` |
+| lint + format | `gd-tools check --skip-test` | pass (exit 0) | `verification/phase-R1.md` at `18341ac` |
+| test + coverage | `gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered` | pass (152/152, 98.7% lines / 96.8% branches) | `verification/phase-R1.md` at `18341ac` |
+| typecheck / import | `godot --headless --path . --import` | pass (exit 0) | `verification/phase-R1.md` at `18341ac` |
 
-Freshness: `git diff --name-only 287d067..HEAD -- . ':!conductor'` and
-`git diff --name-only 8f69ff6..HEAD -- . ':!conductor'` are empty.
+Freshness: `git diff --name-only 584ed12..18341ac -- . ':!conductor'` and
+`git diff --name-only 18341ac..HEAD -- . ':!conductor'` are empty (the squashed
+tree at `18341ac` matches verified head `584ed12` outside `conductor/`, and
+`414ff0f` updates only conductor state files). Round 1 reused
+`verification/integrated.md` at `287d067` (149/149, 98.6%/96.7%).
 
 ## Requirements
 
@@ -42,18 +50,21 @@ Freshness: `git diff --name-only 287d067..HEAD -- . ':!conductor'` and
 | --- | --- | --- | --- |
 | FR-1 | P1 `sg_types.gd`, `tile_rules.gd` | `tests/test_sg_tile_rules.gd` | covered |
 | FR-2 | P1 `board_state.gd` | `tests/test_sg_board_state.gd` | covered |
-| FR-3 | P2/P3 `simulation.gd` | `tests/test_sg_simulation_basic.gd`, `test_sg_simulation_advanced.gd`, `test_sg_simulation_golden.gd` | covered (minor gap F7) |
-| FR-4 | P2/P3 `simulation.gd` trace/summary/sort | `tests/test_sg_trace.gd`, `test_sg_simulation_golden.gd` | covered (Low F4) |
-| FR-5 | P4 `card_definition.gd`, 5 fixtures | `tests/test_sg_card_definition.gd` | covered (Medium F1, Low F3) |
-| FR-6 | P5 `card_validator.gd` | `tests/test_sg_card_validator.gd` | covered (doc wording F2) |
+| FR-3 | P2/P3 `simulation.gd` | `tests/test_sg_simulation_basic.gd`, `test_sg_simulation_advanced.gd`, `test_sg_simulation_golden.gd` | covered (F7 resolved in R1) |
+| FR-4 | P2/P3 `simulation.gd` trace/summary/sort | `tests/test_sg_trace.gd`, `test_sg_simulation_golden.gd` | covered (F4 resolved in R1) |
+| FR-5 | P4 `card_definition.gd`, 5 fixtures | `tests/test_sg_card_definition.gd` | covered (F1/F3 resolved in R1) |
+| FR-6 | P5 `card_validator.gd` | `tests/test_sg_card_validator.gd` | covered (F2 resolved in R1) |
 | NFR-1 | Pure `RefCounted` core; board copy; sorted keys/pulses/events | Determinism, snapshot, and purity-token tests | covered |
 | NFR-2 | Typed GDScript across 6 core scripts | Full gate in `integrated.md` | covered |
 | NFR-3 | Bounds 1–12, `max_ticks` 1–256, non-fatal malformed input | Bounds and malformed-input tests | covered |
 | NFR-4 | Local JSON read only; fixtures excluded by `tests/*` | `export_presets.cfg`, `tests/test_export_presets.gd` | covered |
-| NFR-5 | P6 `README.md`, `CHANGELOG.md` | `verification/phase-6.md` | covered (Medium F2, Low F5) |
+| NFR-5 | P6 `README.md`, `CHANGELOG.md` | `verification/phase-6.md` | covered (F2/F5 resolved in R1) |
 | AC-1..AC-8 | P1–P6 | `verification/phase-1.md`..`phase-6.md`, `integrated.md` | covered |
 
 ## Findings
+
+All findings below were resolved in Phase R1 (`18341ac`) and verified resolved
+by the round 2 re-review; they are retained for history.
 
 ### Critical
 
@@ -132,7 +143,10 @@ Freshness: `git diff --name-only 287d067..HEAD -- . ':!conductor'` and
 All six phases (`P1`–`P6`) are marked verified in `plan.md` with matching
 checkpoints (`1151fea`, `ed34010`, `d3db6f5`, `c3444a8`, `c122b47`, `6439756`)
 and committed evidence (`verification/phase-1.md`..`phase-6.md` plus
-`integrated.md`). Every non-`conductor/` file in the range is within the union
+`integrated.md`). Phase R1 (`Review Fixes`) is verified at checkpoint `18341ac`
+with evidence `verification/phase-R1.md`; its delta stayed within the Phase R1
+Touches plus evidence, and the round 2 re-review confirmed F1–F7 resolved with
+no new findings. Every non-`conductor/` file in the range is within the union
 of phase `Touches` except the expected Godot-generated `.uid` sidecars recorded
 as accepted deviations. No out-of-scope features were introduced. Working tree
 was clean after review.
@@ -149,7 +163,7 @@ was clean after review.
 
 ## Debt
 
-- none deferred; all findings F1–F7 are accepted for the Review Fixes phase.
+- none; all findings F1–F7 were resolved in Phase R1 (`18341ac`) and verified in round 2.
 
 ## Doc sync
 
@@ -159,4 +173,5 @@ was clean after review.
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | PASS WITH FINDINGS | 0 | 0 | 2 | 5 | F1-F7 (Phase R1 `18341ac`) |
+| 1 | PASS WITH FINDINGS | 0 | 0 | 2 | 5 | 0 |
+| 2 | PASS | 0 | 0 | 0 | 0 | F1-F7 verified resolved (7) |
