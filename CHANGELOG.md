@@ -10,6 +10,47 @@ for a later track.
 
 ### Added
 
+#### RM-6 — 2026-12-22: Seeded free-play Sandbox and saved layouts
+
+- **Playable Sandbox with four seeds:** the Sandbox tab is now a live,
+  goal-free garden alongside the existing Cards tab. A Sandbox header shows
+  the current seed title and one-line note with Previous seed and Next seed
+  buttons cycling four built-in seeds in wrapped order: **Blank plot → Two
+  brooks → Quiet corner → Crossroads**. All eight tile types are freely
+  placeable, turnable, and removable with valve Open/Close, filter
+  Water/Light, and Undo controls; fixed sources, flowers, and blocked cells
+  stay in place. **Clear** removes every placed tile including starter tiles
+  while keeping fixtures and blocked cells, and Undo restores the cleared
+  tiles. Grow/Pause/Resume plays the deterministic bloom simulation with a
+  gentle settled status but no goals, hints, completion panel, or postcard
+  unlocks. Cards and Sandbox keep independent boards, undo history, and
+  playback state; the 20-card progression and 20 postcards are unaffected.
+- **Saved Sandbox layouts and resume:** `games.signal_garden.sandbox` in
+  `user://profile.json` stores the active seed and row-major placed tiles with
+  `x`, `y`, `type`, `rotation`, `valve_open`, and `filter_channel`. Every
+  Sandbox layout change autosaves immediately through `ProfileStore`.
+  Launching with Sandbox as the last active mode restores the saved seed and
+  exact tile layout (including rotation, valve, and filter state) idle on the
+  Sandbox tab without disturbing the saved card position. Invalid, duplicate,
+  out-of-bounds, fixture, or blocked tile entries are dropped during
+  normalization, legacy or unknown sandbox data falls back to Blank, and
+  `schema_version` stays 1. Confirmed Reset Progress returns Sandbox to Blank
+  and Cards to Card 1 while keeping settings.
+- **Sandbox accessibility, focus, and copy:** the Sandbox header, seed
+  buttons, all-eight tile tray, Clear, Grow, and board controls use the custom
+  Storybook theme with 44×44 minimum targets, visible keyboard focus traversal,
+  `Esc`/Android Back behavior consistent with existing overlays, and live
+  Reduced Motion and Signal Labels support. Twelve new localized keys cover
+  the four seed titles and notes, Clear, Previous/Next seed, and the gentle
+  Sandbox settled status; the CSV copy audit passes with no banned words or
+  exclamation marks. README and CHANGELOG now document the Sandbox and its
+  saved layout.
+- **Deferred follow-ups:** audio assets, SFX/ambient cues, final pixel art,
+  postcard illustration polish, wordmark, and garden presentation polish remain
+  RM-7; final playtest/balance and progression tuning, Workshop shell,
+  cross-platform QA, and the v0.1.0 release workflow remain RM-8.
+  `conductor/tech-stack.md` sync is handled by the primary doc-sync step.
+
 #### RM-5 — 2026-12-22: Local profile, Garden Shed settings, and Postcards scrapbook
 
 - **Versioned local profile and `ProfileStore` autoload:** `user://profile.json`
@@ -181,6 +222,20 @@ for a later track.
   LF rules for GDScript and rc files.
 
 ### Changed
+
+#### RM-6 — 2026-12-22
+
+- The Sandbox tab replaced its placeholder page with the shared playable
+  board, tile tray, action row, and inline status view; card-only goal,
+  constraint, hint, card navigation, completion, and error panels are hidden
+  in Sandbox. Reset on the Sandbox tab is now **Clear**, and the profile's
+  reserved `sandbox` section now persists the active seed and placed-tile
+  layout instead of staying empty.
+- The play scene resumes a saved Sandbox layout idle when Sandbox was the last
+  active mode, keeps the saved card position for switching back to Cards, and
+  resets Sandbox to Blank alongside Cards on confirmed Reset Progress.
+  README and CHANGELOG now describe the seeded Sandbox, controls, persistence,
+  and RM-7/RM-8 follow-ups.
 
 #### RM-5 — 2026-12-22
 

@@ -88,7 +88,31 @@ func test_parse_valid_full_fixture_normalizes_and_keeps_sandbox() -> void:
 	assert_eq(signal_garden["unlocked_postcards"], ["postcard_01", "postcard_02"])
 	assert_eq(signal_garden["last_mode"], "sandbox")
 	assert_eq(signal_garden["last_card_id"], "card_03")
-	assert_eq(signal_garden["sandbox"], {"seed": 7, "notes": {"draft": true}})
+	assert_eq(
+		signal_garden["sandbox"],
+		{
+			"seed": "crossroads",
+			"tiles":
+			[
+				{
+					"x": 2,
+					"y": 2,
+					"type": "filter",
+					"rotation": 1,
+					"valve_open": true,
+					"filter_channel": "light",
+				},
+				{
+					"x": 4,
+					"y": 4,
+					"type": "valve",
+					"rotation": 2,
+					"valve_open": false,
+					"filter_channel": "water",
+				},
+			],
+		}
+	)
 	assert_false(signal_garden.has("unknown_progress"))
 	assert_eq(profile["games"].size(), 1)
 	assert_false(profile.has("unknown_root"))
@@ -129,7 +153,7 @@ func test_invalid_value_fixture_normalizes_to_defaults() -> void:
 					"unlocked_postcards": [],
 					"last_mode": "sandbox",
 					"last_card_id": "c1",
-					"sandbox": {},
+					"sandbox": {"seed": "blank", "tiles": []},
 				},
 			},
 		}
@@ -329,7 +353,7 @@ func test_migrate_handles_supported_and_future_versions() -> void:
 	assert_eq(migrated["settings"]["audio"]["master"], 1.0)
 	assert_eq(migrated["settings"]["display"]["mode"], "windowed")
 	assert_eq(migrated["games"]["signal_garden"]["completed_cards"], ["card_01"])
-	assert_eq(migrated["games"]["signal_garden"]["sandbox"], {"x": 1})
+	assert_eq(migrated["games"]["signal_garden"]["sandbox"], {"seed": "blank", "tiles": []})
 	assert_false(migrated.has("unknown"))
 	for data: Dictionary in [
 		{},

@@ -6,6 +6,14 @@ SG_LABEL_TICK,Tick %d
 SG_LABEL_TRAY,Tiles
 SG_LABEL_SANDBOX_TITLE,Sandbox
 SG_LABEL_SANDBOX_BODY,A quiet space to play with tiles. Your cards will wait here.
+SG_SANDBOX_BLANK_TITLE,Blank plot
+SG_SANDBOX_BLANK_NOTE,An open garden with water and light and three flowers waiting for tiles.
+SG_SANDBOX_TWO_BROOKS_TITLE,Two brooks
+SG_SANDBOX_TWO_BROOKS_NOTE,Two streams meet a resting wall with starter tiles ready to turn.
+SG_SANDBOX_QUIET_CORNER_TITLE,Quiet corner
+SG_SANDBOX_QUIET_CORNER_NOTE,A calm corner with a splitter and a gate and a closed valve to open.
+SG_SANDBOX_CROSSROADS_TITLE,Crossroads
+SG_SANDBOX_CROSSROADS_NOTE,Paths meet at the middle bridge with a filter and a valve ready to adjust.
 SG_LABEL_SEED_NOTE,Seed note
 SG_ACTION_GROW,Grow
 SG_ACTION_GROW_AGAIN,Grow again
@@ -13,6 +21,9 @@ SG_ACTION_PAUSE,Pause
 SG_ACTION_RESUME,Resume
 SG_ACTION_UNDO,Undo
 SG_ACTION_RESET,Reset
+SG_ACTION_CLEAR,Clear
+SG_ACTION_PREVIOUS_SEED,Previous seed
+SG_ACTION_NEXT_SEED,Next seed
 SG_ACTION_HINT,Seed note
 SG_ACTION_CLOSE,Close
 SG_ACTION_CONTINUE,Continue
@@ -28,6 +39,7 @@ SG_CHANNEL_LIGHT,Light
 SG_STATUS_READY,Ready when you are.
 SG_STATUS_PLAYING,Growing...
 SG_STATUS_PAUSED,Paused for a moment.
+SG_STATUS_SANDBOX_SETTLED,The garden is at rest.
 SG_STATUS_COMPLETED,Every flower is glowing.
 SG_STATUS_NEEDS_BLOOM,Some flowers are still waiting for their signal.
 SG_STATUS_KEEP_CLOSED,A sleepy flower woke up. Try routing around it.

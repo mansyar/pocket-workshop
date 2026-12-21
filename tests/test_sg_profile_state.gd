@@ -3,6 +3,7 @@ extends GdToolsTest
 ## Tests for the pure Signal Garden profile state model (FR-1, FR-2, NFR-1, AC-1).
 
 const SgState := preload("res://games/signal_garden/core/sg_profile_state.gd")
+const SgSandbox := preload("res://games/signal_garden/core/sg_sandbox_state.gd")
 const STATE_SCRIPT_PATH: String = "res://games/signal_garden/core/sg_profile_state.gd"
 const FORBIDDEN_TOKENS: Array[String] = [
 	"SceneTree",
@@ -30,7 +31,7 @@ func test_defaults_shape_and_types() -> void:
 	assert_eq(state["unlocked_postcards"], [])
 	assert_eq(state["last_mode"], "cards")
 	assert_eq(state["last_card_id"], "")
-	assert_eq(state["sandbox"], {})
+	assert_eq(state["sandbox"], {"seed": "blank", "tiles": []})
 	assert_eq(typeof(state["completed_cards"]), TYPE_ARRAY)
 	assert_eq(typeof(state["unlocked_postcards"]), TYPE_ARRAY)
 	assert_eq(typeof(state["last_mode"]), TYPE_STRING)
@@ -95,24 +96,45 @@ func test_last_card_id_is_trimmed_string_or_empty() -> void:
 		assert_eq(SgState.normalize({"last_card_id": bad_value})["last_card_id"], "")
 
 
-func test_sandbox_preserves_object_and_defaults_on_wrong_type() -> void:
+func test_sandbox_normalizes_through_sandbox_state() -> void:
+	var legacy_default: Dictionary = SgState.normalize({"sandbox": {}})
+	assert_eq(legacy_default["sandbox"], {"seed": "blank", "tiles": []})
 	var raw_sandbox: Dictionary = {
 		"seed": 7,
 		"notes": {"draft": true, "tags": ["a", "b"]},
 		"levels": [1, 2, 3],
 	}
 	var state: Dictionary = SgState.normalize({"sandbox": raw_sandbox})
-	assert_eq(state["sandbox"], raw_sandbox)
-	assert_eq(state["sandbox"]["notes"]["draft"], true)
-	assert_eq(state["sandbox"]["levels"], [1, 2, 3])
-	var copied_sandbox: Dictionary = state["sandbox"]
-	copied_sandbox["seed"] = 99
-	assert_eq(raw_sandbox["seed"], 7, "normalize should deep-copy sandbox")
+	assert_eq(state["sandbox"], {"seed": "blank", "tiles": []})
+	assert_eq(raw_sandbox["seed"], 7, "normalize should not mutate sandbox input")
 	for bad_value: Variant in [null, "object", 5, [], [1, 2], true]:
-		assert_eq(SgState.normalize({"sandbox": bad_value})["sandbox"], {})
-	var direct_copy: Dictionary = SgState.normalize_sandbox(raw_sandbox)
-	assert_eq(direct_copy, raw_sandbox)
-	assert_eq(SgState.normalize_sandbox("nope"), {})
+		assert_eq(
+			SgState.normalize({"sandbox": bad_value})["sandbox"], {"seed": "blank", "tiles": []}
+		)
+	var layout: Dictionary = {
+		"seed": "quiet_corner",
+		"tiles":
+		[
+			{
+				"x": 2,
+				"y": 2,
+				"type": "valve",
+				"rotation": 3,
+				"valve_open": false,
+				"filter_channel": "water",
+			}
+		],
+	}
+	var normalized_layout: Dictionary = SgState.normalize({"sandbox": layout})
+	assert_eq(normalized_layout["sandbox"], layout)
+	var out_tiles: Array = normalized_layout["sandbox"]["tiles"]
+	out_tiles[0]["x"] = 99
+	assert_eq(layout["tiles"][0]["x"], 2, "normalize should detach sandbox tiles")
+	assert_eq(SgState.normalize_sandbox(layout), layout)
+	assert_eq(SgState.normalize_sandbox("nope"), {"seed": "blank", "tiles": []})
+	assert_eq(SgState.normalize_sandbox({}), {"seed": "blank", "tiles": []})
+	var starter: Dictionary = SgState.normalize({"sandbox": {"seed": "two_brooks"}})["sandbox"]
+	assert_eq(starter, SgSandbox.default_for_seed("two_brooks"))
 
 
 func test_state_script_is_pure_and_refcounted() -> void:

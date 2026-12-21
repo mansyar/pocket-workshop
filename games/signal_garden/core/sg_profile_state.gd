@@ -4,6 +4,8 @@ extends RefCounted
 ## Pure validation and normalization for the `games.signal_garden` profile section.
 ## Pure data logic only: no scene tree, file access, network, or randomness (FR-1, FR-2).
 
+const SgSandbox := preload("res://games/signal_garden/core/sg_sandbox_state.gd")
+
 const VALID_LAST_MODES: Array[String] = ["cards", "sandbox"]
 const DEFAULT_LAST_MODE: String = "cards"
 
@@ -14,7 +16,7 @@ static func defaults() -> Dictionary:
 		"unlocked_postcards": [],
 		"last_mode": DEFAULT_LAST_MODE,
 		"last_card_id": "",
-		"sandbox": {},
+		"sandbox": SgSandbox.defaults(),
 	}
 
 
@@ -66,6 +68,4 @@ static func normalize_string_list(value: Variant) -> Array:
 
 
 static func normalize_sandbox(value: Variant) -> Dictionary:
-	if value is Dictionary:
-		return (value as Dictionary).duplicate(true)
-	return {}
+	return SgSandbox.normalize(value)

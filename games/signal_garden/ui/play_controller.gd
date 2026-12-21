@@ -9,6 +9,7 @@ extends RefCounted
 signal card_completed(card_id: String, postcard_id: String)
 signal card_changed(card_id: String)
 signal tab_changed(tab: int)
+signal sandbox_changed(seed: String, layout: Dictionary)
 
 enum Tab { CARDS, SANDBOX }
 enum SelectionKind { NONE, TRAY, BOARD }
@@ -46,6 +47,7 @@ const Sg := preload("res://games/signal_garden/core/sg_types.gd")
 const CARDS_DIR: String = "res://games/signal_garden/data/cards"
 const CARD_FILE_SUFFIX: String = ".json"
 const UNDO_HISTORY_LIMIT: int = 12
+const SANDBOX_TICK_CAP: int = 64
 const FALLBACK_HINT_ICON: String = "hint"
 const KNOWN_HINT_ICONS: Array[String] = [
 	"hint",
@@ -94,6 +96,7 @@ const KEY_STATUS_KEEP_CLOSED: String = "SG_STATUS_KEEP_CLOSED"
 const KEY_STATUS_TOO_MANY_TILES: String = "SG_STATUS_TOO_MANY_TILES"
 const KEY_STATUS_LAYOUT_CHANGED: String = "SG_STATUS_LAYOUT_CHANGED"
 const KEY_STATUS_NOT_READY: String = "SG_STATUS_NOT_READY"
+const KEY_STATUS_SANDBOX_SETTLED: String = "SG_STATUS_SANDBOX_SETTLED"
 const KEY_COMPLETION_TITLE: String = "SG_COMPLETION_TITLE"
 const KEY_COMPLETION_NOTE: String = "SG_COMPLETION_NOTE"
 const KEY_COMPLETION_POSTCARD_SAVED: String = "SG_COMPLETION_POSTCARD_SAVED"
@@ -239,6 +242,7 @@ var _current_index: int = -1
 var _board: BoardState = null
 var _tab: int = Tab.CARDS
 var _last_result: ActionResult = ActionResult.new(true)
+var _sandbox_last_result: ActionResult = ActionResult.new(true)
 var _validator: Callable = Callable()
 var _selection_kind: int = SelectionKind.NONE
 var _selected_tray_tile: int = Sg.NO_TILE_TYPE
@@ -256,12 +260,25 @@ var _hint_open: bool = false
 var _reduced_motion: bool = false
 var _signal_labels: bool = false
 var _completion_emitted: bool = false
+var _sandbox_seed: String = SgSandboxPresets.default_seed()
+var _sandbox_board: BoardState = null
+var _sandbox_undo_stack: Array[BoardState] = []
+var _sandbox_selection_kind: int = SelectionKind.NONE
+var _sandbox_selected_tray_tile: int = Sg.NO_TILE_TYPE
+var _sandbox_selected_cell: Vector2i = Vector2i(-1, -1)
+var _sandbox_playback_status: int = PlaybackStatus.IDLE
+var _sandbox_playback_ticks: Array[SgSimulation.TickTrace] = []
+var _sandbox_playback_tick_index: int = 0
+var _sandbox_playback_events: Array[SgSimulation.TraceEvent] = []
+var _sandbox_run_result: SgSimulation.RunResult = null
+var _sandbox_status_key: String = KEY_STATUS_READY
 
 
 func _init(
 	card_paths: Array = [], validator: Callable = Callable(), discover_when_empty: bool = true
 ) -> void:
 	_validator = validator
+	_initialize_sandbox_board()
 	var paths: Array[String] = []
 	if card_paths.is_empty():
 		if discover_when_empty:
@@ -270,6 +287,14 @@ func _init(
 		for item: Variant in card_paths:
 			paths.append(str(item))
 	_load_cards(paths)
+
+
+func _initialize_sandbox_board() -> void:
+	var layout: Dictionary = SgSandboxState.defaults()
+	_sandbox_seed = str(layout["seed"])
+	var creation: BoardState.CreationResult = SgSandboxState.create_board(layout)
+	if creation != null and creation.board != null:
+		_sandbox_board = creation.board
 
 
 static func discover_card_paths(dir_path: String = CARDS_DIR) -> Array[String]:
@@ -359,7 +384,7 @@ func _board_error(path: String, creation: BoardState.CreationResult) -> CardLoad
 
 
 func _activate_index(index: int) -> void:
-	stop_playback()
+	_stop_cards_playback()
 	_current_index = index
 	var entry: CardEntry = _entries[index]
 	_board = entry.initial_board.copy()
@@ -371,7 +396,10 @@ func _activate_index(index: int) -> void:
 
 
 func _record(result: ActionResult) -> ActionResult:
-	_last_result = result
+	if is_sandbox_tab():
+		_sandbox_last_result = result
+	else:
+		_last_result = result
 	return result
 
 
@@ -427,7 +455,91 @@ func card_index_by_id(card_id: String) -> int:
 
 
 func board() -> BoardState:
+	if is_sandbox_tab():
+		return _sandbox_board
 	return _board
+
+
+func sandbox_seed() -> String:
+	return _sandbox_seed
+
+
+func sandbox_title_key() -> String:
+	return str(SgSandboxPresets.get_preset(_sandbox_seed).get("title_key", ""))
+
+
+func sandbox_note_key() -> String:
+	return str(SgSandboxPresets.get_preset(_sandbox_seed).get("note_key", ""))
+
+
+func sandbox_board() -> BoardState:
+	return _sandbox_board
+
+
+func sandbox_layout() -> Dictionary:
+	var encoded: Dictionary = SgSandboxState.encode_board(_sandbox_seed, _sandbox_board)
+	return SgSandboxState.normalize(encoded)
+
+
+func _active_board() -> BoardState:
+	if is_sandbox_tab():
+		return _sandbox_board
+	return _board
+
+
+func _active_selection_kind() -> int:
+	if is_sandbox_tab():
+		return _sandbox_selection_kind
+	return _selection_kind
+
+
+func _set_active_selection_kind(kind: int) -> void:
+	if is_sandbox_tab():
+		_sandbox_selection_kind = kind
+	else:
+		_selection_kind = kind
+
+
+func _active_selected_tray_tile() -> int:
+	if is_sandbox_tab():
+		return _sandbox_selected_tray_tile
+	return _selected_tray_tile
+
+
+func _set_active_selected_tray_tile(tile_type: int) -> void:
+	if is_sandbox_tab():
+		_sandbox_selected_tray_tile = tile_type
+	else:
+		_selected_tray_tile = tile_type
+
+
+func _active_selected_cell() -> Vector2i:
+	if is_sandbox_tab():
+		return _sandbox_selected_cell
+	return _selected_cell
+
+
+func _set_active_selected_cell(cell: Vector2i) -> void:
+	if is_sandbox_tab():
+		_sandbox_selected_cell = cell
+	else:
+		_selected_cell = cell
+
+
+func _active_playback_status() -> int:
+	if is_sandbox_tab():
+		return _sandbox_playback_status
+	return _playback_status
+
+
+func _clear_sandbox_selection() -> void:
+	_sandbox_selection_kind = SelectionKind.NONE
+	_sandbox_selected_tray_tile = Sg.NO_TILE_TYPE
+	_sandbox_selected_cell = Vector2i(-1, -1)
+
+
+func _emit_sandbox_changed() -> void:
+	sandbox_changed.emit(_sandbox_seed, sandbox_layout())
 
 
 func current_tab() -> int:
@@ -469,6 +581,8 @@ func load_error_message_key() -> String:
 
 
 func last_result() -> ActionResult:
+	if is_sandbox_tab():
+		return _sandbox_last_result
 	return _last_result
 
 
@@ -483,9 +597,65 @@ func select_tab(tab: int) -> ActionResult:
 	if tab == _tab:
 		return _ok()
 	if tab == Tab.SANDBOX:
-		stop_playback()
+		_stop_cards_playback()
+	else:
+		_stop_sandbox_playback()
 	_tab = tab
 	tab_changed.emit(tab)
+	return _ok()
+
+
+func load_sandbox_layout(seed: String, tiles: Array) -> ActionResult:
+	var normalized: Dictionary = SgSandboxState.normalize({"seed": seed, "tiles": tiles})
+	var creation: BoardState.CreationResult = SgSandboxState.create_board(normalized)
+	if (
+		creation == null
+		or creation.board == null
+		or (creation.error != null and not creation.error.is_ok())
+	):
+		return _fail(ResultCode.BOARD_REJECTED, "sandbox board rejected")
+	_stop_sandbox_playback()
+	_sandbox_seed = str(normalized["seed"])
+	_sandbox_board = creation.board
+	_sandbox_undo_stack.clear()
+	_clear_sandbox_selection()
+	_emit_sandbox_changed()
+	return _ok()
+
+
+func set_sandbox_seed(seed: String) -> ActionResult:
+	var resolved: String = SgSandboxState.normalize_seed(seed)
+	var fresh: Dictionary = SgSandboxState.default_for_seed(resolved)
+	return load_sandbox_layout(resolved, fresh["tiles"])
+
+
+func next_sandbox_seed() -> ActionResult:
+	return set_sandbox_seed(SgSandboxPresets.next_seed(_sandbox_seed))
+
+
+func previous_sandbox_seed() -> ActionResult:
+	return set_sandbox_seed(SgSandboxPresets.previous_seed(_sandbox_seed))
+
+
+func clear_sandbox() -> ActionResult:
+	if _sandbox_board == null:
+		return _ok()
+	var cells: Array[Vector2i] = _sandbox_board.get_tile_cells()
+	if cells.is_empty():
+		if _sandbox_playback_status != PlaybackStatus.IDLE:
+			_stop_sandbox_playback()
+		return _record(
+			ActionResult.new(
+				true, ResultCode.RESET_UNCHANGED, result_message_key(ResultCode.RESET_UNCHANGED), ""
+			)
+		)
+	_stop_sandbox_playback()
+	var before: BoardState = _sandbox_board.copy()
+	for cell: Vector2i in cells:
+		_sandbox_board.remove_tile(cell)
+	_push_sandbox_undo_snapshot(before)
+	_clear_sandbox_selection()
+	_emit_sandbox_changed()
 	return _ok()
 
 
@@ -539,6 +709,9 @@ func select_next_valid_card() -> ActionResult:
 
 func tray_tiles() -> Array[int]:
 	var tiles: Array[int] = []
+	if is_sandbox_tab():
+		tiles.assign(Sg.all_tile_types())
+		return tiles
 	var card: SgCardDefinition.CardDefinition = current_card()
 	if card == null:
 		return tiles
@@ -547,30 +720,35 @@ func tray_tiles() -> Array[int]:
 
 
 func selection_kind() -> int:
-	return _selection_kind
+	return _active_selection_kind()
 
 
 func has_selection() -> bool:
-	return _selection_kind != SelectionKind.NONE
+	return _active_selection_kind() != SelectionKind.NONE
 
 
 func selected_tray_tile() -> int:
-	return _selected_tray_tile
+	return _active_selected_tray_tile()
 
 
 func selected_cell() -> Vector2i:
-	return _selected_cell
+	return _active_selected_cell()
 
 
 func is_tray_tile_selected(tile_type: int) -> bool:
-	return _selection_kind == SelectionKind.TRAY and _selected_tray_tile == tile_type
+	return (
+		_active_selection_kind() == SelectionKind.TRAY and _active_selected_tray_tile() == tile_type
+	)
 
 
 func is_cell_selected(cell: Vector2i) -> bool:
-	return _selection_kind == SelectionKind.BOARD and _selected_cell == cell
+	return _active_selection_kind() == SelectionKind.BOARD and _active_selected_cell() == cell
 
 
 func clear_selection() -> void:
+	if is_sandbox_tab():
+		_clear_sandbox_selection()
+		return
 	_selection_kind = SelectionKind.NONE
 	_selected_tray_tile = Sg.NO_TILE_TYPE
 	_selected_cell = Vector2i(-1, -1)
@@ -581,6 +759,8 @@ func is_playback_blocking_edits() -> bool:
 
 
 func can_edit() -> bool:
+	if is_sandbox_tab():
+		return _sandbox_board != null and not _is_playback_locked()
 	return current_card() != null and _board != null and not _is_playback_locked()
 
 
@@ -619,44 +799,52 @@ func filter_channel_label_key() -> String:
 
 
 func select_tray_tile(tile_type: int) -> ActionResult:
-	if _entries.is_empty() or _board == null:
+	if is_sandbox_tab():
+		if _sandbox_board == null:
+			return _fail(ResultCode.NO_CARDS)
+	elif _entries.is_empty() or _board == null:
 		return _fail(ResultCode.NO_CARDS)
 	if _is_playback_locked():
 		return _fail(ResultCode.PLAYBACK_ACTIVE)
 	if not Sg.is_valid_tile_type(tile_type):
 		return _fail(ResultCode.INVALID_TILE)
-	var card: SgCardDefinition.CardDefinition = current_card()
-	if card == null or not card.allowed_tiles.has(tile_type):
-		return _fail(ResultCode.TRAY_TILE_NOT_ALLOWED)
-	_selection_kind = SelectionKind.TRAY
-	_selected_tray_tile = tile_type
-	_selected_cell = Vector2i(-1, -1)
+	if not is_sandbox_tab():
+		var card: SgCardDefinition.CardDefinition = current_card()
+		if card == null or not card.allowed_tiles.has(tile_type):
+			return _fail(ResultCode.TRAY_TILE_NOT_ALLOWED)
+	_set_active_selection_kind(SelectionKind.TRAY)
+	_set_active_selected_tray_tile(tile_type)
+	_set_active_selected_cell(Vector2i(-1, -1))
 	return _ok()
 
 
 func tap_cell(cell: Vector2i) -> ActionResult:
-	if _entries.is_empty() or _board == null:
+	var active_board: BoardState = _active_board()
+	if is_sandbox_tab():
+		if active_board == null:
+			return _fail(ResultCode.NO_CARDS)
+	elif _entries.is_empty() or active_board == null:
 		return _fail(ResultCode.NO_CARDS)
 	if _is_playback_locked():
 		return _fail(ResultCode.PLAYBACK_ACTIVE)
-	if not _board.is_in_bounds(cell):
+	if not active_board.is_in_bounds(cell):
 		return _fail(ResultCode.OUT_OF_BOUNDS)
-	if _board.is_blocked(cell):
+	if active_board.is_blocked(cell):
 		return _fail(ResultCode.BLOCKED_CELL)
-	if _board.is_fixture(cell):
+	if active_board.is_fixture(cell):
 		return _fail(ResultCode.FIXTURE_CELL)
-	if _board.has_tile(cell):
-		var tile: Sg.TileState = _board.get_tile(cell)
+	if active_board.has_tile(cell):
+		var tile: Sg.TileState = active_board.get_tile(cell)
 		if tile == null or tile.locked:
 			return _fail(ResultCode.LOCKED_TILE)
-		_selection_kind = SelectionKind.BOARD
-		_selected_tray_tile = Sg.NO_TILE_TYPE
-		_selected_cell = cell
+		_set_active_selection_kind(SelectionKind.BOARD)
+		_set_active_selected_tray_tile(Sg.NO_TILE_TYPE)
+		_set_active_selected_cell(cell)
 		return _ok()
-	if _selection_kind == SelectionKind.TRAY:
-		var before: BoardState = _board.copy()
-		var error: BoardState.BoardError = _board.place_tile(
-			cell, _selected_tray_tile, Sg.DEFAULT_ROTATION
+	if _active_selection_kind() == SelectionKind.TRAY:
+		var before: BoardState = active_board.copy()
+		var error: BoardState.BoardError = active_board.place_tile(
+			cell, _active_selected_tray_tile(), Sg.DEFAULT_ROTATION
 		)
 		if not error.is_ok():
 			return _fail_board_error(error)
@@ -669,8 +857,9 @@ func rotate_selected_tile() -> ActionResult:
 	var guard: ActionResult = _guard_board_selection()
 	if guard != null:
 		return guard
-	var before: BoardState = _board.copy()
-	var error: BoardState.BoardError = _board.rotate_tile(_selected_cell)
+	var active_board: BoardState = _active_board()
+	var before: BoardState = active_board.copy()
+	var error: BoardState.BoardError = active_board.rotate_tile(_active_selected_cell())
 	if not error.is_ok():
 		return _fail_board_error(error)
 	_finish_board_mutation(before)
@@ -681,8 +870,9 @@ func remove_selected_tile() -> ActionResult:
 	var guard: ActionResult = _guard_board_selection()
 	if guard != null:
 		return guard
-	var before: BoardState = _board.copy()
-	var error: BoardState.BoardError = _board.remove_tile(_selected_cell)
+	var active_board: BoardState = _active_board()
+	var before: BoardState = active_board.copy()
+	var error: BoardState.BoardError = active_board.remove_tile(_active_selected_cell())
 	if not error.is_ok():
 		return _fail_board_error(error)
 	_finish_board_mutation(before)
@@ -694,11 +884,13 @@ func toggle_selected_valve() -> ActionResult:
 	var guard: ActionResult = _guard_board_selection()
 	if guard != null:
 		return guard
-	var tile: Sg.TileState = _board.get_tile(_selected_cell)
+	var active_board: BoardState = _active_board()
+	var selected_cell: Vector2i = _active_selected_cell()
+	var tile: Sg.TileState = active_board.get_tile(selected_cell)
 	if tile == null or tile.tile_type != Sg.TileType.VALVE:
 		return _fail(ResultCode.NOT_A_VALVE)
-	var before: BoardState = _board.copy()
-	var error: BoardState.BoardError = _board.toggle_valve(_selected_cell)
+	var before: BoardState = active_board.copy()
+	var error: BoardState.BoardError = active_board.toggle_valve(selected_cell)
 	if not error.is_ok():
 		return _fail_board_error(error)
 	_finish_board_mutation(before)
@@ -709,14 +901,16 @@ func switch_selected_filter() -> ActionResult:
 	var guard: ActionResult = _guard_board_selection()
 	if guard != null:
 		return guard
-	var tile: Sg.TileState = _board.get_tile(_selected_cell)
+	var active_board: BoardState = _active_board()
+	var selected_cell: Vector2i = _active_selected_cell()
+	var tile: Sg.TileState = active_board.get_tile(selected_cell)
 	if tile == null or tile.tile_type != Sg.TileType.FILTER:
 		return _fail(ResultCode.NOT_A_FILTER)
 	var next_channel: int = Sg.CHANNEL_LIGHT
 	if tile.filter_channel == Sg.CHANNEL_LIGHT:
 		next_channel = Sg.CHANNEL_WATER
-	var before: BoardState = _board.copy()
-	var error: BoardState.BoardError = _board.set_filter_channel(_selected_cell, next_channel)
+	var before: BoardState = active_board.copy()
+	var error: BoardState.BoardError = active_board.set_filter_channel(selected_cell, next_channel)
 	if not error.is_ok():
 		return _fail_board_error(error)
 	_finish_board_mutation(before)
@@ -724,18 +918,34 @@ func switch_selected_filter() -> ActionResult:
 
 
 func undo_depth() -> int:
+	if is_sandbox_tab():
+		return _sandbox_undo_stack.size()
 	return _undo_stack.size()
 
 
 func can_undo() -> bool:
+	if is_sandbox_tab():
+		return not _sandbox_undo_stack.is_empty()
 	return not _undo_stack.is_empty()
 
 
 func undo() -> ActionResult:
+	if is_sandbox_tab():
+		if _sandbox_board == null:
+			return _fail(ResultCode.NO_CARDS)
+		if _sandbox_playback_status != PlaybackStatus.IDLE:
+			_stop_sandbox_playback()
+		if _sandbox_undo_stack.is_empty():
+			return _fail(ResultCode.UNDO_EMPTY)
+		var previous_sandbox: BoardState = _sandbox_undo_stack.pop_back()
+		_sandbox_board = previous_sandbox.copy()
+		_sync_selection_after_board_change()
+		_emit_sandbox_changed()
+		return _ok()
 	if _entries.is_empty() or _board == null:
 		return _fail(ResultCode.NO_CARDS)
 	if _playback_status != PlaybackStatus.IDLE:
-		stop_playback()
+		_stop_cards_playback()
 	if _undo_stack.is_empty():
 		return _fail(ResultCode.UNDO_EMPTY)
 	var previous: BoardState = _undo_stack.pop_back()
@@ -748,7 +958,7 @@ func reset_board() -> ActionResult:
 	if _entries.is_empty() or _board == null:
 		return _fail(ResultCode.NO_CARDS)
 	if _playback_status != PlaybackStatus.IDLE:
-		stop_playback()
+		_stop_cards_playback()
 	if _board_matches_initial():
 		_sync_selection_after_board_change()
 		return _record(
@@ -758,13 +968,20 @@ func reset_board() -> ActionResult:
 		)
 	var before: BoardState = _board.copy()
 	_board.reset()
-	stop_playback()
+	_stop_cards_playback()
 	_push_undo_snapshot(before)
 	_sync_selection_after_board_change()
 	return _ok()
 
 
 func stop_playback() -> void:
+	if is_sandbox_tab():
+		_stop_sandbox_playback()
+	else:
+		_stop_cards_playback()
+
+
+func _stop_cards_playback() -> void:
 	_playback_status = PlaybackStatus.IDLE
 	_playback_ticks.clear()
 	_playback_tick_index = 0
@@ -776,34 +993,51 @@ func stop_playback() -> void:
 	_completion_emitted = false
 
 
+func _stop_sandbox_playback() -> void:
+	_sandbox_playback_status = PlaybackStatus.IDLE
+	_sandbox_playback_ticks.clear()
+	_sandbox_playback_tick_index = 0
+	_sandbox_playback_events.clear()
+	_sandbox_run_result = null
+	_sandbox_status_key = KEY_STATUS_READY
+
+
 func _is_playback_locked() -> bool:
-	return _playback_status == PlaybackStatus.PLAYING or _playback_status == PlaybackStatus.PAUSED
+	var status: int = _active_playback_status()
+	return status == PlaybackStatus.PLAYING or status == PlaybackStatus.PAUSED
 
 
 func _selected_editable_tile() -> Sg.TileState:
 	if _is_playback_locked():
 		return null
-	if _board == null or _selection_kind != SelectionKind.BOARD:
+	var active_board: BoardState = _active_board()
+	if active_board == null or _active_selection_kind() != SelectionKind.BOARD:
 		return null
-	if not _board.is_in_bounds(_selected_cell) or not _board.has_tile(_selected_cell):
+	var selected_cell: Vector2i = _active_selected_cell()
+	if not active_board.is_in_bounds(selected_cell) or not active_board.has_tile(selected_cell):
 		return null
-	var tile: Sg.TileState = _board.get_tile(_selected_cell)
+	var tile: Sg.TileState = active_board.get_tile(selected_cell)
 	if tile == null or tile.locked:
 		return null
 	return tile
 
 
 func _guard_board_selection() -> ActionResult:
-	if _entries.is_empty() or _board == null:
+	if is_sandbox_tab():
+		if _sandbox_board == null:
+			return _fail(ResultCode.NO_CARDS)
+	elif _entries.is_empty() or _board == null:
 		return _fail(ResultCode.NO_CARDS)
 	if _is_playback_locked():
 		return _fail(ResultCode.PLAYBACK_ACTIVE)
-	if _selection_kind != SelectionKind.BOARD:
+	if _active_selection_kind() != SelectionKind.BOARD:
 		return _fail(ResultCode.NO_CELL_SELECTION)
-	if not _board.is_in_bounds(_selected_cell) or not _board.has_tile(_selected_cell):
+	var active_board: BoardState = _active_board()
+	var selected_cell: Vector2i = _active_selected_cell()
+	if not active_board.is_in_bounds(selected_cell) or not active_board.has_tile(selected_cell):
 		clear_selection()
 		return _fail(ResultCode.STALE_SELECTION)
-	var tile: Sg.TileState = _board.get_tile(_selected_cell)
+	var tile: Sg.TileState = active_board.get_tile(selected_cell)
 	if tile == null or tile.locked:
 		clear_selection()
 		return _fail(ResultCode.LOCKED_TILE)
@@ -814,12 +1048,23 @@ func _finish_board_mutation(before: BoardState) -> void:
 	stop_playback()
 	_push_undo_snapshot(before)
 	_sync_selection_after_board_change()
+	if is_sandbox_tab():
+		_emit_sandbox_changed()
 
 
 func _push_undo_snapshot(snapshot: BoardState) -> void:
+	if is_sandbox_tab():
+		_push_sandbox_undo_snapshot(snapshot)
+		return
 	_undo_stack.append(snapshot)
 	while _undo_stack.size() > UNDO_HISTORY_LIMIT:
 		_undo_stack.pop_front()
+
+
+func _push_sandbox_undo_snapshot(snapshot: BoardState) -> void:
+	_sandbox_undo_stack.append(snapshot)
+	while _sandbox_undo_stack.size() > UNDO_HISTORY_LIMIT:
+		_sandbox_undo_stack.pop_front()
 
 
 func _fail_board_error(error: BoardState.BoardError) -> ActionResult:
@@ -832,19 +1077,25 @@ func _fail_board_error(error: BoardState.BoardError) -> ActionResult:
 
 
 func _sync_selection_after_board_change() -> void:
-	if _selection_kind == SelectionKind.BOARD:
-		if _board == null or not _board.is_in_bounds(_selected_cell):
+	var active_board: BoardState = _active_board()
+	if _active_selection_kind() == SelectionKind.BOARD:
+		var selected_cell: Vector2i = _active_selected_cell()
+		if active_board == null or not active_board.is_in_bounds(selected_cell):
 			clear_selection()
 			return
-		if not _board.has_tile(_selected_cell):
+		if not active_board.has_tile(selected_cell):
 			clear_selection()
 			return
-		var tile: Sg.TileState = _board.get_tile(_selected_cell)
+		var tile: Sg.TileState = active_board.get_tile(selected_cell)
 		if tile == null or tile.locked:
 			clear_selection()
-	elif _selection_kind == SelectionKind.TRAY:
+	elif _active_selection_kind() == SelectionKind.TRAY:
+		if is_sandbox_tab():
+			if not Sg.is_valid_tile_type(_active_selected_tray_tile()):
+				clear_selection()
+			return
 		var card: SgCardDefinition.CardDefinition = current_card()
-		if card == null or not card.allowed_tiles.has(_selected_tray_tile):
+		if card == null or not card.allowed_tiles.has(_active_selected_tray_tile()):
 			clear_selection()
 
 
@@ -869,32 +1120,35 @@ func _board_matches_initial() -> bool:
 
 
 func playback_status() -> int:
-	return _playback_status
+	return _active_playback_status()
 
 
 func is_playing() -> bool:
-	return _playback_status == PlaybackStatus.PLAYING
+	return _active_playback_status() == PlaybackStatus.PLAYING
 
 
 func is_paused() -> bool:
-	return _playback_status == PlaybackStatus.PAUSED
+	return _active_playback_status() == PlaybackStatus.PAUSED
 
 
 func is_completed() -> bool:
-	return _playback_status == PlaybackStatus.COMPLETED
+	return _active_playback_status() == PlaybackStatus.COMPLETED
 
 
 func grow_action_label_key() -> String:
-	if _playback_status == PlaybackStatus.PLAYING:
+	var status: int = _active_playback_status()
+	if status == PlaybackStatus.PLAYING:
 		return KEY_ACTION_PAUSE
-	if _playback_status == PlaybackStatus.PAUSED:
+	if status == PlaybackStatus.PAUSED:
 		return KEY_ACTION_RESUME
-	if _playback_status == PlaybackStatus.COMPLETED:
+	if status == PlaybackStatus.COMPLETED:
 		return KEY_ACTION_GROW_AGAIN
 	return KEY_ACTION_GROW
 
 
 func grow() -> ActionResult:
+	if is_sandbox_tab():
+		return _grow_sandbox()
 	if _entries.is_empty() or _board == null:
 		return _fail(ResultCode.NO_CARDS)
 	if _playback_status == PlaybackStatus.PLAYING:
@@ -906,6 +1160,38 @@ func grow() -> ActionResult:
 		_status_key = KEY_STATUS_PLAYING
 		return _ok("resumed")
 	return _start_fresh_run()
+
+
+func _grow_sandbox() -> ActionResult:
+	if _sandbox_board == null:
+		return _fail(ResultCode.NO_CARDS)
+	if _sandbox_playback_status == PlaybackStatus.PLAYING:
+		_sandbox_playback_status = PlaybackStatus.PAUSED
+		_sandbox_status_key = KEY_STATUS_PAUSED
+		return _ok("paused")
+	if _sandbox_playback_status == PlaybackStatus.PAUSED:
+		_sandbox_playback_status = PlaybackStatus.PLAYING
+		_sandbox_status_key = KEY_STATUS_PLAYING
+		return _ok("resumed")
+	return _start_sandbox_run()
+
+
+func _start_sandbox_run() -> ActionResult:
+	_sandbox_playback_status = PlaybackStatus.IDLE
+	_sandbox_playback_ticks.clear()
+	_sandbox_playback_tick_index = 0
+	_sandbox_playback_events.clear()
+	_sandbox_run_result = SgSimulation.run(_sandbox_board, SANDBOX_TICK_CAP)
+	if _sandbox_run_result != null:
+		for trace: SgSimulation.TickTrace in _sandbox_run_result.ticks:
+			_sandbox_playback_ticks.append(trace)
+	if _sandbox_playback_ticks.is_empty():
+		_sandbox_playback_status = PlaybackStatus.COMPLETED
+		_sandbox_status_key = KEY_STATUS_SANDBOX_SETTLED
+	else:
+		_sandbox_playback_status = PlaybackStatus.PLAYING
+		_sandbox_status_key = KEY_STATUS_PLAYING
+	return _ok()
 
 
 func _start_fresh_run() -> ActionResult:
@@ -934,6 +1220,8 @@ func _start_fresh_run() -> ActionResult:
 
 
 func advance_playback_tick() -> ActionResult:
+	if is_sandbox_tab():
+		return _advance_sandbox_tick()
 	if _entries.is_empty() or _board == null:
 		return _fail(ResultCode.NO_CARDS)
 	if _playback_status != PlaybackStatus.PLAYING:
@@ -956,7 +1244,30 @@ func advance_playback_tick() -> ActionResult:
 	return _ok()
 
 
+func _advance_sandbox_tick() -> ActionResult:
+	if _sandbox_board == null:
+		return _fail(ResultCode.NO_CARDS)
+	if _sandbox_playback_status != PlaybackStatus.PLAYING:
+		return _fail(ResultCode.NOT_PLAYING)
+	if _sandbox_playback_tick_index >= _sandbox_playback_ticks.size():
+		_sandbox_playback_events.clear()
+		_sandbox_playback_status = PlaybackStatus.COMPLETED
+		_sandbox_status_key = KEY_STATUS_SANDBOX_SETTLED
+		return _ok()
+	var trace: SgSimulation.TickTrace = _sandbox_playback_ticks[_sandbox_playback_tick_index]
+	_sandbox_playback_events.clear()
+	for event: SgSimulation.TraceEvent in trace.events:
+		_sandbox_playback_events.append(event)
+	_sandbox_playback_tick_index += 1
+	if _sandbox_playback_tick_index >= _sandbox_playback_ticks.size():
+		_sandbox_playback_status = PlaybackStatus.COMPLETED
+		_sandbox_status_key = KEY_STATUS_SANDBOX_SETTLED
+	return _ok()
+
+
 func _maybe_emit_card_completed() -> void:
+	if is_sandbox_tab():
+		return
 	if _completion_emitted:
 		return
 	if not completion_visible():
@@ -969,33 +1280,48 @@ func _maybe_emit_card_completed() -> void:
 
 
 func current_tick() -> int:
+	if is_sandbox_tab():
+		return _sandbox_playback_tick_index
 	return _playback_tick_index
 
 
 func total_ticks() -> int:
+	if is_sandbox_tab():
+		return _sandbox_playback_ticks.size()
 	return _playback_ticks.size()
 
 
 func current_tick_events() -> Array[SgSimulation.TraceEvent]:
 	var events: Array[SgSimulation.TraceEvent] = []
+	if is_sandbox_tab():
+		events.assign(_sandbox_playback_events)
+		return events
 	events.assign(_playback_events)
 	return events
 
 
 func validation() -> CardValidator.ValidationResult:
+	if is_sandbox_tab():
+		return null
 	return _validation
 
 
 func run_result() -> SgSimulation.RunResult:
+	if is_sandbox_tab():
+		return _sandbox_run_result
 	return _run_result
 
 
 func validation_passed() -> bool:
+	if is_sandbox_tab():
+		return false
 	return _validation != null and _validation.passed
 
 
 func validation_failures() -> Array[CardValidator.ValidationFailure]:
 	var failures: Array[CardValidator.ValidationFailure] = []
+	if is_sandbox_tab():
+		return failures
 	if _validation != null:
 		failures.assign(_validation.failures)
 	return failures
@@ -1003,7 +1329,7 @@ func validation_failures() -> Array[CardValidator.ValidationFailure]:
 
 func failure_keys() -> Array[String]:
 	var keys: Array[String] = []
-	if _validation == null:
+	if is_sandbox_tab() or _validation == null:
 		return keys
 	for failure: CardValidator.ValidationFailure in _validation.failures:
 		keys.append(failure_message_key(failure.code))
@@ -1011,14 +1337,20 @@ func failure_keys() -> Array[String]:
 
 
 func status_key() -> String:
+	if is_sandbox_tab():
+		return _sandbox_status_key
 	return _status_key
 
 
 func validation_key() -> String:
+	if is_sandbox_tab():
+		return _sandbox_status_key
 	return _validation_key
 
 
 func completion_visible() -> bool:
+	if is_sandbox_tab():
+		return false
 	if _playback_status != PlaybackStatus.COMPLETED:
 		return false
 	return _validation != null and _validation.passed
@@ -1055,7 +1387,7 @@ func _validation_message_key(result: CardValidator.ValidationResult) -> String:
 
 
 func hint_available() -> bool:
-	return current_card() != null and _board != null
+	return not is_sandbox_tab() and current_card() != null and _board != null
 
 
 func hint_open() -> bool:
@@ -1087,6 +1419,8 @@ func hint_icon_label_key() -> String:
 
 
 func toggle_hint() -> ActionResult:
+	if is_sandbox_tab():
+		return _fail(ResultCode.INVALID_TAB)
 	if _entries.is_empty() or _board == null or current_card() == null:
 		return _fail(ResultCode.NO_CARDS)
 	_hint_open = not _hint_open

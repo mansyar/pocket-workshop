@@ -5,4 +5,5 @@
 - [x] **Track: Build the playable Signal Garden board and custom Storybook Garden UI/HUD** - [20261221-signal-garden-board-ui](./archive/20261221-signal-garden-board-ui/index.md) - feature - high
 - [x] **Track: Author the 20-card Signal Garden progression, final hints, and postcard metadata** - [20261222-signal-garden-card-progression](./archive/20261222-signal-garden-card-progression/index.md) - feature - high
 - [x] **Track: Add versioned profile save, resume, settings, and Postcards collection** - [20261222-signal-garden-profile-postcards](./archive/20261222-signal-garden-profile-postcards/index.md) - feature - high
+- [x] **Track: Add seeded free-play Sandbox gardens with profile persistence** - [20261222-signal-garden-seeded-sandbox](./archive/20261222-signal-garden-seeded-sandbox/index.md) - feature - high
 

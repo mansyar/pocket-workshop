@@ -532,7 +532,7 @@ func test_reset_confirmation_preserves_settings_and_clears_progress() -> void:
 	assert_true((store.call("get_unlocked_postcards") as Array).is_empty())
 	assert_eq(str(store.call("get_last_mode")), "cards")
 	assert_eq(str(store.call("get_last_card_id")), "")
-	assert_eq(store.call("get_sandbox"), {})
+	assert_eq(store.call("get_sandbox"), {"seed": "blank", "tiles": []})
 	_assert_close(float(store.call("get_master_volume")), 0.4)
 	_assert_close(float(store.call("get_sfx_volume")), 0.3)
 	_assert_close(float(store.call("get_ambient_volume")), 0.2)
