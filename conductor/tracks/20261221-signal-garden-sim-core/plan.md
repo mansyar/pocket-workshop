@@ -37,17 +37,21 @@
 - **Covers:** FR-3, FR-4, NFR-1, NFR-3, AC-3, AC-4
 - **Touches:** `games/signal_garden/core/simulation.gd`, `tests/test_sg_simulation_basic.gd`, `tests/test_sg_trace.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Implement simulation skeleton, result, and tick loop** — covers: FR-3, FR-4
-  - [ ] **P2.T1.1: Define run result and trace types** (`ticks_run`, `stop_reason`, flower states, per-tick events) with deterministic ordering helpers.
-  - [ ] **P2.T1.2: Implement the tick loop** — source emission on tick 1, synchronous edge delivery, quiescence detection, `max_ticks` default 64, and purity (no `BoardState` mutation).
-- [ ] **P2.T2: Implement core tile rules and fixtures** — covers: FR-3
-  - [ ] **P2.T2.1: Implement Straight, Elbow, Splitter, and Valve semantics**, source routing, loss at empty/blocked/non-matching cells, and flower channel accumulation with bloom ticks.
-  - [ ] **P2.T2.2: Add per-tile tests** for rotations, single and both channels, simultaneous arrivals, multiple source sides, splitter duplication, closed valves, and flower required-channel combinations.
-- [ ] **P2.T3: Trace and termination tests** — covers: FR-4, AC-4
-  - [ ] **P2.T3.1: Emit deterministic per-tick emission, block, and flower events** with block reasons (empty, blocked cell, no port, closed valve); test ordering and summary fields.
-  - [ ] **P2.T3.2: Test quiescent stop, `max_ticks` cap, loop behavior, and repeated-run determinism**; run the gate and write evidence.
+**Result:** verified
+**Checkpoint:** ed34010
+**Evidence:** conductor/tracks/20261221-signal-garden-sim-core/verification/phase-2.md
+
+- [x] **P2.T1: Implement simulation skeleton, result, and tick loop** — covers: FR-3, FR-4
+  - [x] **P2.T1.1: Define run result and trace types** (`ticks_run`, `stop_reason`, flower states, per-tick events) with deterministic ordering helpers.
+  - [x] **P2.T1.2: Implement the tick loop** — source emission on tick 1, synchronous edge delivery, quiescence detection, `max_ticks` default 64, and purity (no `BoardState` mutation).
+- [x] **P2.T2: Implement core tile rules and fixtures** — covers: FR-3
+  - [x] **P2.T2.1: Implement Straight, Elbow, Splitter, and Valve semantics**, source routing, loss at empty/blocked/non-matching cells, and flower channel accumulation with bloom ticks.
+  - [x] **P2.T2.2: Add per-tile tests** for rotations, single and both channels, simultaneous arrivals, multiple source sides, splitter duplication, closed valves, and flower required-channel combinations.
+- [x] **P2.T3: Trace and termination tests** — covers: FR-4, AC-4
+  - [x] **P2.T3.1: Emit deterministic per-tick emission, block, and flower events** with block reasons (empty, blocked cell, no port, closed valve); test ordering and summary fields.
+  - [x] **P2.T3.2: Test quiescent stop, `max_ticks` cap, loop behavior, and repeated-run determinism**; run the gate and write evidence.
 
 ## Phase 3: Advanced tile rules and golden-trace determinism
 
