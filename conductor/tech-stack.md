@@ -38,7 +38,7 @@ Pocket Workshop is a small, dependency-light Godot 4.8 project using typed GDScr
 - **Card and postcard definitions:** readable JSON under `games/signal_garden/data/cards/` (20 shipped cards) and `games/signal_garden/data/postcards/` (20 schema-v1 postcard metadata files authored in RM-4, 2026-12-22), validated by schema/consistency tests and the `SgCardDefinition` / `SgPostcardDefinition` loaders.
   - _2026-12-22 (RM-4):_ `data/postcards/` is now populated with 20 postcard metadata files linked one-to-one with the shipped cards; the earlier "when added in RM-4/RM-5" plan note is superseded.
 - **Tile and simulation rules:** typed GDScript modules under `games/signal_garden/core/`.
-- **Profile save:** versioned JSON at `user://profile.json`, with `schema_version`, profile/settings, and a namespaced `games.signal_garden` section; atomic writes and migration helpers. **2026-12-22 (RM-5):** implemented by pure `ProfileSchema` / `SgProfileState` helpers and the `ProfileStore` autoload (`settings`, completed cards, unlocked postcards, last active card/mode, reserved empty `sandbox`; deterministic sorted-key JSON, temp+rename writes, `.bak` backup on unreadable/future files). Mid-card board layouts and simulation ticks are not saved.
+- **Profile save:** versioned JSON at `user://profile.json`, with `schema_version`, profile/settings, and a namespaced `games.signal_garden` section; atomic writes and migration helpers. **2026-12-22 (RM-5):** implemented by pure `ProfileSchema` / `SgProfileState` helpers and the `ProfileStore` autoload (`settings`, completed cards, unlocked postcards, last active card/mode, reserved empty `sandbox`; deterministic sorted-key JSON, temp+rename writes, `.bak` backup on unreadable/future files). Mid-card board layouts and simulation ticks are not saved. **2026-12-22 (RM-6):** the `games.signal_garden.sandbox` section now persists one active seeded Sandbox garden as `{"seed": "<preset-id>", "tiles": [...]}` normalized by pure `SgSandboxState` / `SgSandboxPresets` helpers and autosaved through `ProfileStore`; legacy or invalid sandbox data falls back to the empty Blank layout, and profile `schema_version` remains 1.
 - **Art metadata:** px-rendered `.sheet.meta.json` files kept beside exported spritesheets where useful.
 
 ## Repository Layout
@@ -47,7 +47,7 @@ project.godot
 autoload/                     # runtime autoloads: ProfileStore, DisplayAdapter, AudioDirector (scene routing future)
 common/                       # shared UI theme, helpers, tests
 games/signal_garden/
-  core/                       # simulation, tile rules, card validators, postcard loader, Signal Garden profile state
+  core/                       # simulation, tile rules, card validators, postcard loader, Signal Garden profile state, Sandbox presets and layout schema
   ui/                         # scenes, HUD, visual feedback, Garden Shed settings page, Postcards scrapbook and composed illustrations
   data/cards/                 # JSON card definitions
   data/postcards/             # JSON postcard metadata
