@@ -23,6 +23,11 @@ boot_splash/use_filter=false
 
 ProfileStore="*res://autoload/profile_store.gd"
 DisplayAdapter="*res://autoload/display_adapter.gd"
+AudioDirector="*res://autoload/audio_director.gd"
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
 
 [display]
 
