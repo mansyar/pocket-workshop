@@ -708,3 +708,91 @@ func _cleanup_path(path: String) -> void:
 	for candidate: String in [path, path + ".bak", path + ".tmp"]:
 		if FileAccess.file_exists(candidate):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(candidate))
+
+
+func _new_audio_spy() -> AudioSpy:
+	var spy: AudioSpy = AudioSpy.new()
+	auto_free(spy)
+	return spy
+
+
+func test_audio_ui_click_on_buttons_and_toggles_but_not_sliders_or_escape() -> void:
+	var page: SgGardenShedPage = _page(1)
+	await wait_process_frame()
+	page.open_page()
+	await wait_process_frame()
+	var spy: AudioSpy = _new_audio_spy()
+	page.set_audio_director_for_test(spy)
+	_press_button(_node(page, "ResumeButton") as Button)
+	assert_eq(spy.cues, ["ui_click"])
+	spy.cues.clear()
+	_press_button(_node(page, "BackButton") as Button)
+	assert_eq(spy.cues, ["ui_click"])
+	spy.cues.clear()
+	_press_button(_node(page, "ResetProgressButton") as Button)
+	assert_eq(spy.cues, ["ui_click"])
+	assert_true(page.is_reset_confirm_visible())
+	spy.cues.clear()
+	_press_button(_node(page, "ResetCancelButton") as Button)
+	assert_eq(spy.cues, ["ui_click"])
+	assert_false(page.is_reset_confirm_visible())
+	spy.cues.clear()
+	_press_button(_node(page, "ResetProgressButton") as Button)
+	spy.cues.clear()
+	_press_button(_node(page, "ResetConfirmButton") as Button)
+	assert_eq(spy.cues, ["ui_click"])
+	assert_false(page.is_open())
+	page.open_page()
+	await wait_process_frame()
+	spy.cues.clear()
+	for toggle_name: String in [
+		"MuteToggle", "ReducedMotionToggle", "SignalLabelsToggle", "DisplayModeToggle"
+	]:
+		var toggle: Control = _node(page, toggle_name) as Control
+		var clicks_before: int = spy.count("ui_click")
+		_press_control(toggle)
+		assert_eq(spy.count("ui_click"), clicks_before + 1, toggle_name)
+		toggle.call("set_on", not bool(toggle.get("is_on")), false)
+		assert_eq(spy.count("ui_click"), clicks_before + 1, toggle_name)
+	var mute_toggle: Control = _node(page, "MuteToggle") as Control
+	var key_clicks_before: int = spy.count("ui_click")
+	_press_key(mute_toggle, KEY_SPACE)
+	assert_eq(spy.count("ui_click"), key_clicks_before + 1)
+	spy.cues.clear()
+	var master_slider: Control = _node(page, "MasterSlider") as Control
+	var sfx_slider: Control = _node(page, "SfxSlider") as Control
+	var slider_width: float = master_slider.size.x
+	var click_position := Vector2(10.0 + (slider_width - 20.0) * 0.5, master_slider.size.y * 0.5)
+	master_slider.call("_gui_input", _mouse_button(MOUSE_BUTTON_LEFT, true, click_position))
+	master_slider.call("_gui_input", _mouse_motion(click_position))
+	master_slider.call("_gui_input", _mouse_button(MOUSE_BUTTON_LEFT, false, click_position))
+	_press_key(master_slider, KEY_LEFT)
+	_press_key(sfx_slider, KEY_DOWN)
+	master_slider.call("set_value", 0.4)
+	assert_empty(spy.cues)
+	page.open_reset_confirm()
+	spy.cues.clear()
+	page._unhandled_key_input(_key_event(KEY_ESCAPE))
+	assert_false(page.is_reset_confirm_visible())
+	assert_empty(spy.cues)
+	page._unhandled_key_input(_key_event(KEY_ESCAPE))
+	assert_empty(spy.cues)
+	page.confirm_reset()
+	assert_empty(spy.cues)
+
+
+class AudioSpy:
+	extends Node
+
+	var cues: Array[String] = []
+
+	func play_cue(cue: String) -> bool:
+		cues.append(cue)
+		return true
+
+	func count(cue: String) -> int:
+		var total: int = 0
+		for entry: String in cues:
+			if entry == cue:
+				total += 1
+		return total

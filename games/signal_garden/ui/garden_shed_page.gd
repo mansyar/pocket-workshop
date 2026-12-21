@@ -285,6 +285,7 @@ var _display_supported: bool = false
 var _focus_before_open: Control = null
 var _focus_before_confirm: Control = null
 var _store_connected: bool = false
+var _audio_override: Node = null
 
 var _dim: ColorRect
 var _panel: PanelContainer
@@ -342,6 +343,29 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_disconnect_store()
+
+
+## Injects an AudioDirector-compatible node for tests.
+func set_audio_director_for_test(director: Node) -> void:
+	_audio_override = director
+
+
+func _audio_director_node() -> Node:
+	if _audio_override != null and is_instance_valid(_audio_override):
+		return _audio_override
+	if not is_inside_tree():
+		return null
+	return get_node_or_null("/root/AudioDirector")
+
+
+func play_audio_cue(cue: String) -> void:
+	var director: Node = _audio_director_node()
+	if director != null and director.has_method("play_cue"):
+		director.call("play_cue", cue)
+
+
+func _on_ui_button_pressed() -> void:
+	play_audio_cue("ui_click")
 
 
 ## Opens the page and focuses the first interactive control.
@@ -732,10 +756,15 @@ func _wire_controls() -> void:
 	_reduced_motion_toggle.toggled.connect(_on_reduced_motion_toggled)
 	_signal_labels_toggle.toggled.connect(_on_signal_labels_toggled)
 	_display_mode_toggle.toggled.connect(_on_display_mode_toggled)
+	_resume_button.pressed.connect(_on_ui_button_pressed)
 	_resume_button.pressed.connect(_on_resume_pressed)
+	_back_button.pressed.connect(_on_ui_button_pressed)
 	_back_button.pressed.connect(_on_back_pressed)
+	_reset_progress_button.pressed.connect(_on_ui_button_pressed)
 	_reset_progress_button.pressed.connect(_on_reset_progress_pressed)
+	_reset_cancel_button.pressed.connect(_on_ui_button_pressed)
 	_reset_cancel_button.pressed.connect(cancel_reset)
+	_reset_confirm_button.pressed.connect(_on_ui_button_pressed)
 	_reset_confirm_button.pressed.connect(confirm_reset)
 
 
@@ -761,6 +790,7 @@ func _on_ambient_slider_changed(value: float) -> void:
 
 
 func _on_mute_toggled(on: bool) -> void:
+	play_audio_cue("ui_click")
 	var store: Node = _store_node()
 	if store != null:
 		store.call("set_muted", on)
@@ -768,6 +798,7 @@ func _on_mute_toggled(on: bool) -> void:
 
 
 func _on_reduced_motion_toggled(on: bool) -> void:
+	play_audio_cue("ui_click")
 	var store: Node = _store_node()
 	if store != null:
 		store.call("set_reduced_motion", on)
@@ -775,6 +806,7 @@ func _on_reduced_motion_toggled(on: bool) -> void:
 
 
 func _on_signal_labels_toggled(on: bool) -> void:
+	play_audio_cue("ui_click")
 	var store: Node = _store_node()
 	if store != null:
 		store.call("set_signal_labels_enabled", on)
@@ -782,6 +814,7 @@ func _on_signal_labels_toggled(on: bool) -> void:
 
 
 func _on_display_mode_toggled(on: bool) -> void:
+	play_audio_cue("ui_click")
 	var store: Node = _store_node()
 	if store != null:
 		store.call(

@@ -128,6 +128,165 @@ func test_bind_profile_store_rebinds_and_deduplicates_signal() -> void:
 	_assert_bus_db("Master", linear_to_db(0.2))
 
 
+func test_cue_catalog_and_voice_pool_route_all_cues_to_sfx_bus() -> void:
+	assert_eq(AudioDirectorScript.CUE_NAMES.size(), 8)
+	for cue_name: String in AudioDirectorScript.CUE_NAMES:
+		assert_true(AudioDirectorScript.CUE_CATALOG.has(cue_name), cue_name)
+		assert_eq(
+			str(AudioDirectorScript.CUE_CATALOG[cue_name]),
+			"res://assets/audio/sfx/" + cue_name + ".wav",
+			cue_name
+		)
+		assert_true(ResourceLoader.exists(str(AudioDirectorScript.CUE_CATALOG[cue_name])), cue_name)
+	var store: Node = _new_store()
+	var director: Node = _new_director(store)
+	assert_true(bool(director.call("has_cue", "place")))
+	var voices: Array = director.call("voice_players")
+	assert_eq(voices.size(), AudioDirectorScript.VOICE_POOL_SIZE)
+	assert_eq(_count_children_matching(director, "SfxVoice"), AudioDirectorScript.VOICE_POOL_SIZE)
+	for voice: AudioStreamPlayer in voices:
+		assert_eq(voice.bus, AudioDirectorScript.SFX_BUS)
+	assert_true(bool(director.call("play_cue", "pulse_hum")))
+	var pulse_voice: AudioStreamPlayer = voices[0] as AudioStreamPlayer
+	assert_not_null(pulse_voice.stream)
+	if pulse_voice.stream is AudioStreamWAV:
+		assert_eq((pulse_voice.stream as AudioStreamWAV).loop_mode, AudioStreamWAV.LOOP_DISABLED)
+	for cue_name: String in AudioDirectorScript.CUE_NAMES:
+		assert_true(bool(director.call("play_cue", cue_name)), cue_name)
+	for voice: AudioStreamPlayer in director.call("voice_players"):
+		assert_eq(voice.bus, AudioDirectorScript.SFX_BUS)
+		assert_not_null(voice.stream)
+	# Overlapping cues beyond the pool size reuse the capped players without creating extras.
+	for index: int in range(AudioDirectorScript.VOICE_POOL_SIZE * 3):
+		var cue_name: String = AudioDirectorScript.CUE_NAMES[index % 8]
+		assert_true(bool(director.call("play_cue", cue_name)), cue_name)
+	assert_eq(_count_children_matching(director, "SfxVoice"), AudioDirectorScript.VOICE_POOL_SIZE)
+	assert_eq((director.call("voice_players") as Array).size(), AudioDirectorScript.VOICE_POOL_SIZE)
+	assert_eq(_count_children_matching(director, "AmbientPlayer"), 1)
+	assert_eq(_count_children_matching(director, "PulseHumPlayer"), 1)
+
+
+func test_play_cue_unknown_and_unloadable_streams_return_false() -> void:
+	var store: Node = _new_store()
+	var director: Node = _new_director(store)
+	var voices_before: int = _count_children_matching(director, "SfxVoice")
+	assert_false(bool(director.call("play_cue", "not_a_cue")))
+	assert_false(bool(director.call("play_cue", "")))
+	assert_false(bool(director.call("has_cue", "not_a_cue")))
+	assert_false(bool(director.call("set_cue_path", "not_a_cue", "res://missing.wav")))
+	assert_true(
+		bool(director.call("set_cue_path", "place", "res://assets/audio/sfx/missing_test.wav"))
+	)
+	assert_false(bool(director.call("play_cue", "place")))
+	assert_true(bool(director.call("set_cue_path", "place", "res://project.godot")))
+	assert_false(bool(director.call("play_cue", "place")))
+	assert_true(
+		bool(director.call("set_cue_path", "place", str(AudioDirectorScript.CUE_CATALOG["place"])))
+	)
+	assert_true(bool(director.call("play_cue", "place")))
+	assert_eq(_count_children_matching(director, "SfxVoice"), voices_before)
+
+
+func test_ambient_starts_reduced_loops_and_respects_ambient_bus() -> void:
+	var store: Node = _new_store()
+	var director: Node = _new_director(store)
+	var ambient: AudioStreamPlayer = director.call("ambient_player") as AudioStreamPlayer
+	assert_not_null(ambient)
+	assert_eq(ambient.bus, AudioDirectorScript.AMBIENT_BUS)
+	assert_almost_eq(ambient.volume_db, AudioDirectorScript.AMBIENT_GAIN_DB, 0.001)
+	assert_lt(ambient.volume_db, 0.0)
+	assert_not_null(ambient.stream)
+	if ambient.stream is AudioStreamOggVorbis:
+		assert_true((ambient.stream as AudioStreamOggVorbis).loop)
+	assert_true(ambient.playing)
+	assert_true(bool(director.call("is_ambient_playing")))
+	assert_true(bool(director.call("start_ambient")))
+	assert_eq(_count_children_matching(director, "AmbientPlayer"), 1)
+	assert_is(director.call("ambient_player"), ambient)
+	store.call("set_ambient_volume", 0.5)
+	store.call("set_sfx_volume", 0.75)
+	store.call("set_master_volume", 0.9)
+	store.call("set_muted", false)
+	_assert_bus_db("Ambient", linear_to_db(0.5))
+	_assert_bus_db("SFX", linear_to_db(0.75))
+	_assert_bus_db("Master", linear_to_db(0.9))
+	store.call("set_muted", true)
+	assert_true(AudioServer.is_bus_mute(AudioServer.get_bus_index("Ambient")))
+	assert_true(ambient.playing)
+	store.call("set_muted", false)
+	assert_false(AudioServer.is_bus_mute(AudioServer.get_bus_index("Ambient")))
+	director.call("stop_ambient")
+	assert_false(ambient.playing)
+	assert_false(bool(director.call("is_ambient_playing")))
+	director.call("stop_ambient")
+	assert_true(bool(director.call("start_ambient")))
+	assert_true(ambient.playing)
+	director.get_parent().remove_child(director)
+	assert_false(ambient.playing)
+	assert_false(bool(director.call("is_ambient_playing")))
+
+
+func test_pulse_hum_single_instance_respects_sfx_bus_and_stops_on_exit() -> void:
+	var store: Node = _new_store()
+	var director: Node = _new_director(store)
+	var pulse: AudioStreamPlayer = director.call("pulse_hum_player") as AudioStreamPlayer
+	assert_not_null(pulse)
+	assert_false(bool(director.call("is_pulse_hum_active")))
+	assert_true(bool(director.call("start_pulse_hum")))
+	assert_true(pulse.playing)
+	assert_eq(pulse.bus, AudioDirectorScript.SFX_BUS)
+	assert_not_null(pulse.stream)
+	if pulse.stream is AudioStreamWAV:
+		assert_ne((pulse.stream as AudioStreamWAV).loop_mode, AudioStreamWAV.LOOP_DISABLED)
+	assert_true(bool(director.call("is_pulse_hum_active")))
+	assert_true(bool(director.call("start_pulse_hum")))
+	director.call("set_pulse_hum", true)
+	assert_eq(_count_children_matching(director, "PulseHumPlayer"), 1)
+	assert_is(director.call("pulse_hum_player"), pulse)
+	store.call("set_sfx_volume", 0.25)
+	store.call("set_muted", false)
+	_assert_bus_db("SFX", linear_to_db(0.25))
+	store.call("set_muted", true)
+	assert_true(AudioServer.is_bus_mute(AudioServer.get_bus_index("SFX")))
+	assert_true(pulse.playing)
+	store.call("set_muted", false)
+	assert_false(AudioServer.is_bus_mute(AudioServer.get_bus_index("SFX")))
+	director.call("stop_pulse_hum")
+	assert_false(pulse.playing)
+	assert_false(bool(director.call("is_pulse_hum_active")))
+	director.call("stop_pulse_hum")
+	director.call("set_pulse_hum", false)
+	assert_false(bool(director.call("is_pulse_hum_active")))
+	# Missing pulse-hum stream warns and returns false via catalog path injection.
+	assert_true(
+		bool(director.call("set_cue_path", "pulse_hum", "res://assets/audio/sfx/missing.wav"))
+	)
+	assert_false(bool(director.call("start_pulse_hum")))
+	assert_false(bool(director.call("is_pulse_hum_active")))
+	assert_true(
+		bool(
+			director.call(
+				"set_cue_path", "pulse_hum", str(AudioDirectorScript.CUE_CATALOG["pulse_hum"])
+			)
+		)
+	)
+	assert_true(bool(director.call("start_pulse_hum")))
+	assert_true(pulse.playing)
+	assert_true(bool(director.call("is_ambient_playing")))
+	director.get_parent().remove_child(director)
+	assert_false(pulse.playing)
+	assert_false(bool(director.call("is_pulse_hum_active")))
+	assert_false(bool(director.call("is_ambient_playing")))
+
+
+func _count_children_matching(root: Node, prefix: String) -> int:
+	var total: int = 0
+	for child: Node in root.get_children():
+		if str(child.name).begins_with(prefix):
+			total += 1
+	return total
+
+
 func audit_free_director() -> Node:
 	var director: Node = auto_free(AudioDirectorScript.new())
 	director.call("bind_profile_store", null)

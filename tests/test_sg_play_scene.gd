@@ -3377,3 +3377,242 @@ func _assert_focus_traversal_stays_visible(chain: Array[Control]) -> void:
 			assert_not_null(right_node, "right target: " + right.name)
 			right = right_node as Control
 		assert_eq(right, start, "right cycle returns to start")
+
+
+func _new_audio_spy() -> AudioSpy:
+	var spy: AudioSpy = AudioSpy.new()
+	auto_free(spy)
+	return spy
+
+
+func test_audio_cues_map_place_rotate_invalid_valve_filter_and_ui_clicks() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
+	await wait_process_frame()
+	var spy: AudioSpy = _new_audio_spy()
+	scene.set_audio_director_for_test(spy)
+	assert_empty(spy.cues)
+	var tray_buttons: Dictionary = scene.get_tray_buttons()
+	tray_buttons[Sg.TileType.ELBOW].pressed.emit()
+	assert_eq(spy.cues, ["ui_click"])
+	spy.cues.clear()
+	_click_cell(scene, Vector2i(0, 0))
+	assert_eq(spy.cues, ["place"])
+	spy.cues.clear()
+	_click_cell(scene, Vector2i(0, 0))
+	assert_empty(spy.cues)
+	_press(scene, "RotateButton")
+	assert_eq(spy.cues, ["ui_click", "rotate"])
+	spy.cues.clear()
+	_click_cell(scene, Vector2i(1, 1))
+	assert_eq(spy.cues, ["invalid"])
+	spy.cues.clear()
+	_click_cell(scene, Vector2i(2, 1))
+	_press(scene, "ContextButton")
+	assert_eq(spy.cues, ["ui_click", "valve_toggle"])
+	spy.cues.clear()
+	_press(scene, "ContextButton")
+	assert_eq(spy.cues, ["ui_click", "valve_toggle"])
+	spy.cues.clear()
+	_press(scene, "UndoButton")
+	_press(scene, "ResetButton")
+	spy.cues.clear()
+	_press(scene, "HintButton")
+	_press(scene, "SeedCloseButton")
+	assert_eq(spy.cues, ["ui_click", "ui_click"])
+	spy.cues.clear()
+	_press(scene, "SandboxTab")
+	_press(scene, "CardsTab")
+	assert_eq(spy.cues, ["ui_click", "ui_click"])
+	spy.cues.clear()
+	_press(scene, "PostcardsButton")
+	await wait_process_frame()
+	_press(scene, "PostcardsBackButton")
+	assert_eq(spy.cues, ["ui_click", "ui_click"])
+	var filter_scene: SgPlayScene = _new_scene([FIXTURE_CHANNELS])
+	await wait_process_frame()
+	var filter_spy: AudioSpy = _new_audio_spy()
+	filter_scene.set_audio_director_for_test(filter_spy)
+	_click_cell(filter_scene, Vector2i(2, 0))
+	filter_spy.cues.clear()
+	_press(filter_scene, "ContextButton")
+	assert_eq(filter_spy.cues, ["ui_click", "valve_toggle"])
+
+
+func test_audio_playback_plays_bloom_and_card_complete_once_with_pulse_lifecycle() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
+	await wait_process_frame()
+	var spy: AudioSpy = _new_audio_spy()
+	scene.set_audio_director_for_test(spy)
+	var bloom_ticks: int = 0
+	_click_cell(scene, Vector2i(2, 1))
+	_press(scene, "ContextButton")
+	spy.cues.clear()
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_playing())
+	assert_true(spy.pulse_active)
+	assert_eq(spy.pulse_states, [true])
+	scene.refresh_view()
+	scene.refresh_view()
+	assert_eq(spy.pulse_states, [true])
+	var guard: int = 0
+	while scene.controller.is_playing() and guard < 80:
+		scene._on_playback_timer_timeout()
+		var events: Array[SgSimulation.TraceEvent] = scene.controller.current_tick_events()
+		if scene._tick_has_bloom(events):
+			bloom_ticks += 1
+		assert_eq(spy.pulse_active, scene.controller.is_playing())
+		guard += 1
+	assert_true(scene.controller.is_completed())
+	assert_gte(bloom_ticks, 1)
+	assert_eq(spy.count("bloom"), bloom_ticks)
+	assert_eq(spy.count("card_complete"), 1)
+	assert_false(spy.pulse_active)
+	assert_eq(spy.pulse_states.back(), false)
+	var first_event: SgSimulation.TraceEvent = SgSimulation.TraceEvent.new()
+	first_event.type = SgSimulation.EVENT_FLOWER_BLOOM
+	var second_event: SgSimulation.TraceEvent = SgSimulation.TraceEvent.new()
+	second_event.type = SgSimulation.EVENT_FLOWER_BLOOM
+	var block_event: SgSimulation.TraceEvent = SgSimulation.TraceEvent.new()
+	block_event.type = SgSimulation.EVENT_BLOCK
+	var duplicate_events: Array[SgSimulation.TraceEvent] = [first_event, second_event]
+	assert_true(scene._tick_has_bloom(duplicate_events))
+	var block_events: Array[SgSimulation.TraceEvent] = [block_event]
+	assert_false(scene._tick_has_bloom(block_events))
+	spy.pulse_states.clear()
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_playing())
+	assert_true(spy.pulse_active)
+	guard = 0
+	while scene.controller.is_playing() and guard < 80:
+		scene._on_playback_timer_timeout()
+		guard += 1
+	assert_true(scene.controller.is_completed())
+	assert_false(spy.pulse_active)
+	assert_eq(spy.count("card_complete"), 1)
+
+
+func test_audio_pulse_hum_stops_on_pause_stop_tab_page_and_exit() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
+	await wait_process_frame()
+	var spy: AudioSpy = _new_audio_spy()
+	scene.set_audio_director_for_test(spy)
+	_click_cell(scene, Vector2i(2, 1))
+	_press(scene, "ContextButton")
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_playing())
+	assert_true(spy.pulse_active)
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_paused())
+	assert_false(spy.pulse_active)
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_playing())
+	assert_true(spy.pulse_active)
+	_press(scene, "HintButton")
+	assert_true(scene.controller.hint_open())
+	assert_false(spy.pulse_active)
+	_press(scene, "SeedCloseButton")
+	assert_false(spy.pulse_active)
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_playing())
+	assert_true(spy.pulse_active)
+	_press(scene, "SandboxTab")
+	assert_false(scene.controller.is_playing())
+	assert_false(spy.pulse_active)
+	_press(scene, "CardsTab")
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_playing())
+	assert_true(spy.pulse_active)
+	_press(scene, "ResetButton")
+	assert_false(scene.controller.is_playing())
+	assert_false(spy.pulse_active)
+	_click_cell(scene, Vector2i(2, 1))
+	_press(scene, "ContextButton")
+	_press(scene, "GrowButton")
+	assert_true(spy.pulse_active)
+	_press(scene, "GardenShedButton")
+	await wait_process_frame()
+	assert_true(scene.controller.is_paused())
+	assert_false(spy.pulse_active)
+	_press(scene, "ResumeButton")
+	await wait_process_frame()
+	assert_true(scene.controller.is_playing())
+	assert_true(spy.pulse_active)
+	_press(scene, "PostcardsButton")
+	await wait_process_frame()
+	assert_false(spy.pulse_active)
+	_press(scene, "PostcardsBackButton")
+	await wait_process_frame()
+	assert_true(scene.controller.is_playing())
+	assert_true(spy.pulse_active)
+	remove_child(scene)
+	assert_false(spy.pulse_active)
+
+
+func test_audio_reduced_motion_keeps_cues_and_pulse_active() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
+	await wait_process_frame()
+	var spy: AudioSpy = _new_audio_spy()
+	scene.set_audio_director_for_test(spy)
+	var view: SgBoardView = _node(scene, "BoardView") as SgBoardView
+	scene.controller.set_reduced_motion(true)
+	scene.refresh_view()
+	assert_true(bool(view.get_render_snapshot()["reduced_motion"]))
+	_click_cell(scene, Vector2i(2, 1))
+	_press(scene, "ContextButton")
+	spy.cues.clear()
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_playing())
+	assert_true(spy.pulse_active)
+	var guard: int = 0
+	while scene.controller.is_playing() and guard < 80:
+		scene._on_playback_timer_timeout()
+		guard += 1
+	assert_true(scene.controller.is_completed())
+	assert_gte(spy.count("bloom"), 1)
+	assert_eq(spy.count("card_complete"), 1)
+	assert_false(spy.pulse_active)
+	var snapshot: Dictionary = view.get_render_snapshot()
+	assert_true(bool(snapshot["reduced_motion"]))
+	assert_true(bool(snapshot["flowers"][Vector2i(3, 1)]["bloomed"]))
+	assert_false(view.has_flourish(Vector2i(3, 1)))
+
+
+func test_audio_card_complete_not_fired_on_profile_restore_with_completed_cards() -> void:
+	var store: Node = _store()
+	store.record_card_complete("fixture_01_valve", "postcard_01_fixture")
+	store.set_last_active("cards", "fixture_01_valve")
+	var spy: AudioSpy = _new_audio_spy()
+	_ensure_card_fixtures()
+	var scene: SgPlayScene = SceneResource.instantiate()
+	scene.set_audio_director_for_test(spy)
+	scene.initialize_for_paths([CARD_FIXTURE_01])
+	add_child_auto_free(scene)
+	_remove_card_fixtures()
+	await wait_process_frame()
+	assert_eq(scene.controller.current_card().id, "fixture_01_valve")
+	assert_true(store.get_completed_cards().has("fixture_01_valve"))
+	assert_eq(spy.count("card_complete"), 0)
+	assert_empty(spy.cues)
+
+
+class AudioSpy:
+	extends Node
+
+	var cues: Array[String] = []
+	var pulse_states: Array[bool] = []
+	var pulse_active: bool = false
+
+	func play_cue(cue: String) -> bool:
+		cues.append(cue)
+		return true
+
+	func set_pulse_hum(active: bool) -> void:
+		pulse_active = active
+		pulse_states.append(active)
+
+	func count(cue: String) -> int:
+		var total: int = 0
+		for entry: String in cues:
+			if entry == cue:
+				total += 1
+		return total

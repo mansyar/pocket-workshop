@@ -94,6 +94,7 @@ var _subtitle_label: Label = null
 var _entries: Array[Dictionary] = []
 var _focus_before_open: Control = null
 var _built: bool = false
+var _audio_override: Node = null
 
 
 func _init() -> void:
@@ -477,7 +478,27 @@ func _on_entry_focus_entered(_index: int) -> void:
 	pass
 
 
+## Injects an AudioDirector-compatible node for tests.
+func set_audio_director_for_test(director: Node) -> void:
+	_audio_override = director
+
+
+func _audio_director_node() -> Node:
+	if _audio_override != null and is_instance_valid(_audio_override):
+		return _audio_override
+	if not is_inside_tree():
+		return null
+	return get_node_or_null("/root/AudioDirector")
+
+
+func play_audio_cue(cue: String) -> void:
+	var director: Node = _audio_director_node()
+	if director != null and director.has_method("play_cue"):
+		director.call("play_cue", cue)
+
+
 func _on_back_pressed() -> void:
+	play_audio_cue("ui_click")
 	request_back()
 
 
