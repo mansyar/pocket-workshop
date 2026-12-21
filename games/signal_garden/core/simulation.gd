@@ -492,27 +492,36 @@ static func sort_events(events: Array) -> void:
 
 
 static func event_less_than(a: TraceEvent, b: TraceEvent) -> bool:
-	return _event_sort_key(a) < _event_sort_key(b)
+	var a_type: int = int(EVENT_TYPE_ORDER.get(a.type, 99))
+	var b_type: int = int(EVENT_TYPE_ORDER.get(b.type, 99))
+	var comparison: int = _compare_field(a_type, b_type)
+	if comparison == 0:
+		comparison = _compare_field(a.cell.y, b.cell.y)
+	if comparison == 0:
+		comparison = _compare_field(a.cell.x, b.cell.x)
+	if comparison == 0:
+		comparison = _compare_field(a.direction, b.direction)
+	if comparison == 0:
+		comparison = _compare_field(a.fixture_id, b.fixture_id)
+	if comparison == 0:
+		comparison = _compare_field(a.channel, b.channel)
+	if comparison == 0:
+		comparison = _compare_field(a.reason, b.reason)
+	if comparison == 0:
+		comparison = _compare_field(a.from_cell.y, b.from_cell.y)
+	if comparison == 0:
+		comparison = _compare_field(a.from_cell.x, b.from_cell.x)
+	if comparison == 0:
+		comparison = _compare_field(a.target_cell.y, b.target_cell.y)
+	if comparison == 0:
+		comparison = _compare_field(a.target_cell.x, b.target_cell.x)
+	if comparison == 0:
+		comparison = _compare_field(a.tick, b.tick)
+	return comparison < 0
 
 
-static func _event_sort_key(event: TraceEvent) -> String:
-	return (
-		"%02d|%04d|%04d|%03d|%s|%03d|%s|%04d|%04d|%04d|%04d|%04d"
-		% [
-			EVENT_TYPE_ORDER.get(event.type, 99),
-			event.cell.y + 1,
-			event.cell.x + 1,
-			event.direction + 1,
-			event.fixture_id,
-			event.channel + 1,
-			event.reason,
-			event.from_cell.y + 1,
-			event.from_cell.x + 1,
-			event.target_cell.y + 1,
-			event.target_cell.x + 1,
-			event.tick,
-		]
-	)
+static func _compare_field(a: Variant, b: Variant) -> int:
+	return -1 if a < b else 1 if a > b else 0
 
 
 static func _sorted_pulses(pulses: Array[Pulse]) -> Array[Pulse]:

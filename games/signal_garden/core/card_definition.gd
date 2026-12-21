@@ -220,6 +220,12 @@ static func parse_dictionary(data: Dictionary) -> ParseResult:
 	return result
 
 
+## Parses card JSON text into typed schema v1 definitions.
+##
+## Godot's JSON parser yields floats for all JSON numbers. Before dictionary
+## validation, finite integer-valued floats in [-2^53, 2^53] are normalized to
+## ints, so `1.0` is accepted as an integer, while fractional floats (such as
+## `1.5`) are rejected with `WRONG_SCHEMA_VERSION` / `WRONG_TYPE`.
 static func parse_json(text: String) -> ParseResult:
 	var json: JSON = JSON.new()
 	if json.parse(text) != OK:
@@ -233,9 +239,14 @@ static func parse_json(text: String) -> ParseResult:
 
 
 static func load_file(path: String) -> ParseResult:
-	if not FileAccess.file_exists(path):
-		return _single_error(ErrorCode.FILE_ERROR, "$", "card file not found: %s" % path)
-	return parse_json(FileAccess.get_file_as_string(path))
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return _single_error(
+			ErrorCode.FILE_ERROR,
+			"$",
+			"cannot open card file '%s': open error %d" % [path, FileAccess.get_open_error()]
+		)
+	return parse_json(file.get_as_text())
 
 
 static func _normalize_json_numbers(value: Variant) -> Variant:

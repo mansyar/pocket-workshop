@@ -71,11 +71,12 @@ randomness:
   type values are lower-case strings. The loader parses JSON into typed
   definitions with strict typed structured errors and a board factory; no
   real cards exist yet (authoring them is deferred to RM-4).
-- **Card validator (`CardValidator`):** simulates a card board from reset and
-  returns structured failures for missing blooms, `keep_closed` flowers that
-  bloomed, `max_tiles` exceeded (counting unlocked tiles only, excluding
-  locked tiles), disallowed tile types, and board/card layout mismatches,
-  together with the simulation result and unlocked tile count.
+- **Card validator (`CardValidator`):** runs a clean tick-1 simulation against
+  the supplied card board without mutating or resetting it (preserving player
+  edits) and returns structured failures for missing blooms, `keep_closed`
+  flowers that bloomed, `max_tiles` exceeded (counting unlocked tiles only,
+  excluding locked tiles), disallowed tile types, and board/card layout
+  mismatches, together with the simulation result and unlocked tile count.
 - **Test-only fixture cards:** `tests/fixtures/cards/` holds schema version 1
   fixture cards for development and tests only, including integrated
   loader → board → simulation → validation tests. They are excluded from
@@ -179,7 +180,7 @@ common/                 # shared core logic, UI boot card, palette, i18n
 conductor/              # project context, specs, plans, workflow, evidence
 export_presets.cfg      # Windows Desktop release and Android debug presets
 games/signal_garden/core/ # headless typed GDScript core
-games/signal_garden/data/ # future real card JSON (currently no real cards)
+games/signal_garden/data/ # planned for RM-4; not yet created
 gd-tools.toml           # gd-tools test, coverage, lint, and format config
 gdformatrc, gdlintrc    # formatter and linter configuration
 project.godot           # Godot 4.8 project settings and main scene

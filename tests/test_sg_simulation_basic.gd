@@ -480,7 +480,7 @@ func test_border_tile_emitting_outside_board_is_lost_as_empty() -> void:
 	assert_eq(blocks[0].direction, E)
 
 
-func test_pending_tile_types_are_handled_without_crashing_or_mutation() -> void:
+func test_filter_tile_passes_selected_channel_without_board_mutation() -> void:
 	var board: Variant = _create_ok(
 		{
 			"width": 3,
@@ -492,10 +492,20 @@ func test_pending_tile_types_are_handled_without_crashing_or_mutation() -> void:
 	)
 	var snapshot: Dictionary = _snapshot(board)
 	var result: Variant = Sim.run(board)
-	assert_not_null(result)
-	assert_true(result.ticks_run >= 1)
-	assert_eq(result.ticks.size(), result.ticks_run)
 	assert_eq(_snapshot(board), snapshot)
+	assert_eq(result.ticks_run, 3)
+	assert_eq(result.stop_reason, Sim.STOP_QUIESCENT)
+	var emissions: Array = _events_of_type(result.ticks[1].events, Sim.EVENT_EMISSION)
+	assert_eq(emissions.size(), 1)
+	assert_eq(emissions[0].cell, Vector2i(1, 0))
+	assert_eq(emissions[0].direction, E)
+	assert_eq(emissions[0].channel, Sg.CHANNEL_WATER)
+	assert_eq(emissions[0].target_cell, Vector2i(2, 0))
+	assert_eq(_events_of_type(result.ticks[1].events, Sim.EVENT_BLOCK).size(), 0)
+	var state: Variant = result.get_flower_state("flw")
+	assert_true(state.bloomed)
+	assert_eq(state.bloom_tick, 3)
+	assert_eq(state.accumulated_channels, Sg.CHANNEL_WATER)
 
 
 func _valve_config(valve_open: bool, rotation: int) -> Dictionary:

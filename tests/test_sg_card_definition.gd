@@ -154,6 +154,45 @@ func test_json_loader_parsing_and_error_handling() -> void:
 	assert_false(missing.errors[0].message.is_empty())
 
 
+func test_load_file_unreadable_path_returns_file_error() -> void:
+	var directory_path: String = "res://tests/fixtures/cards"
+	var result: Variant = CardCore.load_file(directory_path)
+	var open_error: int = FileAccess.get_open_error()
+	assert_false(result.is_ok())
+	assert_null(result.card)
+	assert_false(result.errors.is_empty())
+	_assert_has_code(result, CardCore.ErrorCode.FILE_ERROR)
+	assert_eq(result.errors[0].path, "$")
+	assert_true(result.errors[0].message.contains(directory_path))
+	assert_true(result.errors[0].message.contains(str(open_error)))
+	assert_ne(open_error, OK)
+
+
+func test_parse_json_rejects_fractional_floats_and_accepts_integer_valued_floats() -> void:
+	var fractional_version: Dictionary = _base_card()
+	fractional_version["schema_version"] = 1.5
+	var version_result: Variant = CardCore.parse_json(JSON.stringify(fractional_version))
+	assert_false(version_result.is_ok())
+	assert_null(version_result.card)
+	assert_false(version_result.errors.is_empty())
+	_assert_has_code(version_result, CardCore.ErrorCode.WRONG_SCHEMA_VERSION)
+	var fractional_width: Dictionary = _base_card()
+	fractional_width["board"]["width"] = 3.5
+	var width_result: Variant = CardCore.parse_json(JSON.stringify(fractional_width))
+	assert_false(width_result.is_ok())
+	assert_null(width_result.card)
+	assert_false(width_result.errors.is_empty())
+	_assert_has_code(width_result, CardCore.ErrorCode.WRONG_TYPE)
+	assert_eq(_find_error(width_result.errors, CardCore.ErrorCode.WRONG_TYPE).path, "board.width")
+	var integer_valued_text: String = JSON.stringify(_base_card()).replace(
+		'"schema_version":1', '"schema_version":1.0'
+	)
+	assert_true(integer_valued_text.contains('"schema_version":1.0'))
+	var integer_result: Variant = CardCore.parse_json(integer_valued_text)
+	assert_true(integer_result.is_ok(), _error_summary(integer_result))
+	assert_eq(integer_result.card.schema_version, 1)
+
+
 func test_schema_version_root_keys_and_string_fields() -> void:
 	var missing_version: Dictionary = _valid()
 	missing_version.erase("schema_version")

@@ -590,6 +590,42 @@ func test_gate_control_arriving_late_is_consumed_and_signal_stays_closed() -> vo
 	assert_eq(_events_of_type(result.ticks[3].events, Sim.EVENT_BLOCK).size(), 0)
 
 
+func test_gate_opens_when_delay_aligned_control_arrives_with_signal() -> void:
+	var board: Variant = _create_ok(
+		{
+			"width": 5,
+			"height": 4,
+			"sources":
+			[
+				_source("sig", Vector2i(0, 1), Sg.CHANNEL_WATER, [E]),
+				_source("ctrl", Vector2i(3, 3), Sg.CHANNEL_LIGHT, [N]),
+			],
+			"flowers": [_flower("flw", Vector2i(4, 1), Sg.CHANNEL_WATER)],
+			"tiles":
+			[
+				_setup(Vector2i(1, 1), Sg.TileType.STRAIGHT, 1),
+				_setup(Vector2i(2, 1), Sg.TileType.STRAIGHT, 1),
+				_setup(Vector2i(3, 1), Sg.TileType.GATE, 1),
+				_setup(Vector2i(3, 2), Sg.TileType.DELAY, 0),
+			],
+		}
+	)
+	var result: Variant = Sim.run(board)
+	assert_eq(result.ticks_run, 5)
+	assert_eq(result.stop_reason, Sim.STOP_QUIESCENT)
+	var state: Variant = result.get_flower_state("flw")
+	assert_true(state.bloomed)
+	assert_eq(state.bloom_tick, 5)
+	assert_eq(state.accumulated_channels, Sg.CHANNEL_WATER)
+	assert_eq(_events_of_type(result.all_events(), Sim.EVENT_BLOCK).size(), 0)
+	var tick_four_emissions: Array = _events_of_type(result.ticks[3].events, Sim.EVENT_EMISSION)
+	assert_eq(tick_four_emissions.size(), 1)
+	assert_eq(tick_four_emissions[0].cell, Vector2i(3, 1))
+	assert_eq(tick_four_emissions[0].direction, E)
+	assert_eq(tick_four_emissions[0].channel, Sg.CHANNEL_WATER)
+	assert_eq(tick_four_emissions[0].target_cell, Vector2i(4, 1))
+
+
 func test_gate_consumes_control_only_pulse_with_no_output() -> void:
 	var board: Variant = _create_ok(
 		{
