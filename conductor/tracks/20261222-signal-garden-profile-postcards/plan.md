@@ -82,3 +82,19 @@
 - [x] **P4.T1: Documentation and final verification** - covers: FR-11
   - [x] **P4.T1.1: Update `README.md` and `CHANGELOG.md` for versioned profile/save, Garden Shed settings, Postcards collection, and deferred RM-6/RM-7 follow-ups**
   - [x] **P4.T1.2: Run copy audit and full verification gate with smoke boot; record final evidence summary (leave `conductor/tech-stack.md` sync to primary doc-sync)**
+
+## Phase R1: Review Fixes
+
+- **Goal:** Resolve review findings F1, F2, F3, F4, F5, and F6 (defer F7 icon art to RM-7).
+- **Depends on:** Phase 4
+- **Covers:** F1, F2, F3, F4, F5, F6
+- **Touches:** `games/signal_garden/ui/play_scene.gd`, `tests/test_sg_play_scene.gd`, `conductor/tracks/20261222-signal-garden-profile-postcards/verification/phase-R1.md`
+- **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
+- **Status:** pending
+
+- [ ] **R1.T1: Apply ProfileStore accessibility settings live and on startup, restore last card before Sandbox resume, and allow Esc/Back to open the Garden Shed from the unrecoverable error overlay** - covers: F1, F2, F3
+  - [ ] **R1.T1.1: Connect/resolve ProfileStore accessibility settings into `SgPlayController`/`SgBoardView` with live refresh and startup restore**
+  - [ ] **R1.T1.2: Restore saved card before Sandbox resume, open Garden Shed on Esc/Back from disabled error overlay, and add regression tests**
+- [ ] **R1.T2: Align test shortcut helper with runtime Esc precedence, fix Sandbox reset focus restoration, remove unused `_loaded_card_paths`, and cover with tests** - covers: F4, F5, F6
+  - [ ] **R1.T2.1: Move Esc handling above error overlay guard in test helper; add Esc-while-error test**
+  - [ ] **R1.T2.2: Ensure reset from Sandbox focuses visible Cards control, remove `_loaded_card_paths`, add Sandbox reset focus test, and run full gate with smoke**
