@@ -14,19 +14,22 @@
 - **Covers:** FR-1, FR-3, FR-4, FR-5, FR-7, NFR-1, NFR-5, AC-1, AC-3, AC-4, AC-5, AC-8
 - **Touches:** `games/signal_garden/ui/play_controller.gd`, `games/signal_garden/data/cards/**`, `common/i18n/sg_strings.*`, `project.godot`, `tests/test_sg_play_controller.gd`, `tests/test_sg_dev_cards.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 080ebce
+- **Evidence:** `conductor/tracks/20261221-signal-garden-board-ui/verification/phase-1.md`
 
-- [ ] **P1.T1: Load dev cards and model navigation/error state** — covers: FR-1, FR-7, AC-1
-  - [ ] **P1.T1.1: Define the typed controller API and state model** for current dev card, board, card/tab navigation, selection, playback, hint, completion, validation failures, error state, and in-memory accessibility flags; load dev cards in deterministic filename order through `SgCardDefinition.load_file` and construct boards via the existing factory.
-  - [ ] **P1.T1.2: Author four schema-v1 dev cards** under `games/signal_garden/data/cards/` covering all eight tile types, both channels, `keep_closed`, and `max_tiles` within 7×7, plus tests that every card loads, has a verified solution through `CardValidator`, and that missing/malformed injected card paths produce a non-crashing custom error state with a valid return/next path.
-- [ ] **P1.T2: Implement editing, selection, undo, and reset logic** — covers: FR-3, FR-5, AC-3, AC-5
-  - [ ] **P1.T2.1: Implement tray/tile selection and edit operations** — allowed-tile tray filtering, tray/board selection, place, clockwise rotate, remove, Valve open/closed toggle, Filter Water/Light switch, selection clearing, locked/fixture/blocked rejection, gentle invalid-edit results with no mutation, and disabled editing while playback is active or paused.
-  - [ ] **P1.T2.2: Implement bounded undo/reset and card-switch cleanup** — record all board mutations including Reset, reverse in order, disable when empty, restore initial layout on Reset, clear playback/history on card switch, and verify Grow/playback never mutates the board or undo history.
-- [ ] **P1.T3: Implement Grow playback, completion, hint, and accessibility flags** — covers: FR-4, FR-5, FR-7, NFR-1, AC-4, AC-5
-  - [ ] **P1.T3.1: Implement Grow and playback state machine** — run `CardValidator.validate` against the current board without reset/mutation, advance ticks deterministically from the single `RunResult` trace, pause/resume/replay/stop cleanly, finish loop and max-tick traces, surface gentle validation status and inline completion with wrap-around Next, and test passing, failing, keep-closed, max-tiles, and looping cases.
-  - [ ] **P1.T3.2: Implement Seed Note, flags, shortcuts, and externalized strings** — hint open/close pauses playback and restores state, unknown icon token falls back to a generic icon, Reduced Motion/Signal Labels flags dispatch presentation modes, `Space`/`Ctrl+Z`/`H` action dispatch exists, all controller-facing text is key-based, and `sg_strings.csv` plus project translation registration cover every key used by controller, dev cards, and future scene.
-- [ ] **P1.T4: Verify the Phase 1 gate** — covers: AC-8
-  - [ ] **P1.T4.1: Run the Phase 1 verification command**, confirm controller has no scene-tree dependency, review test/coverage results, and record evidence.
+- [x] **P1.T1: Load dev cards and model navigation/error state** — covers: FR-1, FR-7, AC-1
+  - [x] **P1.T1.1: Define the typed controller API and state model** for current dev card, board, card/tab navigation, selection, playback, hint, completion, validation failures, error state, and in-memory accessibility flags; load dev cards in deterministic filename order through `SgCardDefinition.load_file` and construct boards via the existing factory.
+  - [x] **P1.T1.2: Author four schema-v1 dev cards** under `games/signal_garden/data/cards/` covering all eight tile types, both channels, `keep_closed`, and `max_tiles` within 7×7, plus tests that every card loads, has a verified solution through `CardValidator`, and that missing/malformed injected card paths produce a non-crashing custom error state with a valid return/next path.
+- [x] **P1.T2: Implement editing, selection, undo, and reset logic** — covers: FR-3, FR-5, AC-3, AC-5
+  - [x] **P1.T2.1: Implement tray/tile selection and edit operations** — allowed-tile tray filtering, tray/board selection, place, clockwise rotate, remove, Valve open/closed toggle, Filter Water/Light switch, selection clearing, locked/fixture/blocked rejection, gentle invalid-edit results with no mutation, and disabled editing while playback is active or paused.
+  - [x] **P1.T2.2: Implement bounded undo/reset and card-switch cleanup** — record all board mutations including Reset, reverse in order, disable when empty, restore initial layout on Reset, clear playback/history on card switch, and verify Grow/playback never mutates the board or undo history.
+- [x] **P1.T3: Implement Grow playback, completion, hint, and accessibility flags** — covers: FR-4, FR-5, FR-7, NFR-1, AC-4, AC-5
+  - [x] **P1.T3.1: Implement Grow and playback state machine** — run `CardValidator.validate` against the current board without reset/mutation, advance ticks deterministically from the single `RunResult` trace, pause/resume/replay/stop cleanly, finish loop and max-tick traces, surface gentle validation status and inline completion with wrap-around Next, and test passing, failing, keep-closed, max-tiles, and looping cases.
+  - [x] **P1.T3.2: Implement Seed Note, flags, shortcuts, and externalized strings** — hint open/close pauses playback and restores state, unknown icon token falls back to a generic icon, Reduced Motion/Signal Labels flags dispatch presentation modes, `Space`/`Ctrl+Z`/`H` action dispatch exists, all controller-facing text is key-based, and `sg_strings.csv` plus project translation registration cover every key used by controller, dev cards, and future scene.
+- [x] **P1.T4: Verify the Phase 1 gate** — covers: AC-8
+  - [x] **P1.T4.1: Run the Phase 1 verification command**, confirm controller has no scene-tree dependency, review test/coverage results, and record evidence.
 
 ## Phase 2: Initial px art and custom Storybook Theme
 
