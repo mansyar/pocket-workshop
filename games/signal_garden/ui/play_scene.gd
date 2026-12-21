@@ -106,9 +106,9 @@ var _error_continue_button: Button
 var _playback_timer: Timer
 var _garden_shed_page: SgGardenShedPage = null
 var _postcards_page: SgPostcardsPage = null
-var _loaded_card_paths: Array[String] = []
 var _shed_resume_was_playing: bool = false
 var _profile_restored: bool = false
+var _store_settings_connected: bool = false
 var _seed_focus_before: Control = null
 var _error_focus_before: Control = null
 
@@ -127,11 +127,13 @@ func _ready() -> void:
 	if not is_inside_tree() or get_tree() == null:
 		return
 	_wire_focus_neighbors()
+	_connect_store_settings()
 	if controller == null:
 		initialize_for_paths(SgPlayControllerScript.discover_card_paths())
 	else:
 		_connect_controller_signals()
 		_restore_profile_position_once()
+		_sync_accessibility_settings()
 		refresh_view()
 
 
@@ -141,6 +143,7 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
+	_disconnect_store_settings()
 	if _playback_timer != null:
 		_playback_timer.stop()
 
@@ -150,15 +153,13 @@ func initialize_for_paths(card_paths: Array) -> void:
 	if _playback_timer != null:
 		_playback_timer.stop()
 	_disconnect_controller_signals()
-	_loaded_card_paths.clear()
-	for item: Variant in card_paths:
-		_loaded_card_paths.append(str(item))
 	controller = SgPlayControllerScript.new(card_paths, Callable(), not card_paths.is_empty())
 	_connect_controller_signals()
 	_profile_restored = false
 	_tray_signature = ""
 	_board_view.clear_transient()
 	_board_view.set_animation_paused(false)
+	_sync_accessibility_settings()
 	_restore_profile_position_once()
 	refresh_view()
 
@@ -207,16 +208,55 @@ func _restore_profile_position_once() -> void:
 		return
 	_profile_restored = true
 	var mode: String = str(store.get_last_mode())
+	var card_id: String = str(store.get_last_card_id())
+	var index: int = controller.card_index_by_id(card_id)
+	if index < 0 and controller.has_valid_cards():
+		index = 0
+	if index >= 0:
+		controller.select_card(index)
 	if mode == "sandbox":
 		controller.select_tab(SgPlayControllerScript.Tab.SANDBOX)
-	else:
-		var card_id: String = str(store.get_last_card_id())
-		var index: int = controller.card_index_by_id(card_id)
-		if index >= 0:
-			controller.select_card(index)
-		elif controller.has_valid_cards():
-			controller.select_card(0)
 	_persist_last_active()
+
+
+func _connect_store_settings() -> void:
+	if _store_settings_connected:
+		return
+	var store: Node = _store_node()
+	if store == null or not store.has_signal(&"settings_changed"):
+		return
+	if not store.is_connected(&"settings_changed", _on_store_settings_changed):
+		store.connect(&"settings_changed", _on_store_settings_changed)
+	_store_settings_connected = true
+
+
+func _disconnect_store_settings() -> void:
+	if not _store_settings_connected:
+		return
+	var store: Node = _store_node()
+	if store != null and store.has_signal(&"settings_changed"):
+		if store.is_connected(&"settings_changed", _on_store_settings_changed):
+			store.disconnect(&"settings_changed", _on_store_settings_changed)
+	_store_settings_connected = false
+
+
+func _on_store_settings_changed() -> void:
+	_sync_accessibility_settings()
+	if controller != null:
+		refresh_view()
+
+
+func _sync_accessibility_settings() -> void:
+	if controller == null:
+		return
+	var store: Node = _store_node()
+	if store == null:
+		return
+	controller.set_reduced_motion(bool(store.is_reduced_motion()))
+	controller.set_signal_labels(bool(store.is_signal_labels_enabled()))
+	if _board_view != null:
+		_board_view.set_reduced_motion(controller.should_reduce_motion())
+		_board_view.set_signal_labels(controller.should_show_signal_labels())
 
 
 func _persist_last_active() -> void:
@@ -1354,10 +1394,10 @@ func _dispatch_keyboard_shortcut_for_test(
 		return
 	if _is_any_page_open():
 		return
-	if _error_overlay != null and _error_overlay.visible:
-		return
 	if keycode == KEY_ESCAPE:
 		handle_back_request()
+		return
+	if _error_overlay != null and _error_overlay.visible:
 		return
 	var action: int = controller.map_shortcut(keycode, ctrl_pressed, shift_pressed, alt_pressed)
 	if action == SgPlayControllerScript.ShortcutAction.NONE:
@@ -1677,6 +1717,17 @@ func _on_reset_confirmed() -> void:
 	_board_view.clear_transient()
 	_board_view.set_animation_paused(false)
 	refresh_view()
+	_ensure_visible_focus_after_reset()
+
+
+func _ensure_visible_focus_after_reset() -> void:
+	if not is_inside_tree() or get_viewport() == null:
+		return
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	if focused != null and is_instance_valid(focused) and focused.is_visible_in_tree():
+		return
+	if _cards_tab != null and _cards_tab.is_visible_in_tree():
+		_cards_tab.grab_focus()
 
 
 func handle_back_request() -> void:
@@ -1695,7 +1746,7 @@ func handle_back_request() -> void:
 	if _error_overlay != null and _error_overlay.visible:
 		if not _error_continue_button.disabled:
 			_on_continue_pressed()
-		return
+			return
 	_open_garden_shed()
 
 
