@@ -57,11 +57,15 @@
 - **Covers:** FR-8, NFR-6, AC-8, AC-9
 - **Touches:** `README.md`, `CHANGELOG.md`, `conductor/tech-stack.md`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Sync README** — covers: FR-8
-  - [ ] **P3.T1.1: Replace the dev-card preview status and inventory** with the shipped 20-card progression overview, hints, postcard metadata, updated test-count/coverage notes, and accurate remaining RM-5–RM-8 work.
-  - [ ] **P3.T1.2: Update layout/schema references** for `games/signal_garden/data/postcards/`, `SgPostcardDefinition`, renamed discovery helper, and content contract tests.
-- [ ] **P3.T2: Sync CHANGELOG and tech-stack** — covers: FR-8, NFR-6
-  - [ ] **P3.T2.1: Add `[Unreleased]` CHANGELOG entries** for the 20 real cards, final hints, postcard metadata/loader, and dev-card retirement.
-  - [ ] **P3.T2.2: Update `conductor/tech-stack.md`** so postcard metadata under `data/postcards/` is described as present (authored in RM-4) while leaving locked product docs unchanged.
+- [x] **P3.T1: Sync README** — covers: FR-8
+  - [x] **P3.T1.1: Replace the dev-card preview status and inventory** with the shipped 20-card progression overview, hints, postcard metadata, updated test-count/coverage notes, and accurate remaining RM-5–RM-8 work.
+  - [x] **P3.T1.2: Update layout/schema references** for `games/signal_garden/data/postcards/`, `SgPostcardDefinition`, renamed discovery helper, and content contract tests.
+- [x] **P3.T2: Sync CHANGELOG and tech-stack** — covers: FR-8, NFR-6
+  - [x] **P3.T2.1: Add `[Unreleased]` CHANGELOG entries** for the 20 real cards, final hints, postcard metadata/loader, and dev-card retirement.
+  - [x] **P3.T2.2: Update `conductor/tech-stack.md`** so postcard metadata under `data/postcards/` is described as present (authored in RM-4) while leaving locked product docs unchanged. (Tech-stack line completed by primary doc-sync step after phase rework.)
+
+- **Result:** verified
+- **Checkpoint:** f706fab
+- **Evidence:** conductor/tracks/20261222-signal-garden-card-progression/verification/phase-3.md
