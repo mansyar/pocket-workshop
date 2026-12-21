@@ -30,17 +30,19 @@ rendered with the `px` MCP pixel-art pipeline:
 
 | Recipe (source of truth) | Rendered output | Purpose |
 | --- | --- | --- |
-| `art/recipes/boot/seed_sprout_motif.px.json` | `assets/art/boot/seed_sprout_motif.png` | Boot title-card seed/sprout motif |
+| `art/recipes/boot/seed_sprout_motif.px.json` | `assets/art/boot/seed_sprout_motif.png` | Reusable seed/sprout brand motif |
 | `art/recipes/brand/app_icon.px.json` | `assets/art/brand/app_icon.png` | Placeholder application icon (project icon, Windows executable icon source, Android launcher and splash icon source) |
 | `art/recipes/brand/boot_splash.px.json` | `assets/art/brand/boot_splash.png` | Engine boot splash replacement |
-| `art/recipes/warm_garden_morning.px.json` | `assets/art/palette/warm_garden_morning.png` | 20-colour warm garden morning palette swatch, shared by the recipes and the boot card |
+| `art/recipes/warm_garden_morning.px.json` | `assets/art/palette/warm_garden_morning.png` | 20-colour warm garden morning palette swatch, shared by the recipes and the runtime palette |
+| `art/recipes/sg/*.px.json` | `assets/art/sg/*.png` | Signal Garden gameplay px art (tiles, sources, flowers, pulses, block and bloom effects) |
+| `art/recipes/ui/*.px.json` | `assets/art/ui/*.png` | Storybook Garden UI px art (panels, buttons, tabs, tray, seed note, icons) |
 
 No third-party or stock art is used, and no engine-default Godot icon or
-splash is used in the foundation build.
+splash is used in the build.
 
-Player-facing boot strings are original to Pocket Workshop and live in
-`common/i18n/boot_strings.csv` (imported to
-`common/i18n/boot_strings.en.translation`).
+Player-facing Signal Garden strings are original to Pocket Workshop and live in
+`common/i18n/sg_strings.csv` (imported to
+`common/i18n/sg_strings.en.translation`).
 
 ## Audio
 

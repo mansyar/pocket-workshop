@@ -14,7 +14,6 @@ const EXPECTED_FILES: Array[String] = [
 ]
 const SG_TRANSLATION_PATH: String = "res://common/i18n/sg_strings.en.translation"
 const SG_TRANSLATION_SOURCE_PATH: String = "res://common/i18n/sg_strings.csv"
-const BOOT_TRANSLATION_PATH: String = "res://common/i18n/boot_strings.en.translation"
 const BANNED_COPY_WORDS: Array[String] = ["wrong", "error", "fail"]
 
 
@@ -100,7 +99,6 @@ func test_dev_cards_reference_translation_keys_in_sg_strings() -> void:
 		"internationalization/locale/translations"
 	)
 	assert_true(translations.has(SG_TRANSLATION_PATH))
-	assert_true(translations.has(BOOT_TRANSLATION_PATH))
 	var controller: SgPlayController = SgPlayControllerScript.new()
 	for index: int in range(controller.card_count()):
 		var card: SgCardDefinition.CardDefinition = controller.card_at(index)

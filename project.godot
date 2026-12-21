@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Pocket Workshop"
-run/main_scene="res://common/ui/foundation_boot.tscn"
+run/main_scene="res://games/signal_garden/ui/play_scene.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://assets/art/brand/app_icon.png"
 boot_splash/bg_color=Color(0.976471, 0.937255, 0.843137, 1)
@@ -42,7 +42,7 @@ theme/custom="res://common/ui/storybook_theme.tres"
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://common/i18n/boot_strings.en.translation", "res://common/i18n/sg_strings.en.translation")
+locale/translations=PackedStringArray("res://common/i18n/sg_strings.en.translation")
 locale/fallback="en"
 
 [rendering]

@@ -4,7 +4,7 @@ const PRESETS_PATH := "res://export_presets.cfg"
 const PROJECT_PATH := "res://project.godot"
 const GITIGNORE_PATH := "res://.gitignore"
 const APP_ICON_PATH := "res://assets/art/brand/app_icon.png"
-const BOOT_SCENE_PATH := "res://common/ui/foundation_boot.tscn"
+const PLAY_SCENE_PATH := "res://games/signal_garden/ui/play_scene.tscn"
 const WINDOWS_PRESET_NAME := "Windows Desktop"
 const ANDROID_PRESET_NAME := "Android"
 const WINDOWS_EXPORT_PATH := "build/windows/PocketWorkshop.exe"
@@ -140,7 +140,8 @@ func test_project_enables_android_export_prerequisites() -> void:
 		ProjectSettings.get_setting("rendering/renderer/rendering_method.mobile"),
 		"gl_compatibility"
 	)
-	assert_eq(ProjectSettings.get_setting("application/run/main_scene"), BOOT_SCENE_PATH)
+	assert_eq(ProjectSettings.get_setting("application/run/main_scene"), PLAY_SCENE_PATH)
+	assert_true(FileAccess.file_exists(PLAY_SCENE_PATH))
 	assert_eq(ProjectSettings.get_setting("application/config/icon"), APP_ICON_PATH)
 
 	var project_text := FileAccess.get_file_as_string(PROJECT_PATH)
@@ -182,6 +183,42 @@ func test_export_presets_exclude_development_only_paths() -> void:
 			assert_true(
 				patterns.has(expected), "%s preset should exclude %s" % [preset_name, expected]
 			)
+
+
+func test_export_presets_keep_runtime_cards_assets_and_translations() -> void:
+	var runtime_paths: Array[String] = [
+		"res://games/signal_garden/ui/play_scene.gd",
+		"res://games/signal_garden/ui/board_view.gd",
+		"res://games/signal_garden/data/cards/dev_01_first_sprout.json",
+		"res://common/i18n/sg_strings.en.translation",
+		"res://common/ui/storybook_theme.tres",
+		"res://assets/art/sg/sg_tile_straight.png",
+		"res://assets/art/ui/ui_panel_storybook.png",
+		APP_ICON_PATH,
+		"res://assets/art/brand/boot_splash.png",
+	]
+	for path: String in runtime_paths:
+		assert_true(FileAccess.file_exists(path), "runtime resource missing: " + path)
+	var translations: PackedStringArray = ProjectSettings.get_setting(
+		"internationalization/locale/translations"
+	)
+	assert_true(translations.has("res://common/i18n/sg_strings.en.translation"))
+	var presets := _load_presets()
+	for preset_name: String in [WINDOWS_PRESET_NAME, ANDROID_PRESET_NAME]:
+		var section := _preset_section(presets, preset_name)
+		var exclude_filter: String = presets.get_value(section, "exclude_filter", "")
+		var patterns: Array[String] = []
+		for pattern: String in exclude_filter.split(","):
+			patterns.append(pattern.strip_edges())
+		for path: String in runtime_paths:
+			var relative: String = path.trim_prefix("res://")
+			for pattern: String in patterns:
+				if pattern.ends_with("*"):
+					var prefix: String = pattern.trim_suffix("*")
+					assert_false(
+						relative.begins_with(prefix),
+						"%s preset must not exclude %s" % [preset_name, path]
+					)
 
 
 func test_export_outputs_and_gradle_workspace_stay_ignored() -> void:

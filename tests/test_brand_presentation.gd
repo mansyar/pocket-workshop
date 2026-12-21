@@ -1,20 +1,30 @@
 extends GdToolsTest
 
-## Content checks for the Phase 2 boot presentation assets, strings, and theme wiring.
-## Kept to plain text resources so the suite does not depend on the import cache.
+## Brand, theme, localization, and main-scene wiring checks for the playable
+## Signal Garden build. Kept to plain text resources so the suite does not depend
+## on the import cache, except where a compiled resource must load.
 
 const Palette := preload("res://common/ui/warm_garden_palette.gd")
-const BootScript := preload("res://common/ui/foundation_boot.gd")
 
 const PALETTE_RECIPE_PATH := "res://art/recipes/warm_garden_morning.px.json"
 const MOTIF_RECIPE_PATH := "res://art/recipes/boot/seed_sprout_motif.px.json"
 const ICON_RECIPE_PATH := "res://art/recipes/brand/app_icon.px.json"
 const SPLASH_RECIPE_PATH := "res://art/recipes/brand/boot_splash.px.json"
-const TRANSLATION_PATH := "res://common/i18n/boot_strings.en.translation"
-const TRANSLATION_SOURCE_PATH := "res://common/i18n/boot_strings.csv"
+const SG_TRANSLATION_PATH := "res://common/i18n/sg_strings.en.translation"
+const SG_TRANSLATION_SOURCE_PATH := "res://common/i18n/sg_strings.csv"
+const BOOT_TRANSLATION_PATH := "res://common/i18n/boot_strings.en.translation"
 const THEME_PATH := "res://common/ui/storybook_theme.tres"
 const FONT_PATH := "res://assets/fonts/PixelifySans-Regular.ttf"
 const OFL_PATH := "res://assets/fonts/OFL.txt"
+const PLAY_SCENE_PATH := "res://games/signal_garden/ui/play_scene.tscn"
+const RETIRED_BOOT_PATHS: Array[String] = [
+	"res://common/ui/foundation_boot.gd",
+	"res://common/ui/foundation_boot.gd.uid",
+	"res://common/ui/foundation_boot.tscn",
+	"res://common/i18n/boot_strings.csv",
+	"res://common/i18n/boot_strings.csv.import",
+	"res://common/i18n/boot_strings.en.translation",
+]
 
 
 func test_palette_recipe_matches_runtime_constants() -> void:
@@ -41,28 +51,7 @@ func test_px_recipe_renders_are_committed() -> void:
 	assert_true(FileAccess.file_exists("res://assets/art/palette/warm_garden_morning.png"))
 
 
-func test_boot_strings_are_externalized_in_translation_resource() -> void:
-	assert_true(FileAccess.file_exists(TRANSLATION_SOURCE_PATH))
-	var translation: Translation = load(TRANSLATION_PATH) as Translation
-	assert_not_null(translation)
-	assert_eq(translation.locale, "en")
-	assert_eq(translation.get_message(&"BOOT_TITLE"), "Pocket Workshop")
-	assert_eq(translation.get_message(&"BOOT_SUBTITLE"), "Signal Garden")
-	assert_string_contains(translation.get_message(&"BOOT_NOTE"), "Foundation preview")
-
-
-func test_boot_script_uses_translation_keys_and_readable_sizes() -> void:
-	assert_eq(BootScript.TEXT_TITLE_KEY, &"BOOT_TITLE")
-	assert_eq(BootScript.TEXT_SUBTITLE_KEY, &"BOOT_SUBTITLE")
-	assert_eq(BootScript.TEXT_NOTE_KEY, &"BOOT_NOTE")
-	assert_gte(BootScript.TITLE_FONT_SIZE, 16)
-	assert_gte(BootScript.SUBTITLE_FONT_SIZE, 16)
-	assert_gte(BootScript.NOTE_FONT_SIZE, 16)
-	assert_eq(BootScript.NOTE_FONT_SIZE, 16)
-	assert_eq(BootScript.DESIGN_SIZE, Vector2(640.0, 360.0))
-
-
-func test_theme_stub_wires_pixelify_sans() -> void:
+func test_theme_wires_pixelify_sans_with_default_size() -> void:
 	var theme_text: String = FileAccess.get_file_as_string(THEME_PATH)
 	assert_string_contains(theme_text, 'type="Theme"')
 	assert_string_contains(theme_text, "res://assets/fonts/PixelifySans-Regular.ttf")
@@ -82,7 +71,18 @@ func test_pixelify_sans_license_is_bundled_and_verified() -> void:
 	assert_string_contains(credits_text, "SIL Open Font License")
 
 
-func test_project_settings_wire_branding_theme_and_translations() -> void:
+func test_sg_strings_are_externalized_in_translation_resource() -> void:
+	assert_true(FileAccess.file_exists(SG_TRANSLATION_SOURCE_PATH))
+	var translation: Translation = load(SG_TRANSLATION_PATH) as Translation
+	assert_not_null(translation)
+	assert_eq(translation.locale, "en")
+	assert_eq(translation.get_message(&"SG_TAB_CARDS"), "Cards")
+	assert_eq(translation.get_message(&"SG_ACTION_GROW"), "Grow")
+	assert_eq(translation.get_message(&"SG_HINT_TITLE"), "Seed note")
+	assert_eq(translation.get_message(&"CARD_DEV_01_TITLE"), "First sprout")
+
+
+func test_project_settings_wire_branding_theme_and_new_main_scene() -> void:
 	assert_eq(
 		ProjectSettings.get_setting("application/config/icon"),
 		"res://assets/art/brand/app_icon.png"
@@ -93,14 +93,26 @@ func test_project_settings_wire_branding_theme_and_translations() -> void:
 	)
 	assert_true(bool(ProjectSettings.get_setting("application/boot_splash/use_filter")) == false)
 	assert_eq(ProjectSettings.get_setting("gui/theme/custom"), THEME_PATH)
-	assert_eq(
-		ProjectSettings.get_setting("application/run/main_scene"),
-		"res://common/ui/foundation_boot.tscn"
-	)
+	assert_eq(ProjectSettings.get_setting("application/run/main_scene"), PLAY_SCENE_PATH)
+	assert_true(FileAccess.file_exists(PLAY_SCENE_PATH))
+	var packed: PackedScene = load(PLAY_SCENE_PATH) as PackedScene
+	assert_not_null(packed)
+	assert_true(packed.can_instantiate())
 	var translations: PackedStringArray = ProjectSettings.get_setting(
 		"internationalization/locale/translations"
 	)
-	assert_true(translations.has(TRANSLATION_PATH))
+	assert_true(translations.has(SG_TRANSLATION_PATH))
+	assert_false(translations.has(BOOT_TRANSLATION_PATH))
+
+
+func test_retired_boot_scene_script_and_strings_are_removed() -> void:
+	for path: String in RETIRED_BOOT_PATHS:
+		assert_false(FileAccess.file_exists(path), "retired boot path still exists: " + path)
+	var translations: PackedStringArray = ProjectSettings.get_setting(
+		"internationalization/locale/translations"
+	)
+	for entry: String in translations:
+		assert_false(entry.contains("boot_strings"), "boot translation still registered: " + entry)
 
 
 func _read_json(path: String) -> Dictionary:
