@@ -64,16 +64,19 @@
 - **Covers:** FR-1, FR-3, FR-7, AC-4, AC-7
 - **Touches:** `export_presets.cfg`, `project.godot`, `tests/**`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --export-release "Windows Desktop" build/windows/PocketWorkshop.exe && godot --headless --path . --export-debug "Android" build/android/PocketWorkshop-debug.apk`
-- **Status:** pending
+- **Status:** verified
+- **Result:** Windows release exe (`build/windows/PocketWorkshop.exe`, 104,724,648 B) and Android debug APK (`build/android/PocketWorkshop-debug.apk`, 78,181,797 B) export and boot the foundation card; package `com.mansyar.pocketworkshop`, minSdk 29, arm64-v8a, landscape immersive; 36/36 tests at 100% lines / 100% branches; primary gate and both exports exit 0.
+- **Checkpoint:** `cc9d7fa` — `chore(foundation): add Windows release and Android debug export presets and builds`
+- **Evidence:** `verification/phase-3.md`
 
-- [ ] **P3.T1: Configure and verify the Windows Desktop release preset** — covers: FR-7
-  - [ ] **P3.T1.1: Create the Windows preset** (x86_64, product name `Pocket Workshop`, original icon, output `build/windows/PocketWorkshop.exe`) and test export.
-  - [ ] **P3.T1.2: Launch the exported executable** and capture boot visual evidence.
-- [ ] **P3.T2: Configure and verify the Android debug preset** — covers: FR-1, FR-3, FR-7, AC-4
-  - [ ] **P3.T2.1: Create the Android preset** with ID `com.mansyar.pocketworkshop`, min SDK 29, arm64-v8a, landscape, immersive mode, original icon, and debug keystore handling; export `build/android/PocketWorkshop-debug.apk`.
-  - [ ] **P3.T2.2: Inspect APK configuration and boot the app** on an emulator or device if available; capture landscape screenshot evidence, or record a partial with the documented manual exception.
-- [ ] **P3.T3: Add export-preset contract tests and verify the gate** — covers: AC-7
-  - [ ] **P3.T3.1: Add tests that assert preset values and output paths**, run the Phase 3 gate and exports, and confirm build outputs remain ignored.
+- [x] **P3.T1: Configure and verify the Windows Desktop release preset** — covers: FR-7
+  - [x] **P3.T1.1: Create the Windows preset** (x86_64, product name `Pocket Workshop`, original icon, output `build/windows/PocketWorkshop.exe`) and test export.
+  - [x] **P3.T1.2: Launch the exported executable** and capture boot visual evidence.
+- [x] **P3.T2: Configure and verify the Android debug preset** — covers: FR-1, FR-3, FR-7, AC-4
+  - [x] **P3.T2.1: Create the Android preset** with ID `com.mansyar.pocketworkshop`, min SDK 29, arm64-v8a, landscape, immersive mode, original icon, and debug keystore handling; export `build/android/PocketWorkshop-debug.apk`.
+  - [x] **P3.T2.2: Inspect APK configuration and boot the app** on an emulator or device if available; capture landscape screenshot evidence, or record a partial with the documented manual exception.
+- [x] **P3.T3: Add export-preset contract tests and verify the gate** — covers: AC-7
+  - [x] **P3.T3.1: Add tests that assert preset values and output paths**, run the Phase 3 gate and exports, and confirm build outputs remain ignored.
 
 ## Phase 4: Repository documentation and licensing
 
