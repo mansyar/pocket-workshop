@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "fixture_locked",
+  "title_key": "CARD_FIXTURE_LOCKED_TITLE",
+  "goal_key": "CARD_FIXTURE_LOCKED_GOAL",
+  "hint": {
+    "text_key": "CARD_FIXTURE_LOCKED_HINT",
+    "icon": "hint.straight"
+  },
+  "postcard_id": "postcard_fixture_locked",
+  "board": {
+    "width": 3,
+    "height": 1,
+    "blocked": [],
+    "sources": [
+      { "id": "src_water", "x": 0, "y": 0, "channel": "water", "sides": ["east"] }
+    ],
+    "flowers": [
+      { "id": "flower_target", "x": 2, "y": 0, "required_channels": ["water"] }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 0,
+        "type": "straight",
+        "rotation": 1,
+        "locked": true,
+        "state": {}
+      }
+    ]
+  },
+  "allowed_tiles": ["straight"],
+  "bloom_targets": ["flower_target"],
+  "max_tiles": 0,
+  "max_ticks": 32
+}
