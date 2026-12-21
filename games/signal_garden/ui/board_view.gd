@@ -493,7 +493,9 @@ func clear_nudge() -> void:
 
 
 func apply_tick_events(events: Array) -> void:
+	_active_gates.clear()
 	if events.is_empty():
+		queue_redraw()
 		return
 	if _reduced_motion:
 		# Reduced Motion shows one discrete tick at a time without moving layers.
@@ -523,13 +525,12 @@ func apply_run_result(result: Sim.RunResult) -> void:
 	_accumulated_by_cell.clear()
 	_bloomed_by_cell.clear()
 	_static_bloom_highlights.clear()
+	_flourishes.clear()
 	for flower: Sim.FlowerRunState in result.flowers:
 		_accumulated_by_cell[flower.cell] = flower.accumulated_channels
 		_bloomed_by_cell[flower.cell] = flower.bloomed
 		if flower.bloomed:
 			_static_bloom_highlights[flower.cell] = true
-		if _reduced_motion:
-			_flourishes.erase(flower.cell)
 	queue_redraw()
 
 
@@ -669,7 +670,8 @@ func _update_gate_from_emission(event: Sim.TraceEvent) -> void:
 		return
 	var control_side: int = Rules.control_port(tile.tile_type, tile.rotation)
 	var arrival_side: int = Sg.opposite(event.direction)
-	_active_gates[event.target_cell] = arrival_side == control_side
+	if arrival_side == control_side:
+		_active_gates[event.target_cell] = true
 
 
 func _add_emission_cue(event: Sim.TraceEvent) -> void:

@@ -24,7 +24,6 @@ const ALL_DEV: Array[String] = [DEV_01, DEV_02, DEV_03, DEV_04]
 const REQUIRED_NODES: Array[String] = [
 	"Background",
 	"CardsContent",
-	"BoardBackdrop",
 	"BoardView",
 	"BoardActionRow1",
 	"RotateButton",
@@ -251,6 +250,7 @@ func test_scene_loads_headlessly_with_required_nodes_theme_variations_sizes_and_
 		)
 	assert_eq(_button(scene, "GrowButton").theme_type_variation, "GrowButton")
 	assert_eq(_button(scene, "UndoButton").theme_type_variation, "IconButton")
+	assert_eq(_button(scene, "ContextButton").theme_type_variation, "IconButton")
 	assert_eq(_button(scene, "ResetButton").theme_type_variation, "IconButton")
 	assert_eq(_button(scene, "CardsTab").theme_type_variation, "TabButton")
 	assert_eq(_button(scene, "CompletionNextCardButton").theme_type_variation, "PrimaryButton")
@@ -263,13 +263,13 @@ func test_scene_loads_headlessly_with_required_nodes_theme_variations_sizes_and_
 	assert_eq(_label(scene, "TitleLabel").theme_type_variation, "HeadingLabel")
 	assert_eq(_label(scene, "GoalLabel").theme_type_variation, "BodyLabel")
 	assert_eq(_label(scene, "ProgressLabel").theme_type_variation, "SubtleLabel")
-	for panel_name: String in [
-		"BoardBackdrop", "HeaderPanel", "TrayPanel", "CompletionPanel", "SandboxPanel"
-	]:
-		assert_eq(
-			(_node(scene, panel_name) as Control).theme_type_variation,
-			"StorybookPanel" if panel_name == "BoardBackdrop" else panel_name
-		)
+	for panel_name: String in ["HeaderPanel", "TrayPanel", "CompletionPanel", "SandboxPanel"]:
+		assert_eq((_node(scene, panel_name) as Control).theme_type_variation, panel_name)
+	assert_null(scene.find_child("BoardBackdrop", true, false))
+	assert_eq(_button(scene, "GrowButton").get_parent(), _node(scene, "ActionRow"))
+	assert_eq(_button(scene, "UndoButton").get_parent(), _node(scene, "ActionRow"))
+	assert_eq(_button(scene, "ContextButton").get_parent(), _node(scene, "StatusRow"))
+	assert_null((_node(scene, "ActionRow") as Node).find_child("ContextButton", true, false))
 	# Buttons meet minimum hit targets; Grow meets the larger target.
 	var seen_buttons: Array[Button] = []
 	for button: Button in scene.find_children("*", "Button", true, false):
@@ -297,7 +297,6 @@ func test_scene_loads_headlessly_with_required_nodes_theme_variations_sizes_and_
 		assert_eq(atlas.get_meta("source_path"), SceneScript.tile_icon_path(tile_type))
 	# Grid alignment and safe-margin layout for all placed top-level controls.
 	var grid_nodes: Dictionary = {
-		"BoardBackdrop": Vector2(16, 16),
 		"BoardView": Vector2(16, 16),
 		"BoardActionRow1": Vector2(16, 232),
 		"BoardActionRow2": Vector2(16, 288),
@@ -305,8 +304,8 @@ func test_scene_loads_headlessly_with_required_nodes_theme_variations_sizes_and_
 		"HeaderPanel": Vector2(248, 72),
 		"CompletionPanel": Vector2(248, 72),
 		"TrayPanel": Vector2(248, 184),
-		"ActionRow": Vector2(248, 248),
-		"StatusRow": Vector2(248, 304),
+		"ActionRow": Vector2(248, 240),
+		"StatusRow": Vector2(248, 296),
 		"SandboxPanel": Vector2(16, 72),
 		"SeedNotePanel": Vector2(144, 56),
 		"ErrorPanel": Vector2(120, 104),
@@ -661,7 +660,12 @@ func test_completion_banner_next_card_replay_and_gentle_validation_copy() -> voi
 	assert_eq(completion_note.get_visible_line_count(), completion_note.get_line_count())
 	assert_lte(completion_note.get_global_rect().end.x, completion.get_global_rect().end.x - 8.0)
 	assert_eq(grow.text, tr("SG_ACTION_GROW_AGAIN"))
-	assert_true(bool(view.get_render_snapshot()["flowers"][Vector2i(3, 1)]["bloomed"]))
+	var completed_flower: Dictionary = view.get_render_snapshot()["flowers"][Vector2i(3, 1)]
+	assert_true(bool(completed_flower["bloomed"]))
+	assert_false(view.has_flourish(Vector2i(3, 1)))
+	assert_eq(int(completed_flower["flourish_frame"]), -1)
+	assert_eq(int(completed_flower["glow_frame"]), -1)
+	assert_true((view.get_render_snapshot()["flourishes"] as Dictionary).is_empty())
 	assert_eq(_label(scene, "TickLabel").text, tr("SG_LABEL_TICK") % scene.controller.total_ticks())
 	# Replay clears transient state and starts a fresh run.
 	_press(scene, "GrowButton")
@@ -949,19 +953,24 @@ func test_keyboard_shortcuts_focus_order_and_equivalent_visible_buttons() -> voi
 	await wait_process_frame()
 	var view: SgBoardView = _node(scene, "BoardView") as SgBoardView
 	var timer: Timer = _timer(scene)
-	# Full focus chain linked with valid focus neighbors.
+	# Cards-layer focus chain links every visible, enabled control and clears hidden ones.
 	var focusable: Array[Button] = []
+	var linked_count: int = 0
 	for button: Button in scene.find_children("*", "Button", true, false):
 		if button.focus_mode == Control.FOCUS_ALL:
 			focusable.append(button)
 	assert_gte(focusable.size(), 12)
 	for button: Button in focusable:
+		if not button.is_visible_in_tree() or button.disabled:
+			continue
+		linked_count += 1
 		assert_ne(button.focus_next, NodePath(""), "focus_next: " + button.name)
 		assert_ne(button.focus_previous, NodePath(""), "focus_previous: " + button.name)
 		var next_node: Node = button.get_node_or_null(button.focus_next)
 		assert_not_null(next_node, "focus target exists: " + button.name)
 		var prev_node: Node = button.get_node_or_null(button.focus_previous)
 		assert_not_null(prev_node, "focus previous exists: " + button.name)
+	assert_gte(linked_count, 8)
 	# Space grows; Space again pauses; Space resumes.
 	_click_cell(scene, Vector2i(2, 1))
 	_press(scene, "ContextButton")
@@ -1016,6 +1025,100 @@ func test_keyboard_shortcuts_focus_order_and_equivalent_visible_buttons() -> voi
 	assert_false(scene.controller.is_playing())
 	assert_false(scene.controller.hint_open())
 	assert_true(scene.controller.is_sandbox_tab())
+
+
+func test_error_overlay_blocks_shortcuts_and_timer_advance() -> void:
+	var scene: SgPlayScene = _new_scene(["res://project.godot", DEV_01])
+	await wait_process_frame()
+	assert_true((_node(scene, "ErrorOverlay") as Control).visible)
+	assert_eq(scene.controller.current_card_index(), 0)
+	_click_cell(scene, Vector2i(2, 1))
+	_press(scene, "ContextButton")
+	assert_true(scene.controller.board().get_tile(Vector2i(2, 1)).valve_open)
+	var timer: Timer = _timer(scene)
+	var tiles_before: Array = scene.controller.board().get_tile_cells()
+	var status_before: String = _label(scene, "StatusLabel").text
+	var undo_before: int = scene.controller.undo_depth()
+	assert_false(scene.controller.is_playing())
+	assert_true(timer.is_stopped())
+	scene._unhandled_key_input(_key_event(KEY_SPACE))
+	assert_false(scene.controller.is_playing())
+	assert_true(timer.is_stopped())
+	scene._dispatch_keyboard_shortcut_for_test(KEY_SPACE)
+	assert_false(scene.controller.is_playing())
+	scene._unhandled_key_input(_key_event(KEY_Z, true, false, false))
+	assert_eq(scene.controller.undo_depth(), undo_before)
+	assert_true(scene.controller.board().get_tile(Vector2i(2, 1)).valve_open)
+	assert_eq(scene.controller.board().get_tile_cells(), tiles_before)
+	scene._dispatch_keyboard_shortcut_for_test(KEY_Z, true, false, false)
+	assert_eq(scene.controller.undo_depth(), undo_before)
+	assert_eq(scene.controller.board().get_tile_cells(), tiles_before)
+	scene._unhandled_key_input(_key_event(KEY_H))
+	assert_false(scene.controller.hint_open())
+	assert_false((_node(scene, "SeedNoteOverlay") as Control).visible)
+	scene._dispatch_keyboard_shortcut_for_test(KEY_H)
+	assert_false(scene.controller.hint_open())
+	assert_false((_node(scene, "SeedNoteOverlay") as Control).visible)
+	assert_eq(_label(scene, "StatusLabel").text, status_before)
+	# A stale timer callback during the modal guard neither advances nor restarts playback.
+	var grow_result: SgPlayController.ActionResult = scene.controller.grow()
+	assert_true(grow_result.ok)
+	assert_true(scene.controller.is_playing())
+	var tick_before: int = scene.controller.current_tick()
+	scene._on_playback_timer_timeout()
+	assert_eq(scene.controller.current_tick(), tick_before)
+	assert_true(timer.is_stopped())
+	assert_true((_node(scene, "ErrorOverlay") as Control).visible)
+
+
+func test_focus_neighbors_are_scoped_to_visible_active_layer() -> void:
+	var scene: SgPlayScene = _new_scene([DEV_01])
+	await wait_process_frame()
+	var cards_chain: Array[Control] = scene._focus_chain()
+	assert_true(cards_chain.has(_button(scene, "GrowButton")))
+	assert_true(cards_chain.has(_button(scene, "CardsTab")))
+	assert_false(cards_chain.has(_button(scene, "SeedCloseButton")))
+	assert_false(cards_chain.has(_button(scene, "ErrorContinueButton")))
+	assert_false(cards_chain.has(_button(scene, "ReturnToCardsButton")))
+	_assert_focus_neighbors_visible(scene)
+	_assert_focus_traversal_stays_visible(cards_chain)
+	# Sandbox layer exposes only tabs and the Sandbox panel controls.
+	_press(scene, "SandboxTab")
+	await wait_process_frame()
+	assert_true(scene.controller.is_sandbox_tab())
+	var sandbox_chain: Array[Control] = scene._focus_chain()
+	assert_eq(sandbox_chain.size(), 3)
+	assert_true(sandbox_chain.has(_button(scene, "CardsTab")))
+	assert_true(sandbox_chain.has(_button(scene, "SandboxTab")))
+	assert_true(sandbox_chain.has(_button(scene, "ReturnToCardsButton")))
+	assert_false(sandbox_chain.has(_button(scene, "GrowButton")))
+	assert_false(sandbox_chain.has(_button(scene, "RotateButton")))
+	_assert_focus_neighbors_visible(scene)
+	_assert_focus_traversal_stays_visible(sandbox_chain)
+	_press(scene, "ReturnToCardsButton")
+	await wait_process_frame()
+	# Seed Note modal layer exposes only its close control.
+	_press(scene, "HintButton")
+	await wait_process_frame()
+	assert_true(scene.controller.hint_open())
+	var seed_chain: Array[Control] = scene._focus_chain()
+	assert_eq(seed_chain.size(), 1)
+	assert_eq(seed_chain[0], _button(scene, "SeedCloseButton"))
+	_assert_focus_neighbors_visible(scene)
+	_assert_focus_traversal_stays_visible(seed_chain)
+	_press(scene, "SeedCloseButton")
+	await wait_process_frame()
+	assert_false(scene.controller.hint_open())
+	assert_true(scene._focus_chain().has(_button(scene, "GrowButton")))
+	# Error modal layer exposes only Continue when a fallback valid card exists.
+	var error_scene: SgPlayScene = _new_scene(["res://project.godot", DEV_01])
+	await wait_process_frame()
+	assert_true((_node(error_scene, "ErrorOverlay") as Control).visible)
+	var error_chain: Array[Control] = error_scene._focus_chain()
+	assert_eq(error_chain.size(), 1)
+	assert_eq(error_chain[0], _button(error_scene, "ErrorContinueButton"))
+	_assert_focus_neighbors_visible(error_scene)
+	_assert_focus_traversal_stays_visible(error_chain)
 
 
 func test_timer_timeout_applies_tick_events_and_stops_on_completion_and_guards() -> void:
@@ -1171,13 +1274,16 @@ func test_action_row_fits_longest_labels_and_tabs_mark_active_without_colour() -
 	assert_true(_button(scene, "ContextButton").visible)
 	assert_eq(_button(scene, "ContextButton").text, tr("SG_ACTION_SWITCH_FILTER"))
 	_assert_action_row_fits(scene)
+	_assert_status_row_fits(scene)
 	_press(scene, "ContextButton")
 	_click_cell(scene, Vector2i(3, 1))
 	assert_eq(_button(scene, "ContextButton").text, tr("SG_ACTION_OPEN_VALVE"))
 	_assert_action_row_fits(scene)
+	_assert_status_row_fits(scene)
 	_press(scene, "ContextButton")
 	assert_eq(_button(scene, "ContextButton").text, tr("SG_ACTION_CLOSE_VALVE"))
 	_assert_action_row_fits(scene)
+	_assert_status_row_fits(scene)
 	_click_cell(scene, Vector2i(4, 0))
 	var guard: int = 0
 	while guard < 4 and not scene.controller.completion_visible():
@@ -1191,13 +1297,20 @@ func test_action_row_fits_longest_labels_and_tabs_mark_active_without_colour() -
 			_press(scene, "RotateButton")
 		guard += 1
 	assert_true(scene.controller.completion_visible())
-	# Longest action combination: Grow again + Undo + Switch filter on the completed card.
+	# Longest action combination: Grow again + Undo in ActionRow; Switch filter in StatusRow.
 	_click_cell(scene, Vector2i(2, 0))
 	await wait_process_frame()
 	assert_eq(_button(scene, "GrowButton").text, tr("SG_ACTION_GROW_AGAIN"))
 	assert_eq(_button(scene, "ContextButton").text, tr("SG_ACTION_SWITCH_FILTER"))
 	assert_true(_button(scene, "UndoButton").visible)
+	var action_row: Node = _node(scene, "ActionRow")
+	assert_eq(action_row.get_child_count(), 2)
+	assert_true(_button(scene, "GrowButton").get_parent() == action_row)
+	assert_true(_button(scene, "UndoButton").get_parent() == action_row)
+	assert_true(_button(scene, "ContextButton").get_parent() == _node(scene, "StatusRow"))
+	assert_true(_button(scene, "ContextButton").visible)
 	_assert_action_row_fits(scene)
+	_assert_status_row_fits(scene)
 	var row: Control = _node(scene, "ActionRow") as Control
 	assert_lte(row.get_global_rect().end.x, 624.0)
 	var completion: PanelContainer = _node(scene, "CompletionPanel") as PanelContainer
@@ -1243,6 +1356,7 @@ func _assert_action_row_fits(scene: SgPlayScene) -> void:
 	var row_rect: Rect2 = row.get_global_rect()
 	assert_lte(row_rect.end.x, 624.0)
 	var visible_count: int = 0
+	var used_right: float = row_rect.position.x
 	for child: Node in row.get_children():
 		var button: Button = child as Button
 		if button == null or not button.visible:
@@ -1254,4 +1368,103 @@ func _assert_action_row_fits(scene: SgPlayScene) -> void:
 		assert_gte(rect.position.x, row_rect.position.x - 0.5, button.name)
 		assert_lte(rect.end.x, row_rect.end.x + 0.5, button.name)
 		assert_lte(rect.end.x, 624.0 + 0.5, button.name)
+		used_right = maxf(used_right, rect.end.x)
 	assert_gte(visible_count, 2)
+	assert_gte(row_rect.end.x - used_right, 100.0, "ActionRow localization slack")
+
+
+func _assert_status_row_fits(scene: SgPlayScene) -> void:
+	var row: Control = _node(scene, "StatusRow") as Control
+	var row_rect: Rect2 = row.get_global_rect()
+	assert_lte(row_rect.end.x, 624.0)
+	assert_lte(row_rect.end.y, 344.0)
+	for child: Node in row.get_children():
+		var control: Control = child as Control
+		if control == null or not control.visible:
+			continue
+		var rect: Rect2 = control.get_global_rect()
+		if control is Button:
+			assert_gte(rect.size.x, 44.0, control.name)
+			assert_gte(rect.size.y, 44.0, control.name)
+		assert_gte(rect.position.x, row_rect.position.x - 0.5, control.name)
+		assert_lte(rect.end.x, row_rect.end.x + 0.5, control.name)
+		assert_gte(rect.position.y, row_rect.position.y - 0.5, control.name)
+		assert_lte(rect.end.y, row_rect.end.y + 0.5, control.name)
+		var label: Label = control as Label
+		if label != null:
+			assert_lte(label.get_line_count(), 2, "StatusLabel max lines")
+			assert_eq(
+				label.get_visible_line_count(), label.get_line_count(), "StatusLabel clipped copy"
+			)
+
+
+func _all_scene_buttons(scene: SgPlayScene) -> Array[Button]:
+	var buttons: Array[Button] = []
+	for button: Button in scene.find_children("*", "Button", true, false):
+		buttons.append(button)
+	return buttons
+
+
+func _assert_focus_neighbors_visible(scene: SgPlayScene) -> void:
+	var chain: Array[Control] = scene._focus_chain()
+	assert_gte(chain.size(), 1)
+	var chain_set: Dictionary = {}
+	for control: Control in chain:
+		chain_set[control] = true
+		assert_true(control.is_visible_in_tree(), "chain visible: " + control.name)
+		var button: BaseButton = control as BaseButton
+		if button != null:
+			assert_false(button.disabled, "chain enabled: " + control.name)
+	var properties: Array[String] = [
+		"focus_next",
+		"focus_previous",
+		"focus_neighbor_right",
+		"focus_neighbor_left",
+		"focus_neighbor_bottom",
+		"focus_neighbor_top",
+	]
+	for button: Button in _all_scene_buttons(scene):
+		for property: String in properties:
+			var path: NodePath = button.get(property) as NodePath
+			if path == NodePath(""):
+				continue
+			var target: Node = button.get_node_or_null(path)
+			assert_not_null(target, property + " target exists: " + button.name)
+			var target_control: Control = target as Control
+			assert_not_null(target_control, property + " target is Control: " + button.name)
+			assert_true(
+				chain_set.has(target_control),
+				property + " stays in active layer: " + button.name + " -> " + target_control.name
+			)
+			assert_true(target_control.is_visible_in_tree(), property + " target visible")
+			var target_button: BaseButton = target_control as BaseButton
+			if target_button != null:
+				assert_false(target_button.disabled, property + " target enabled")
+
+
+func _assert_focus_traversal_stays_visible(chain: Array[Control]) -> void:
+	if chain.is_empty():
+		return
+	var chain_set: Dictionary = {}
+	for control: Control in chain:
+		chain_set[control] = true
+	for start: Control in chain:
+		var current: Control = start
+		var visited: Dictionary = {}
+		for step: int in range(chain.size()):
+			assert_true(current.is_visible_in_tree(), "focus traversal visible: " + current.name)
+			assert_true(chain_set.has(current), "focus traversal in layer: " + current.name)
+			assert_false(visited.has(current), "focus traversal cycle unique: " + current.name)
+			visited[current] = true
+			var next_node: Node = current.get_node_or_null(current.focus_next)
+			assert_not_null(next_node, "focus next target: " + current.name)
+			current = next_node as Control
+		assert_eq(current, start, "focus cycle returns to start")
+		var right: Control = start
+		for step: int in range(chain.size()):
+			assert_true(right.is_visible_in_tree(), "right traversal visible: " + right.name)
+			assert_true(chain_set.has(right), "right traversal in layer: " + right.name)
+			var right_node: Node = right.get_node_or_null(right.focus_neighbor_right)
+			assert_not_null(right_node, "right target: " + right.name)
+			right = right_node as Control
+		assert_eq(right, start, "right cycle returns to start")

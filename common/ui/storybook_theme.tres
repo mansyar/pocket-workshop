@@ -125,7 +125,7 @@ texture_margin_bottom = 20.0
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_1ckpk"]
 content_margin_left = 46.0
 content_margin_top = 10.0
-content_margin_right = 8.0
+content_margin_right = 16.0
 content_margin_bottom = 12.0
 texture = ExtResource("8_yjruw")
 texture_margin_left = 35.0
@@ -136,7 +136,7 @@ texture_margin_bottom = 8.0
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_a143b"]
 content_margin_left = 46.0
 content_margin_top = 10.0
-content_margin_right = 8.0
+content_margin_right = 16.0
 content_margin_bottom = 12.0
 texture = ExtResource("9_1ckpk")
 texture_margin_left = 35.0
@@ -147,7 +147,7 @@ texture_margin_bottom = 8.0
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_a8ioh"]
 content_margin_left = 46.0
 content_margin_top = 10.0
-content_margin_right = 8.0
+content_margin_right = 16.0
 content_margin_bottom = 12.0
 texture = ExtResource("10_a143b")
 texture_margin_left = 35.0
@@ -158,7 +158,7 @@ texture_margin_bottom = 8.0
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_s00y0"]
 content_margin_left = 46.0
 content_margin_top = 10.0
-content_margin_right = 8.0
+content_margin_right = 16.0
 content_margin_bottom = 12.0
 texture = ExtResource("11_a8ioh")
 texture_margin_left = 35.0
@@ -169,7 +169,7 @@ texture_margin_bottom = 8.0
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_depaq"]
 content_margin_left = 46.0
 content_margin_top = 10.0
-content_margin_right = 8.0
+content_margin_right = 16.0
 content_margin_bottom = 12.0
 texture = ExtResource("12_s00y0")
 texture_margin_left = 35.0
@@ -180,7 +180,7 @@ texture_margin_bottom = 8.0
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pvlrb"]
 content_margin_left = 46.0
 content_margin_top = 10.0
-content_margin_right = 8.0
+content_margin_right = 16.0
 content_margin_bottom = 12.0
 texture = ExtResource("11_a8ioh")
 texture_margin_left = 35.0
@@ -718,9 +718,9 @@ texture_margin_bottom = 14.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_2a2vn"]
 content_margin_left = 8.0
-content_margin_top = 8.0
+content_margin_top = 6.0
 content_margin_right = 8.0
-content_margin_bottom = 8.0
+content_margin_bottom = 6.0
 texture = ExtResource("32_nlp2b")
 texture_margin_left = 14.0
 texture_margin_top = 14.0

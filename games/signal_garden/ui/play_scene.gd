@@ -209,14 +209,6 @@ func _build_interface() -> void:
 
 
 func _build_board_area() -> void:
-	var backdrop: Panel = Panel.new()
-	backdrop.name = "BoardBackdrop"
-	backdrop.theme_type_variation = "StorybookPanel"
-	backdrop.position = Vector2(16, 16)
-	backdrop.size = Vector2(208, 208)
-	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cards_content.add_child(backdrop)
-
 	_board_view = SgBoardViewScript.new()
 	_board_view.name = "BoardView"
 	_board_view.position = Vector2(16, 16)
@@ -303,7 +295,7 @@ func _build_tray_panel() -> void:
 	_tray_panel.name = "TrayPanel"
 	_tray_panel.theme_type_variation = "TrayPanel"
 	_tray_panel.position = Vector2(248, 184)
-	_tray_panel.size = Vector2(376, 64)
+	_tray_panel.size = Vector2(376, 56)
 	_cards_content.add_child(_tray_panel)
 	_tray_row = HBoxContainer.new()
 	_tray_row.name = "TrayRow"
@@ -315,7 +307,7 @@ func _build_tray_panel() -> void:
 func _build_action_row() -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.name = "ActionRow"
-	row.position = Vector2(248, 248)
+	row.position = Vector2(248, 240)
 	row.size = Vector2(376, 54)
 	row.add_theme_constant_override("separation", 2)
 	_cards_content.add_child(row)
@@ -323,27 +315,28 @@ func _build_action_row() -> void:
 	_grow_button.custom_minimum_size = Vector2(64, 44)
 	_undo_button = _make_button("UndoButton", "IconButton", "")
 	_undo_button.custom_minimum_size = Vector2(44, 44)
-	_context_button = _make_button("ContextButton", "IconButton", "")
-	_context_button.custom_minimum_size = Vector2(44, 44)
 	row.add_child(_grow_button)
 	row.add_child(_undo_button)
-	row.add_child(_context_button)
 
 
 func _build_status_row() -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.name = "StatusRow"
-	row.position = Vector2(248, 304)
-	row.size = Vector2(376, 40)
-	row.add_theme_constant_override("separation", 6)
+	row.position = Vector2(248, 296)
+	row.size = Vector2(376, 44)
+	row.add_theme_constant_override("separation", 4)
 	_cards_content.add_child(row)
 	_status_label = _make_label("StatusLabel", "BodyLabel")
 	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status_label.custom_minimum_size = Vector2(240, 40)
+	_status_label.custom_minimum_size = Vector2(120, 40)
 	_status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_status_label.max_lines_visible = 2
 	row.add_child(_status_label)
+	_context_button = _make_button("ContextButton", "IconButton", "")
+	_context_button.custom_minimum_size = Vector2(44, 44)
+	_context_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_context_button)
 	var side: VBoxContainer = VBoxContainer.new()
 	side.name = "SideInfo"
 	side.add_theme_constant_override("separation", 0)
@@ -942,8 +935,8 @@ func _refresh_timer(sandbox: bool, hint_visible: bool, error_visible: bool) -> v
 # ---------------------------------------------------------------------------
 
 
-func _focus_chain() -> Array[Control]:
-	var chain: Array[Control] = [
+func _all_focus_controls() -> Array[Control]:
+	var controls: Array[Control] = [
 		_cards_tab,
 		_sandbox_tab,
 		_prev_button,
@@ -963,13 +956,69 @@ func _focus_chain() -> Array[Control]:
 	for tile_type: int in _tray_buttons.keys():
 		var button: Button = _tray_buttons[tile_type]
 		if is_instance_valid(button):
-			chain.append(button)
+			controls.append(button)
+	return controls
+
+
+func _is_focusable(control: Control) -> bool:
+	if control == null or not is_instance_valid(control):
+		return false
+	if not control.is_visible_in_tree():
+		return false
+	if control.focus_mode == Control.FOCUS_NONE:
+		return false
+	var button: BaseButton = control as BaseButton
+	if button != null and button.disabled:
+		return false
+	return true
+
+
+func _focus_chain() -> Array[Control]:
+	var candidates: Array[Control] = []
+	if _error_overlay != null and _error_overlay.visible:
+		candidates = [_error_continue_button]
+	elif _seed_overlay != null and _seed_overlay.visible:
+		candidates = [_seed_close_button]
+	elif controller != null and controller.is_sandbox_tab():
+		candidates = [_cards_tab, _sandbox_tab, _return_to_cards_button]
+	else:
+		candidates = [
+			_cards_tab,
+			_sandbox_tab,
+			_prev_button,
+			_next_button,
+			_rotate_button,
+			_remove_button,
+			_hint_button,
+			_reset_button,
+			_grow_button,
+			_undo_button,
+			_context_button,
+			_next_card_button,
+		]
+		for tile_type: int in _tray_buttons.keys():
+			var button: Button = _tray_buttons[tile_type]
+			if is_instance_valid(button):
+				candidates.append(button)
+	var chain: Array[Control] = []
+	for control: Control in candidates:
+		if _is_focusable(control):
+			chain.append(control)
 	return chain
 
 
 func _wire_focus_neighbors() -> void:
 	if not is_inside_tree():
 		return
+	for control: Control in _all_focus_controls():
+		if not is_instance_valid(control):
+			continue
+		control.focus_next = NodePath("")
+		control.focus_previous = NodePath("")
+		control.focus_neighbor_right = NodePath("")
+		control.focus_neighbor_left = NodePath("")
+		control.focus_neighbor_bottom = NodePath("")
+		control.focus_neighbor_top = NodePath("")
 	var chain: Array[Control] = _focus_chain()
 	var count: int = chain.size()
 	if count == 0:
@@ -990,6 +1039,8 @@ func _wire_focus_neighbors() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if controller == null:
+		return
+	if _error_overlay != null and _error_overlay.visible:
 		return
 	var key: InputEventKey = event as InputEventKey
 	if key == null or not key.pressed or key.echo:
@@ -1037,6 +1088,8 @@ func _dispatch_keyboard_shortcut_for_test(
 	keycode: int, ctrl_pressed: bool = false, shift_pressed: bool = false, alt_pressed: bool = false
 ) -> void:
 	if controller == null:
+		return
+	if _error_overlay != null and _error_overlay.visible:
 		return
 	var action: int = controller.map_shortcut(keycode, ctrl_pressed, shift_pressed, alt_pressed)
 	if action == SgPlayControllerScript.ShortcutAction.NONE:
@@ -1276,7 +1329,12 @@ func _on_playback_timer_timeout() -> void:
 		if _playback_timer != null:
 			_playback_timer.stop()
 		return
-	if controller.is_sandbox_tab() or controller.hint_open() or not controller.is_playing():
+	if (
+		controller.is_sandbox_tab()
+		or controller.hint_open()
+		or not controller.is_playing()
+		or (_error_overlay != null and _error_overlay.visible)
+	):
 		if _playback_timer != null:
 			_playback_timer.stop()
 		refresh_view()

@@ -503,18 +503,90 @@ func test_gate_activation_from_control_side_emission() -> void:
 	gate = view.get_render_snapshot()["tiles"][gate_cell]
 	assert_true(bool(gate["gate_active"]))
 	assert_eq(int(gate["frame"]), 1)
-	var wrong_emission: SgSimulation.TraceEvent = _event(
-		Sim.EVENT_EMISSION,
-		gate_cell,
-		Vector2i(4, 1),
-		gate_cell,
-		Sg.CHANNEL_WATER,
-		Sg.Direction.EAST
+	var signal_direction: int = control_side
+	assert_ne(Sg.opposite(signal_direction), control_side)
+	var signal_side_emission: SgSimulation.TraceEvent = _event(
+		Sim.EVENT_EMISSION, gate_cell, gate_cell, gate_cell, Sg.CHANNEL_WATER, signal_direction
 	)
-	view.apply_tick_events([wrong_emission])
+	# A signal-side emission later in the same tick never overwrites an active gate.
+	view.apply_tick_events([emission, signal_side_emission])
+	gate = view.get_render_snapshot()["tiles"][gate_cell]
+	assert_true(bool(gate["gate_active"]))
+	assert_eq(int(gate["frame"]), 1)
+	# A later tick without a control-side emission clears the active gate.
+	view.apply_tick_events([signal_side_emission])
 	gate = view.get_render_snapshot()["tiles"][gate_cell]
 	assert_false(bool(gate["gate_active"]))
 	assert_eq(int(gate["frame"]), 0)
+	view.apply_tick_events([emission])
+	gate = view.get_render_snapshot()["tiles"][gate_cell]
+	assert_true(bool(gate["gate_active"]))
+	assert_eq(int(gate["frame"]), 1)
+	# Even an empty tick clears the per-tick gate highlight.
+	view.apply_tick_events([])
+	gate = view.get_render_snapshot()["tiles"][gate_cell]
+	assert_false(bool(gate["gate_active"]))
+	assert_eq(int(gate["frame"]), 0)
+
+
+func test_terminal_completion_clears_bloom_flourish_to_settled_bloomed_sprite() -> void:
+	var view: SgBoardView = _view()
+	view.set_board(_board_for(DEV_01))
+	var flower_cell := Vector2i(3, 1)
+	var reception: SgSimulation.TraceEvent = _event(
+		Sim.EVENT_FLOWER_RECEPTION,
+		flower_cell,
+		Vector2i(2, 1),
+		flower_cell,
+		Sg.CHANNEL_WATER,
+		Sg.Direction.EAST,
+		"",
+		Sg.CHANNEL_WATER
+	)
+	var bloom: SgSimulation.TraceEvent = _event(
+		Sim.EVENT_FLOWER_BLOOM,
+		flower_cell,
+		flower_cell,
+		flower_cell,
+		Sg.CHANNEL_WATER,
+		Sg.Direction.EAST,
+		"",
+		Sg.CHANNEL_WATER
+	)
+	view.apply_tick_events([reception, bloom])
+	assert_true(view.has_flourish(flower_cell))
+	assert_eq(view.get_flourish_frame(flower_cell), 0)
+	# A later non-terminal tick keeps the ground-up flourish playing.
+	view.apply_tick_events([reception])
+	assert_true(view.has_flourish(flower_cell))
+	view.advance_visual_time(BoardViewScript.FLOURISH_FRAME_DURATION)
+	assert_eq(view.get_flourish_frame(flower_cell), 1)
+	var result: SgSimulation.RunResult = Sim.RunResult.new()
+	var bloomed_state: SgSimulation.FlowerRunState = Sim.FlowerRunState.new()
+	bloomed_state.id = "flower_sprout"
+	bloomed_state.cell = flower_cell
+	bloomed_state.required_channels = Sg.CHANNEL_WATER
+	bloomed_state.accumulated_channels = Sg.CHANNEL_WATER
+	bloomed_state.bloomed = true
+	result.flowers = [bloomed_state] as Array[Sim.FlowerRunState]
+	view.apply_run_result(result)
+	assert_false(view.has_flourish(flower_cell))
+	var snapshot: Dictionary = view.get_render_snapshot()
+	var flower: Dictionary = snapshot["flowers"][flower_cell]
+	assert_true(bool(flower["bloomed"]))
+	assert_eq(int(flower["flourish_frame"]), -1)
+	assert_eq(int(flower["glow_frame"]), -1)
+	assert_true((snapshot["flourishes"] as Dictionary).is_empty())
+	# Reduced Motion never starts a flourish and still settles directly to bloomed art.
+	var reduced_view: SgBoardView = _view()
+	reduced_view.set_board(_board_for(DEV_01))
+	reduced_view.set_reduced_motion(true)
+	reduced_view.apply_tick_events([reception, bloom])
+	assert_false(reduced_view.has_flourish(flower_cell))
+	var reduced_flower: Dictionary = reduced_view.get_render_snapshot()["flowers"][flower_cell]
+	assert_true(bool(reduced_flower["bloomed"]))
+	assert_eq(int(reduced_flower["flourish_frame"]), -1)
+	assert_eq(int(reduced_flower["glow_frame"]), -1)
 
 
 func test_reduced_motion_uses_discrete_static_markers_without_flourish_or_glow() -> void:
