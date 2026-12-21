@@ -6,6 +6,10 @@ extends RefCounted
 ## undo/reset, Grow playback, hint, and in-memory accessibility flags.
 ## No scene tree, timers, input singletons, RNG, writes, or Engine side effects.
 
+signal card_completed(card_id: String, postcard_id: String)
+signal card_changed(card_id: String)
+signal tab_changed(tab: int)
+
 enum Tab { CARDS, SANDBOX }
 enum SelectionKind { NONE, TRAY, BOARD }
 enum PlaybackStatus { IDLE, PLAYING, PAUSED, COMPLETED }
@@ -92,6 +96,7 @@ const KEY_STATUS_LAYOUT_CHANGED: String = "SG_STATUS_LAYOUT_CHANGED"
 const KEY_STATUS_NOT_READY: String = "SG_STATUS_NOT_READY"
 const KEY_COMPLETION_TITLE: String = "SG_COMPLETION_TITLE"
 const KEY_COMPLETION_NOTE: String = "SG_COMPLETION_NOTE"
+const KEY_COMPLETION_POSTCARD_SAVED: String = "SG_COMPLETION_POSTCARD_SAVED"
 const KEY_HINT_TITLE: String = "SG_HINT_TITLE"
 const KEY_HINT_ICON_LABEL: String = "SG_HINT_ICON_LABEL"
 const KEY_ACCESS_TITLE: String = "SG_ACCESS_TITLE"
@@ -100,6 +105,7 @@ const KEY_ACCESS_SIGNAL_LABELS: String = "SG_ACCESS_SIGNAL_LABELS"
 const KEY_LOAD_ERROR_CARD: String = "SG_LOAD_ERROR_CARD"
 const KEY_LOAD_ERROR_BOARD: String = "SG_LOAD_ERROR_BOARD"
 const KEY_LOAD_ERROR_NO_CARDS: String = "SG_LOAD_ERROR_NO_CARDS"
+const KEY_LOAD_ERROR_MULTIPLE: String = "SG_LOAD_ERROR_MULTIPLE"
 const KEY_RESULT_PLAYBACK_ACTIVE: String = "SG_RESULT_PLAYBACK_ACTIVE"
 const KEY_RESULT_INVALID_TAB: String = "SG_RESULT_INVALID_TAB"
 const KEY_RESULT_NO_CARDS: String = "SG_RESULT_NO_CARDS"
@@ -249,6 +255,7 @@ var _validation_key: String = KEY_STATUS_READY
 var _hint_open: bool = false
 var _reduced_motion: bool = false
 var _signal_labels: bool = false
+var _completion_emitted: bool = false
 
 
 func _init(
@@ -359,6 +366,8 @@ func _activate_index(index: int) -> void:
 	_undo_stack.clear()
 	clear_selection()
 	_hint_open = false
+	if entry.card != null:
+		card_changed.emit(entry.card.id)
 
 
 func _record(result: ActionResult) -> ActionResult:
@@ -406,6 +415,17 @@ func current_card_path() -> String:
 	return card_path_at(_current_index)
 
 
+func card_index_by_id(card_id: String) -> int:
+	var wanted: String = card_id.strip_edges()
+	if wanted.is_empty():
+		return -1
+	for index: int in range(_entries.size()):
+		var entry: CardEntry = _entries[index]
+		if entry.card != null and entry.card.id == wanted:
+			return index
+	return -1
+
+
 func board() -> BoardState:
 	return _board
 
@@ -436,11 +456,24 @@ func empty_state_key() -> String:
 	return ""
 
 
+func load_error_message_key() -> String:
+	if _entries.is_empty():
+		return KEY_LOAD_ERROR_NO_CARDS
+	if _load_errors.size() > 1:
+		return KEY_LOAD_ERROR_MULTIPLE
+	if _active_load_error != null:
+		return _active_load_error.error_key
+	if not _load_errors.is_empty():
+		return _load_errors[0].error_key
+	return ""
+
+
 func last_result() -> ActionResult:
 	return _last_result
 
 
 func dismiss_load_error() -> void:
+	_load_errors.clear()
 	_active_load_error = null
 
 
@@ -452,6 +485,7 @@ func select_tab(tab: int) -> ActionResult:
 	if tab == Tab.SANDBOX:
 		stop_playback()
 	_tab = tab
+	tab_changed.emit(tab)
 	return _ok()
 
 
@@ -739,6 +773,7 @@ func stop_playback() -> void:
 	_run_result = null
 	_status_key = KEY_STATUS_READY
 	_validation_key = KEY_STATUS_READY
+	_completion_emitted = false
 
 
 func _is_playback_locked() -> bool:
@@ -881,6 +916,7 @@ func _start_fresh_run() -> ActionResult:
 	_playback_ticks.clear()
 	_playback_tick_index = 0
 	_playback_events.clear()
+	_completion_emitted = false
 	_validation = _run_validation(card)
 	_run_result = _validation.simulation
 	_validation_key = _validation_message_key(_validation)
@@ -890,6 +926,7 @@ func _start_fresh_run() -> ActionResult:
 	if _playback_ticks.is_empty():
 		_playback_status = PlaybackStatus.COMPLETED
 		_status_key = _validation_key
+		_maybe_emit_card_completed()
 	else:
 		_playback_status = PlaybackStatus.PLAYING
 		_status_key = KEY_STATUS_PLAYING
@@ -905,6 +942,7 @@ func advance_playback_tick() -> ActionResult:
 		_playback_events.clear()
 		_playback_status = PlaybackStatus.COMPLETED
 		_status_key = _validation_key
+		_maybe_emit_card_completed()
 		return _ok()
 	var trace: SgSimulation.TickTrace = _playback_ticks[_playback_tick_index]
 	_playback_events.clear()
@@ -914,7 +952,20 @@ func advance_playback_tick() -> ActionResult:
 	if _playback_tick_index >= _playback_ticks.size():
 		_playback_status = PlaybackStatus.COMPLETED
 		_status_key = _validation_key
+		_maybe_emit_card_completed()
 	return _ok()
+
+
+func _maybe_emit_card_completed() -> void:
+	if _completion_emitted:
+		return
+	if not completion_visible():
+		return
+	var card: SgCardDefinition.CardDefinition = current_card()
+	if card == null:
+		return
+	_completion_emitted = true
+	card_completed.emit(card.id, card.postcard_id)
 
 
 func current_tick() -> int:
@@ -979,6 +1030,10 @@ func completion_title_key() -> String:
 
 func completion_note_key() -> String:
 	return KEY_COMPLETION_NOTE
+
+
+func completion_postcard_saved_key() -> String:
+	return KEY_COMPLETION_POSTCARD_SAVED
 
 
 func _run_validation(card: SgCardDefinition.CardDefinition) -> CardValidator.ValidationResult:

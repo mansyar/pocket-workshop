@@ -489,8 +489,81 @@ func test_explicit_paths_skip_missing_and_malformed_cards() -> void:
 	assert_string_contains(controller.active_load_error().error_key, "SG_LOAD_ERROR")
 	controller.dismiss_load_error()
 	assert_null(controller.active_load_error())
-	assert_true(controller.has_load_errors())
+	assert_false(controller.has_load_errors())
+	assert_eq(controller.load_errors().size(), 0)
 	assert_eq(controller.last_result().code, SgPlayController.ResultCode.OK)
+
+
+func test_multiple_load_errors_share_combined_message_and_dismiss_together() -> void:
+	var paths: Array = [MISSING_CARD, FIXTURE_BASIC, MALFORMED_CARD, FIXTURE_CHANNELS]
+	var controller: SgPlayController = _controller(paths)
+	assert_true(controller.has_load_errors())
+	assert_eq(controller.load_errors().size(), 2)
+	assert_eq(controller.load_error_message_key(), "SG_LOAD_ERROR_MULTIPLE")
+	var combined: String = tr("SG_LOAD_ERROR_MULTIPLE") % 2
+	assert_true(combined.contains("2"))
+	assert_false(combined.to_lower().contains("error"))
+	controller.dismiss_load_error()
+	assert_false(controller.has_load_errors())
+	assert_eq(controller.load_errors().size(), 0)
+	assert_null(controller.active_load_error())
+	assert_eq(controller.load_error_message_key(), "")
+	assert_eq(controller.card_count(), 2)
+	var zero_cards: SgPlayController = _controller([MALFORMED_CARD, MISSING_CARD])
+	assert_true(zero_cards.has_load_errors())
+	assert_eq(zero_cards.load_error_message_key(), "SG_LOAD_ERROR_NO_CARDS")
+	zero_cards.dismiss_load_error()
+	assert_false(zero_cards.has_load_errors())
+
+
+func test_card_index_by_id_and_completion_signal_once_per_transition() -> void:
+	var controller: SgPlayController = _controller([FIXTURE_BASIC, FIXTURE_CHANNELS])
+	var completions: Array = []
+	controller.card_completed.connect(
+		func(card_id: String, postcard_id: String) -> void:
+			completions.append([card_id, postcard_id])
+	)
+	assert_eq(controller.card_index_by_id("fixture_basic"), 0)
+	assert_eq(controller.card_index_by_id(" fixture_channels "), 1)
+	assert_eq(controller.card_index_by_id("missing_card"), -1)
+	assert_eq(controller.card_index_by_id(""), -1)
+	assert_eq(controller.completion_postcard_saved_key(), "SG_COMPLETION_POSTCARD_SAVED")
+	_solve_fixture_basic(controller)
+	assert_true(controller.grow().ok)
+	_advance_until_completed(controller)
+	assert_true(controller.completion_visible())
+	assert_eq(completions.size(), 1)
+	assert_eq(completions[0][0], "fixture_basic")
+	assert_eq(completions[0][1], "postcard_fixture_basic")
+	# Replaying the solved card emits again only when a new run completes.
+	assert_true(controller.grow().ok)
+	_advance_until_completed(controller)
+	assert_eq(completions.size(), 2)
+	assert_eq(completions[1][0], "fixture_basic")
+	controller.stop_playback()
+	assert_false(controller.completion_visible())
+	# Zero-tick immediate completion emits once per transition too.
+	var custom: CardValidator.ValidationResult = CardValidator.ValidationResult.new()
+	custom.passed = true
+	custom.simulation = SgSimulation.RunResult.new()
+	var instant: SgPlayController = _controller(
+		[FIXTURE_BASIC],
+		func(
+			_card: SgCardDefinition.CardDefinition, _board: BoardState
+		) -> CardValidator.ValidationResult:
+			return custom
+	)
+	var instant_events: Array = []
+	instant.card_completed.connect(
+		func(card_id: String, postcard_id: String) -> void:
+			instant_events.append(card_id + ":" + postcard_id)
+	)
+	assert_true(instant.grow().ok)
+	assert_true(instant.completion_visible())
+	assert_eq(instant_events.size(), 1)
+	assert_eq(instant_events[0], "fixture_basic:postcard_fixture_basic")
+	assert_true(instant.grow().ok)
+	assert_eq(instant_events.size(), 2)
 
 
 func test_select_first_and_next_valid_card_recover_from_load_issues() -> void:
@@ -500,11 +573,13 @@ func test_select_first_and_next_valid_card_recover_from_load_issues() -> void:
 	assert_true(first.ok)
 	assert_eq(controller.current_card_index(), 0)
 	assert_null(controller.active_load_error())
+	assert_false(controller.has_load_errors())
 	var next: SgPlayController.ActionResult = controller.select_next_valid_card()
 	assert_true(next.ok)
 	assert_eq(controller.current_card_index(), 1)
 	assert_eq(controller.current_card().id, "fixture_channels")
 	assert_null(controller.active_load_error())
+	assert_false(controller.has_load_errors())
 	var wrapped: SgPlayController.ActionResult = controller.select_next_valid_card()
 	assert_true(wrapped.ok)
 	assert_eq(controller.current_card_index(), 0)
