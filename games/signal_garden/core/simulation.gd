@@ -33,11 +33,15 @@ const EVENT_TYPE_ORDER: Dictionary = {
 	EVENT_FLOWER_BLOOM: 3,
 }
 
-const PHASE_TWO_TYPES: Array[int] = [
+const ACCEPTED_TYPES: Array[int] = [
 	Sg.TileType.STRAIGHT,
 	Sg.TileType.ELBOW,
 	Sg.TileType.SPLITTER,
+	Sg.TileType.BRIDGE,
 	Sg.TileType.VALVE,
+	Sg.TileType.DELAY,
+	Sg.TileType.FILTER,
+	Sg.TileType.GATE,
 ]
 
 
@@ -145,6 +149,14 @@ class Pulse:
 	var origin_cell: Vector2i = Vector2i.ZERO
 
 
+class DelayedEmission:
+	extends RefCounted
+	var due_tick: int = 0
+	var cell: Vector2i = Vector2i.ZERO
+	var direction: int = Sg.NO_DIRECTION
+	var channel: int = Sg.CHANNEL_NONE
+
+
 class RunContext:
 	extends RefCounted
 	var width: int = 0
@@ -154,6 +166,7 @@ class RunContext:
 	var source_cells: Dictionary = {}
 	var flower_by_cell: Dictionary = {}
 	var result: RunResult = null
+	var pending_delays: Array[DelayedEmission] = []
 
 
 static func run(board: Variant, max_ticks: int = DEFAULT_MAX_TICKS) -> RunResult:
@@ -188,8 +201,10 @@ static func run(board: Variant, max_ticks: int = DEFAULT_MAX_TICKS) -> RunResult
 		var next_pulses: Array[Pulse] = []
 		if tick == 1:
 			_emit_sources(sources, events, next_pulses)
+		_emit_due_delays(ctx, tick, events, next_pulses)
 		var arrivals: Dictionary = {}
-		_deliver_pulses(ctx, in_flight, tick, events, arrivals)
+		var open_gates: Dictionary = _find_open_gates(ctx, in_flight)
+		_deliver_pulses(ctx, in_flight, tick, events, arrivals, open_gates)
 		_process_arrivals(ctx, tick, arrivals, events, next_pulses)
 		sort_events(events)
 		var trace: TickTrace = TickTrace.new()
@@ -197,10 +212,37 @@ static func run(board: Variant, max_ticks: int = DEFAULT_MAX_TICKS) -> RunResult
 		trace.events = events
 		result.ticks.append(trace)
 		in_flight = _sorted_pulses(next_pulses)
-		if in_flight.is_empty():
+		if in_flight.is_empty() and ctx.pending_delays.is_empty():
 			result.stop_reason = STOP_QUIESCENT
 			break
 	return result
+
+
+static func _emit_due_delays(
+	ctx: RunContext, tick: int, events: Array[TraceEvent], next_pulses: Array[Pulse]
+) -> void:
+	var remaining: Array[DelayedEmission] = []
+	for delayed: DelayedEmission in ctx.pending_delays:
+		if delayed.due_tick != tick:
+			remaining.append(delayed)
+			continue
+		var target: Vector2i = delayed.cell + Sg.direction_offset(delayed.direction)
+		var event: TraceEvent = TraceEvent.new()
+		event.type = EVENT_EMISSION
+		event.tick = tick
+		event.cell = delayed.cell
+		event.direction = delayed.direction
+		event.channel = delayed.channel
+		event.from_cell = delayed.cell
+		event.target_cell = target
+		events.append(event)
+		var pulse: Pulse = Pulse.new()
+		pulse.target_cell = target
+		pulse.direction = delayed.direction
+		pulse.channel = delayed.channel
+		pulse.origin_cell = delayed.cell
+		next_pulses.append(pulse)
+	ctx.pending_delays = remaining
 
 
 static func _emit_sources(
@@ -230,12 +272,32 @@ static func _emit_sources(
 			next_pulses.append(pulse)
 
 
+static func _find_open_gates(ctx: RunContext, pulses: Array[Pulse]) -> Dictionary:
+	var open_gates: Dictionary = {}
+	for pulse: Pulse in pulses:
+		var target: Vector2i = pulse.target_cell
+		if not _is_in_bounds(target, ctx.width, ctx.height):
+			continue
+		if ctx.blocked.has(target) or ctx.flower_by_cell.has(target):
+			continue
+		if ctx.source_cells.has(target) or not ctx.tiles.has(target):
+			continue
+		var tile: Sg.TileState = ctx.tiles[target]
+		if tile.tile_type != Sg.TileType.GATE:
+			continue
+		var arrival_side: int = Sg.opposite(pulse.direction)
+		if arrival_side == Rules.control_port(tile.tile_type, tile.rotation):
+			open_gates[target] = true
+	return open_gates
+
+
 static func _deliver_pulses(
 	ctx: RunContext,
 	pulses: Array[Pulse],
 	tick: int,
 	events: Array[TraceEvent],
-	arrivals: Dictionary
+	arrivals: Dictionary,
+	open_gates: Dictionary
 ) -> void:
 	for pulse: Pulse in pulses:
 		var target: Vector2i = pulse.target_cell
@@ -255,18 +317,47 @@ static func _deliver_pulses(
 			events.append(_block_event(pulse, tick, BLOCK_EMPTY))
 			continue
 		var tile: Sg.TileState = ctx.tiles[target]
+		if tile.tile_type == Sg.TileType.GATE:
+			var gate_side: int = Sg.opposite(pulse.direction)
+			if gate_side == Rules.control_port(tile.tile_type, tile.rotation):
+				continue
+			if not Rules.is_signal_port(tile.tile_type, tile.rotation, gate_side):
+				events.append(_block_event(pulse, tick, BLOCK_NO_PORT))
+				continue
+			if not open_gates.has(target):
+				events.append(_block_event(pulse, tick, BLOCK_GATE_CLOSED))
+				continue
+			_add_arrival(arrivals, target, gate_side, pulse.channel)
+			continue
 		if not _accepts_signal(tile, Sg.opposite(pulse.direction)):
 			events.append(_block_event(pulse, tick, BLOCK_NO_PORT))
 			continue
 		if tile.tile_type == Sg.TileType.VALVE and not tile.valve_open:
 			events.append(_block_event(pulse, tick, BLOCK_CLOSED_VALVE))
 			continue
-		if not arrivals.has(target):
-			arrivals[target] = {}
-		var cell_arrivals: Dictionary = arrivals[target]
-		var arrival_side: int = Sg.opposite(pulse.direction)
-		var existing: int = cell_arrivals.get(arrival_side, Sg.CHANNEL_NONE)
-		cell_arrivals[arrival_side] = existing | pulse.channel
+		if tile.tile_type == Sg.TileType.FILTER:
+			var selected: int = tile.filter_channel
+			var passed: int = pulse.channel & selected
+			var blocked_channel: int = pulse.channel & (Sg.CHANNEL_ALL & ~selected)
+			if blocked_channel != 0:
+				var filtered_event: TraceEvent = _block_event(pulse, tick, BLOCK_FILTERED)
+				filtered_event.channel = blocked_channel
+				events.append(filtered_event)
+			if passed == 0:
+				continue
+			_add_arrival(arrivals, target, Sg.opposite(pulse.direction), passed)
+			continue
+		_add_arrival(arrivals, target, Sg.opposite(pulse.direction), pulse.channel)
+
+
+static func _add_arrival(
+	arrivals: Dictionary, target: Vector2i, arrival_side: int, channel: int
+) -> void:
+	if not arrivals.has(target):
+		arrivals[target] = {}
+	var cell_arrivals: Dictionary = arrivals[target]
+	var existing: int = cell_arrivals.get(arrival_side, Sg.CHANNEL_NONE)
+	cell_arrivals[arrival_side] = existing | channel
 
 
 static func _apply_flower_arrival(
@@ -323,6 +414,15 @@ static func _process_arrivals(
 		for side: int in cell_arrivals.keys():
 			sides.append(side)
 		sides.sort()
+		if tile.tile_type == Sg.TileType.DELAY:
+			for side: int in sides:
+				var delayed: DelayedEmission = DelayedEmission.new()
+				delayed.due_tick = tick + 1
+				delayed.cell = cell
+				delayed.direction = Sg.opposite(side)
+				delayed.channel = cell_arrivals[side]
+				ctx.pending_delays.append(delayed)
+			continue
 		var outputs: Dictionary = {}
 		for side: int in sides:
 			var channel: int = cell_arrivals[side]
@@ -355,6 +455,13 @@ static func _process_arrivals(
 
 static func _route_sides(tile: Sg.TileState, arrival_side: int) -> Array[int]:
 	var result: Array[int] = []
+	if (
+		tile.tile_type == Sg.TileType.BRIDGE
+		or tile.tile_type == Sg.TileType.FILTER
+		or tile.tile_type == Sg.TileType.GATE
+	):
+		result.append(Sg.opposite(arrival_side))
+		return result
 	for port: int in Rules.signal_ports(tile.tile_type, tile.rotation):
 		if port != arrival_side:
 			result.append(port)
@@ -362,7 +469,7 @@ static func _route_sides(tile: Sg.TileState, arrival_side: int) -> Array[int]:
 
 
 static func _accepts_signal(tile: Sg.TileState, arrival_side: int) -> bool:
-	if not PHASE_TWO_TYPES.has(tile.tile_type):
+	if not ACCEPTED_TYPES.has(tile.tile_type):
 		return false
 	return Rules.is_signal_port(tile.tile_type, tile.rotation, arrival_side)
 
