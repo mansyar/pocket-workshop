@@ -6,8 +6,8 @@
     "filter": false,
     "centered": false,
     "offset": [
-      -8,
-      -8
+      -10,
+      -24
     ],
     "anchors": {
       "pivot": [
@@ -22,14 +22,14 @@
       "height": 32
     },
     "trim": {
-      "x": 8,
-      "y": 8,
-      "w": 16,
-      "h": 12
+      "x": 10,
+      "y": 24,
+      "w": 12,
+      "h": 6
     },
     "origin": {
-      "x": -8,
-      "y": -8
+      "x": -10,
+      "y": -24
     },
     "alpha_mode": "binary",
     "anchors": {
@@ -240,7 +240,7 @@
         ]
       }
     ],
-    "recipe_hash": "sha256:e847754b4b62176274604cb11cd315e19a0ddf857576f8321db578f860b6f4f3",
+    "recipe_hash": "sha256:481f7bc4c7ea66e266cff06e436161c6d80a9dba186c500d13c289f610950fde",
     "sheet": [
       {
         "index": 0,
@@ -249,14 +249,14 @@
         "width": 32,
         "height": 32,
         "trim": {
-          "x": 8,
-          "y": 8,
-          "w": 16,
-          "h": 12
+          "x": 10,
+          "y": 24,
+          "w": 12,
+          "h": 6
         },
         "origin": {
-          "x": -8,
-          "y": -8
+          "x": -10,
+          "y": -24
         }
       },
       {
@@ -266,21 +266,40 @@
         "width": 32,
         "height": 32,
         "trim": {
-          "x": 6,
-          "y": 5,
-          "w": 20,
-          "h": 19
+          "x": 5,
+          "y": 21,
+          "w": 21,
+          "h": 9
         },
         "origin": {
-          "x": -6,
-          "y": -5
+          "x": -5,
+          "y": -21
         },
-        "id": "open",
-        "duration": 120
+        "id": "sprout",
+        "duration": 160
       },
       {
         "index": 2,
         "x": 64,
+        "y": 0,
+        "width": 32,
+        "height": 32,
+        "trim": {
+          "x": 4,
+          "y": 4,
+          "w": 24,
+          "h": 26
+        },
+        "origin": {
+          "x": -4,
+          "y": -4
+        },
+        "id": "bud",
+        "duration": 160
+      },
+      {
+        "index": 3,
+        "x": 96,
         "y": 0,
         "width": 32,
         "height": 32,
@@ -295,26 +314,26 @@
           "y": -1
         },
         "id": "bloom",
-        "duration": 120
+        "duration": 160
       },
       {
-        "index": 3,
-        "x": 96,
+        "index": 4,
+        "x": 128,
         "y": 0,
         "width": 32,
         "height": 32,
         "trim": {
-          "x": 4,
+          "x": 3,
           "y": 1,
-          "w": 23,
+          "w": 25,
           "h": 29
         },
         "origin": {
-          "x": -4,
+          "x": -3,
           "y": -1
         },
         "id": "sparkle",
-        "duration": 120
+        "duration": 160
       }
     ],
     "timeline": {
@@ -325,24 +344,30 @@
         },
         {
           "index": 1,
-          "id": "open",
+          "id": "sprout",
           "start_ms": 0,
-          "duration_ms": 120
+          "duration_ms": 160
         },
         {
           "index": 2,
-          "id": "bloom",
-          "start_ms": 120,
-          "duration_ms": 120
+          "id": "bud",
+          "start_ms": 160,
+          "duration_ms": 160
         },
         {
           "index": 3,
+          "id": "bloom",
+          "start_ms": 320,
+          "duration_ms": 160
+        },
+        {
+          "index": 4,
           "id": "sparkle",
-          "start_ms": 240,
-          "duration_ms": 120
+          "start_ms": 480,
+          "duration_ms": 160
         }
       ],
-      "total_ms": 360
+      "total_ms": 640
     }
   }
 }

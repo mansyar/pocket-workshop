@@ -6,8 +6,8 @@
     "filter": false,
     "centered": false,
     "offset": [
-      -5,
-      -3
+      -7,
+      -20
     ],
     "anchors": {
       "pivot": [
@@ -22,14 +22,14 @@
       "height": 32
     },
     "trim": {
-      "x": 5,
-      "y": 3,
-      "w": 22,
-      "h": 27
+      "x": 7,
+      "y": 20,
+      "w": 18,
+      "h": 12
     },
     "origin": {
-      "x": -5,
-      "y": -3
+      "x": -7,
+      "y": -20
     },
     "alpha_mode": "binary",
     "anchors": {
@@ -240,7 +240,7 @@
         ]
       }
     ],
-    "recipe_hash": "sha256:962901ef9245b6d029b5dece682bc6a20ea924e964699a8567dfb29cb4f3eb58",
+    "recipe_hash": "sha256:d565312d9c1a7a1a9ea2d932a85b56befa393045c8a0e10a064e0e870ea96fb9",
     "sheet": [
       {
         "index": 0,
@@ -249,14 +249,14 @@
         "width": 32,
         "height": 32,
         "trim": {
-          "x": 5,
-          "y": 3,
-          "w": 22,
-          "h": 27
+          "x": 7,
+          "y": 20,
+          "w": 18,
+          "h": 12
         },
         "origin": {
-          "x": -5,
-          "y": -3
+          "x": -7,
+          "y": -20
         }
       },
       {
@@ -266,17 +266,17 @@
         "width": 32,
         "height": 32,
         "trim": {
-          "x": 5,
-          "y": 3,
-          "w": 22,
-          "h": 27
+          "x": 7,
+          "y": 20,
+          "w": 18,
+          "h": 12
         },
         "origin": {
-          "x": -5,
-          "y": -3
+          "x": -7,
+          "y": -20
         },
         "id": "light",
-        "duration": 200
+        "duration": 160
       },
       {
         "index": 2,
@@ -285,17 +285,17 @@
         "width": 32,
         "height": 32,
         "trim": {
-          "x": 4,
-          "y": 2,
-          "w": 24,
-          "h": 28
+          "x": 5,
+          "y": 20,
+          "w": 22,
+          "h": 12
         },
         "origin": {
-          "x": -4,
-          "y": -2
+          "x": -5,
+          "y": -20
         },
         "id": "both",
-        "duration": 200
+        "duration": 160
       }
     ],
     "timeline": {
@@ -308,16 +308,16 @@
           "index": 1,
           "id": "light",
           "start_ms": 0,
-          "duration_ms": 200
+          "duration_ms": 160
         },
         {
           "index": 2,
           "id": "both",
-          "start_ms": 200,
-          "duration_ms": 200
+          "start_ms": 160,
+          "duration_ms": 160
         }
       ],
-      "total_ms": 400
+      "total_ms": 320
     }
   }
 }
