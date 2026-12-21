@@ -119,10 +119,13 @@
 - **Covers:** NFR-5, NFR-6, NFR-7, AC-8, AC-9
 - **Touches:** `README.md`, `CHANGELOG.md`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 3598662
+- **Evidence:** `conductor/tracks/20261221-signal-garden-board-ui/verification/phase-6.md`
 
-- [ ] **P6.T1: Update README and CHANGELOG for the playable dev preview** — covers: NFR-5, NFR-7, AC-9
-  - [ ] **P6.T1.1: Update README** status, features, controls, dev cards, Storybook Theme/px art, layout, accessibility hooks, verification commands/test/coverage counts, fixture/export exclusions, and the remaining missing real 20 cards, save/settings, Sandbox, final art/audio, and release work; remove stale boot-preview wording.
-  - [ ] **P6.T1.2: Update CHANGELOG Unreleased** Added/Changed/Fixed entries for the playable screen, controller, dev cards, Theme/px art, translations, boot retirement, and test/coverage updates, clearly marking dev cards as temporary.
-- [ ] **P6.T2: Run final local verification** — covers: AC-8, AC-9
-  - [ ] **P6.T2.1: Run the exact full gate, headless smoke, and local Windows and Android exports** (creating `build/windows` and `build/android` first), inspect that runtime cards/assets/translations are present and tests/recipes/conductor files are excluded, and record evidence.
+- [x] **P6.T1: Update README and CHANGELOG for the playable dev preview** — covers: NFR-5, NFR-7, AC-9
+  - [x] **P6.T1.1: Update README** status, features, controls, dev cards, Storybook Theme/px art, layout, accessibility hooks, verification commands/test/coverage counts, fixture/export exclusions, and the remaining missing real 20 cards, save/settings, Sandbox, final art/audio, and release work; remove stale boot-preview wording.
+  - [x] **P6.T1.2: Update CHANGELOG Unreleased** Added/Changed/Fixed entries for the playable screen, controller, dev cards, Theme/px art, translations, boot retirement, and test/coverage updates, clearly marking dev cards as temporary.
+- [x] **P6.T2: Run final local verification** — covers: AC-8, AC-9
+  - [x] **P6.T2.1: Run the exact full gate, headless smoke, and local Windows and Android exports** (creating `build/windows` and `build/android` first), inspect that runtime cards/assets/translations are present and tests/recipes/conductor files are excluded, and record evidence.
