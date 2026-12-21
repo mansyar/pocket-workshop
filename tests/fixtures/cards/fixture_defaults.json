@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "fixture_defaults",
+  "title_key": "CARD_FIXTURE_DEFAULTS_TITLE",
+  "goal_key": "CARD_FIXTURE_DEFAULTS_GOAL",
+  "hint": {
+    "text_key": "CARD_FIXTURE_DEFAULTS_HINT",
+    "icon": "hint.elbow"
+  },
+  "postcard_id": "postcard_fixture_defaults",
+  "board": {
+    "width": 3,
+    "height": 3,
+    "blocked": [],
+    "sources": [
+      { "id": "src_light", "x": 0, "y": 1, "channel": "light", "sides": ["east", "south"] }
+    ],
+    "flowers": [
+      { "id": "flower_all", "x": 2, "y": 2, "required_channels": ["water", "light"] }
+    ],
+    "initial_tiles": [
+      { "x": 1, "y": 1, "type": "valve" },
+      { "x": 2, "y": 1, "type": "filter" }
+    ]
+  },
+  "allowed_tiles": ["valve", "filter"],
+  "bloom_targets": ["flower_all"]
+}
