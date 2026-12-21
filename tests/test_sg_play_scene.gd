@@ -12,6 +12,8 @@ const SceneScript := preload("res://games/signal_garden/ui/play_scene.gd")
 const SceneResource := preload("res://games/signal_garden/ui/play_scene.tscn")
 const ThemeResource := preload("res://common/ui/storybook_theme.tres")
 const WarmGardenPalette := preload("res://common/ui/warm_garden_palette.gd")
+const ProfileSchemaCore := preload("res://common/core/profile_schema.gd")
+const TEST_PROFILE_PATH: String = "user://sg_play_scene_test_profile.json"
 
 const FIXTURE_CHANNELS: String = "res://tests/fixtures/cards/fixture_channels.json"
 const FIXTURE_BASIC: String = "res://tests/fixtures/cards/fixture_basic.json"
@@ -492,6 +494,46 @@ const THEME_VARIATIONS: Array[String] = [
 	"SubtleLabel",
 ]
 
+var _saved_profile_path: String = "user://profile.json"
+var _saved_profile_state: Dictionary = {}
+
+
+func before_each() -> void:
+	var store: Node = _store()
+	_saved_profile_path = str(store.call("get_profile_path"))
+	_saved_profile_state = (store.call("get_profile") as Dictionary).duplicate(true)
+	_cleanup_profile_path(TEST_PROFILE_PATH)
+	store.call("set_profile_path", TEST_PROFILE_PATH)
+	store.call("load_profile")
+
+
+func after_each() -> void:
+	var viewport: Viewport = get_viewport()
+	if viewport != null:
+		viewport.gui_release_focus()
+	_remove_card_fixtures()
+	var store: Node = _store()
+	_cleanup_profile_path(TEST_PROFILE_PATH)
+	var file: FileAccess = FileAccess.open(TEST_PROFILE_PATH, FileAccess.WRITE)
+	if file != null:
+		file.store_string(ProfileSchemaCore.serialize(_saved_profile_state))
+		file.close()
+	store.call("set_profile_path", TEST_PROFILE_PATH)
+	store.call("load_profile")
+	_cleanup_profile_path(TEST_PROFILE_PATH)
+	store.call("set_profile_path", _saved_profile_path)
+
+
+func _store() -> Node:
+	return get_node("/root/ProfileStore")
+
+
+func _cleanup_profile_path(path: String) -> void:
+	for suffix: String in ["", ".bak", ".tmp"]:
+		var target: String = path + suffix
+		if FileAccess.file_exists(target):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(target))
+
 
 func _ensure_card_fixtures() -> void:
 	for path: String in CARD_FIXTURE_FILES.keys():
@@ -509,8 +551,8 @@ func _remove_card_fixtures() -> void:
 func _new_scene(paths: Array) -> SgPlayScene:
 	_ensure_card_fixtures()
 	var scene: SgPlayScene = SceneResource.instantiate()
-	add_child_auto_free(scene)
 	scene.initialize_for_paths(paths)
+	add_child_auto_free(scene)
 	_remove_card_fixtures()
 	return scene
 
@@ -718,9 +760,9 @@ func test_scene_loads_headlessly_with_required_nodes_theme_variations_sizes_and_
 		"BoardActionRow2": Vector2(16, 288),
 		"NavRow": Vector2(248, 16),
 		"HeaderPanel": Vector2(248, 72),
-		"CompletionPanel": Vector2(248, 72),
-		"TrayPanel": Vector2(248, 184),
-		"ActionRow": Vector2(248, 240),
+		"CompletionPanel": Vector2(232, 72),
+		"TrayPanel": Vector2(248, 176),
+		"ActionRow": Vector2(248, 232),
 		"StatusRow": Vector2(248, 296),
 		"SandboxPanel": Vector2(16, 72),
 		"SeedNotePanel": Vector2(144, 56),
@@ -1517,9 +1559,11 @@ func test_focus_neighbors_are_scoped_to_visible_active_layer() -> void:
 	await wait_process_frame()
 	assert_true(scene.controller.is_sandbox_tab())
 	var sandbox_chain: Array[Control] = scene._focus_chain()
-	assert_eq(sandbox_chain.size(), 3)
+	assert_eq(sandbox_chain.size(), 5)
 	assert_true(sandbox_chain.has(_button(scene, "CardsTab")))
 	assert_true(sandbox_chain.has(_button(scene, "SandboxTab")))
+	assert_true(sandbox_chain.has(_button(scene, "GardenShedButton")))
+	assert_true(sandbox_chain.has(_button(scene, "PostcardsButton")))
 	assert_true(sandbox_chain.has(_button(scene, "ReturnToCardsButton")))
 	assert_false(sandbox_chain.has(_button(scene, "GrowButton")))
 	assert_false(sandbox_chain.has(_button(scene, "RotateButton")))
@@ -1781,6 +1825,581 @@ func test_action_row_fits_longest_labels_and_tabs_mark_active_without_colour() -
 	assert_eq(marker.color, WarmGardenPalette.GOLD_LIGHT)
 
 
+func test_resume_restores_last_valid_mode_and_card_with_fallback_and_fresh_boards() -> void:
+	var store: Node = _store()
+	var scene: SgPlayScene = _new_scene(ALL_CARD_FIXTURES)
+	await wait_process_frame()
+	# First launch starts on Card 1 and records it as the last active card.
+	assert_false(scene.controller.is_sandbox_tab())
+	assert_eq(scene.controller.current_card().id, "fixture_01_valve")
+	assert_eq(store.get_last_mode(), "cards")
+	assert_eq(store.get_last_card_id(), "fixture_01_valve")
+	# Card boards start from each card's initial layout, never a mutated snapshot.
+	_click_cell(scene, Vector2i(2, 1))
+	_press(scene, "ContextButton")
+	assert_true(scene.controller.board().get_tile(Vector2i(2, 1)).valve_open)
+	_press(scene, "NextCardButton")
+	assert_eq(scene.controller.current_card().id, "fixture_02_channels")
+	assert_eq(store.get_last_card_id(), "fixture_02_channels")
+	_press(scene, "PreviousCardButton")
+	assert_eq(scene.controller.current_card().id, "fixture_01_valve")
+	assert_false(scene.controller.board().get_tile(Vector2i(2, 1)).valve_open)
+	assert_eq(store.get_last_card_id(), "fixture_01_valve")
+	# Switching tabs persists the mode and the current card id.
+	_press(scene, "NextCardButton")
+	_press(scene, "SandboxTab")
+	assert_true(scene.controller.is_sandbox_tab())
+	assert_eq(store.get_last_mode(), "sandbox")
+	assert_eq(store.get_last_card_id(), "fixture_02_channels")
+	# Sandbox resume persists without transient card/mode writes.
+	var progress_signals: Array[int] = [0]
+	store.progress_changed.connect(func() -> void: progress_signals[0] = progress_signals[0] + 1)
+	var sandbox_resume: SgPlayScene = _new_scene(ALL_CARD_FIXTURES)
+	await wait_process_frame()
+	assert_true(sandbox_resume.controller.is_sandbox_tab())
+	assert_eq(sandbox_resume.controller.current_card().id, "fixture_02_channels")
+	assert_eq(store.get_last_mode(), "sandbox")
+	assert_eq(store.get_last_card_id(), "fixture_02_channels")
+	assert_eq(progress_signals[0], 0)
+	# Sandbox resumes with the saved card when the saved id is unknown, keeping mode.
+	store.set_last_active("sandbox", "missing_card_id")
+	var sandbox_fallback: SgPlayScene = _new_scene(ALL_CARD_FIXTURES)
+	await wait_process_frame()
+	assert_true(sandbox_fallback.controller.is_sandbox_tab())
+	assert_eq(sandbox_fallback.controller.current_card().id, "fixture_01_valve")
+	assert_eq(store.get_last_card_id(), "fixture_01_valve")
+	# Cards mode resumes a valid saved card.
+	store.set_last_active("cards", "fixture_03_gate")
+	var card_resume: SgPlayScene = _new_scene(ALL_CARD_FIXTURES)
+	await wait_process_frame()
+	assert_false(card_resume.controller.is_sandbox_tab())
+	assert_eq(card_resume.controller.current_card().id, "fixture_03_gate")
+	assert_eq(store.get_last_mode(), "cards")
+	# Unknown or missing card ids fall back to the first valid card.
+	store.set_last_active("cards", "missing_card_id")
+	var fallback: SgPlayScene = _new_scene(ALL_CARD_FIXTURES)
+	await wait_process_frame()
+	assert_false(fallback.controller.is_sandbox_tab())
+	assert_eq(fallback.controller.current_card().id, "fixture_01_valve")
+	assert_eq(store.get_last_card_id(), "fixture_01_valve")
+	# A saved card that is no longer available falls back to the first loaded card.
+	store.set_last_active("cards", "fixture_04_loop")
+	var partial: SgPlayScene = _new_scene([CARD_FIXTURE_01, CARD_FIXTURE_02])
+	await wait_process_frame()
+	assert_eq(partial.controller.current_card().id, "fixture_01_valve")
+	assert_eq(store.get_last_card_id(), "fixture_01_valve")
+
+
+func test_accessibility_settings_sync_live_from_shed_and_store_and_on_reload() -> void:
+	var store: Node = _store()
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
+	await wait_process_frame()
+	var view: SgBoardView = _node(scene, "BoardView") as SgBoardView
+	var snapshot: Dictionary = view.get_render_snapshot()
+	assert_false(scene.controller.should_reduce_motion())
+	assert_false(scene.controller.should_show_signal_labels())
+	assert_false(bool(snapshot["reduced_motion"]))
+	assert_false(bool(snapshot["signal_labels"]))
+	assert_eq(_settings_connection_count(store, scene), 1)
+	# Rebuilding the controller keeps a single settings connection.
+	scene.initialize_for_paths([CARD_FIXTURE_01])
+	await wait_process_frame()
+	assert_eq(_settings_connection_count(store, scene), 1)
+	# Toggling through Garden Shed controls applies live to controller and BoardView.
+	_press(scene, "GardenShedButton")
+	await wait_process_frame()
+	var shed: SgGardenShedPage = scene._garden_shed_page
+	assert_true(shed.is_open())
+	var reduced_toggle: Control = _node(shed, "ReducedMotionToggle") as Control
+	var labels_toggle: Control = _node(shed, "SignalLabelsToggle") as Control
+	reduced_toggle.call("toggle")
+	await wait_process_frame()
+	assert_true(store.is_reduced_motion())
+	assert_true(scene.controller.should_reduce_motion())
+	snapshot = view.get_render_snapshot()
+	assert_true(bool(snapshot["reduced_motion"]))
+	labels_toggle.call("toggle")
+	await wait_process_frame()
+	assert_true(store.is_signal_labels_enabled())
+	assert_true(scene.controller.should_show_signal_labels())
+	snapshot = view.get_render_snapshot()
+	assert_true(bool(snapshot["signal_labels"]))
+	# ProfileStore changes refresh a live scene even while the shed is closed.
+	_press(scene, "BackButton")
+	await wait_process_frame()
+	assert_false(shed.is_open())
+	store.set_reduced_motion(false)
+	store.set_signal_labels_enabled(false)
+	await wait_process_frame()
+	assert_false(scene.controller.should_reduce_motion())
+	assert_false(scene.controller.should_show_signal_labels())
+	snapshot = view.get_render_snapshot()
+	assert_false(bool(snapshot["reduced_motion"]))
+	assert_false(bool(snapshot["signal_labels"]))
+	# Persisted settings apply at startup on a freshly loaded scene.
+	store.set_reduced_motion(true)
+	store.set_signal_labels_enabled(true)
+	await wait_process_frame()
+	store.load_profile()
+	assert_true(store.is_reduced_motion())
+	assert_true(store.is_signal_labels_enabled())
+	var reloaded: SgPlayScene = _new_scene([CARD_FIXTURE_01])
+	await wait_process_frame()
+	var reloaded_view: SgBoardView = _node(reloaded, "BoardView") as SgBoardView
+	assert_true(reloaded.controller.should_reduce_motion())
+	assert_true(reloaded.controller.should_show_signal_labels())
+	var reloaded_snapshot: Dictionary = reloaded_view.get_render_snapshot()
+	assert_true(bool(reloaded_snapshot["reduced_motion"]))
+	assert_true(bool(reloaded_snapshot["signal_labels"]))
+	# Leaving the tree disconnects from ProfileStore settings similarly.
+	remove_child(scene)
+	assert_eq(_settings_connection_count(store, scene), 0)
+
+
+func test_error_overlay_disabled_continue_opens_garden_shed_on_esc_and_back() -> void:
+	var scene: SgPlayScene = _new_scene([])
+	await wait_process_frame()
+	var overlay: Control = _node(scene, "ErrorOverlay") as Control
+	var continue_button: Button = _button(scene, "ErrorContinueButton")
+	assert_true(overlay.visible)
+	assert_true(continue_button.disabled)
+	var shed: SgGardenShedPage = scene._garden_shed_page
+	scene._unhandled_key_input(_key_event(KEY_ESCAPE))
+	await wait_process_frame()
+	assert_true(shed.is_open())
+	# Back closes the open shed, then reopens it from the disabled error overlay.
+	scene._notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await wait_process_frame()
+	assert_false(shed.is_open())
+	assert_true(overlay.visible)
+	scene._notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await wait_process_frame()
+	assert_true(shed.is_open())
+	# The test shortcut helper matches runtime Esc precedence while overlay is shown.
+	scene._notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await wait_process_frame()
+	assert_false(shed.is_open())
+	scene._dispatch_keyboard_shortcut_for_test(KEY_ESCAPE)
+	await wait_process_frame()
+	assert_true(shed.is_open())
+
+
+func test_escape_with_visible_error_overlay_continues_when_enabled_and_skips_shortcuts() -> void:
+	var scene: SgPlayScene = _new_scene(["res://project.godot", CARD_FIXTURE_01])
+	await wait_process_frame()
+	var overlay: Control = _node(scene, "ErrorOverlay") as Control
+	var continue_button: Button = _button(scene, "ErrorContinueButton")
+	assert_true(overlay.visible)
+	assert_false(continue_button.disabled)
+	var shed: SgGardenShedPage = scene._garden_shed_page
+	# Space remains blocked by the error overlay while Esc continues like runtime input.
+	scene._dispatch_keyboard_shortcut_for_test(KEY_SPACE)
+	assert_false(scene.controller.is_playing())
+	assert_true(overlay.visible)
+	scene._unhandled_key_input(_key_event(KEY_ESCAPE))
+	await wait_process_frame()
+	assert_false(overlay.visible)
+	assert_false(shed.is_open())
+	# Helper Esc path also resolves the error overlay through handle_back_request.
+	var helper_scene: SgPlayScene = _new_scene(["res://project.godot", CARD_FIXTURE_01])
+	await wait_process_frame()
+	var helper_overlay: Control = _node(helper_scene, "ErrorOverlay") as Control
+	assert_true(helper_overlay.visible)
+	helper_scene._dispatch_keyboard_shortcut_for_test(KEY_ESCAPE)
+	await wait_process_frame()
+	assert_false(helper_overlay.visible)
+	assert_false(helper_scene._garden_shed_page.is_open())
+
+
+func test_reset_confirmed_from_sandbox_restores_focus_to_visible_cards_control() -> void:
+	var scene: SgPlayScene = _new_scene(ALL_CARD_FIXTURES)
+	await wait_process_frame()
+	_press(scene, "NextCardButton")
+	_press(scene, "SandboxTab")
+	await wait_process_frame()
+	assert_true(scene.controller.is_sandbox_tab())
+	var return_button: Button = _button(scene, "ReturnToCardsButton")
+	return_button.grab_focus()
+	await wait_process_frame()
+	assert_eq(get_viewport().gui_get_focus_owner(), return_button)
+	_press(scene, "GardenShedButton")
+	await wait_process_frame()
+	var shed: SgGardenShedPage = scene._garden_shed_page
+	assert_true(shed.is_open())
+	_press(scene, "ResetProgressButton")
+	await wait_process_frame()
+	assert_true(shed.is_reset_confirm_visible())
+	_press(scene, "ResetConfirmButton")
+	await wait_process_frame()
+	assert_false(shed.is_open())
+	assert_false(scene.controller.is_sandbox_tab())
+	assert_eq(scene.controller.current_card().id, "fixture_01_valve")
+	var focus_owner: Control = get_viewport().gui_get_focus_owner()
+	assert_not_null(focus_owner)
+	assert_true(focus_owner.is_visible_in_tree())
+	assert_true(
+		(
+			focus_owner == _button(scene, "CardsTab")
+			or focus_owner == _button(scene, "GardenShedButton")
+		)
+	)
+
+
+func _settings_connection_count(store: Node, scene: SgPlayScene) -> int:
+	var count: int = 0
+	for conn: Dictionary in store.get_signal_connection_list(&"settings_changed"):
+		var callable: Callable = conn["callable"]
+		if callable.get_object() == scene:
+			count += 1
+	return count
+
+
+func _solve_fixture_01(scene: SgPlayScene) -> void:
+	_click_cell(scene, Vector2i(2, 1))
+	_press(scene, "ContextButton")
+	_press(scene, "GrowButton")
+	var guard: int = 0
+	while scene.controller.is_playing() and guard < 80:
+		scene._on_playback_timer_timeout()
+		guard += 1
+	assert_true(scene.controller.completion_visible())
+
+
+func test_completion_unlocks_postcard_once_shows_saved_note_and_opens_postcards() -> void:
+	var store: Node = _store()
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
+	await wait_process_frame()
+	_solve_fixture_01(scene)
+	await wait_process_frame()
+	assert_true(scene.controller.completion_visible())
+	assert_eq(store.get_completed_cards().size(), 1)
+	assert_eq(store.get_completed_cards()[0], "fixture_01_valve")
+	assert_eq(store.get_unlocked_postcards().size(), 1)
+	assert_eq(store.get_unlocked_postcards()[0], "postcard_01_fixture")
+	assert_true((_node(scene, "CompletionPanel") as Control).visible)
+	var saved: Label = _label(scene, "CompletionPostcardSavedLabel")
+	assert_true(saved.visible)
+	assert_eq(saved.text, tr("SG_COMPLETION_POSTCARD_SAVED"))
+	assert_eq(scene.controller.completion_postcard_saved_key(), "SG_COMPLETION_POSTCARD_SAVED")
+	var postcards_button: Button = _button(scene, "CompletionPostcardsButton")
+	assert_true(postcards_button.visible)
+	assert_eq(postcards_button.focus_mode, Control.FOCUS_ALL)
+	assert_gte(postcards_button.get_combined_minimum_size().x, 44.0)
+	assert_gte(postcards_button.get_combined_minimum_size().y, 44.0)
+	assert_eq(postcards_button.tooltip_text, tr("SG_ACTION_POSTCARDS"))
+	# Replaying the solved card keeps completion data idempotent.
+	_press(scene, "GrowButton")
+	var guard: int = 0
+	while scene.controller.is_playing() and guard < 80:
+		scene._on_playback_timer_timeout()
+		guard += 1
+	assert_true(scene.controller.completion_visible())
+	assert_eq(store.get_completed_cards().size(), 1)
+	assert_eq(store.get_unlocked_postcards().size(), 1)
+	# Unlock a real scrapbook page and open Postcards from the completion panel.
+	store.record_card_complete("card_01_first_sprout", "postcard_01_first_sprout")
+	await wait_process_frame()
+	assert_eq(store.get_unlocked_postcards().size(), 2)
+	postcards_button.grab_focus()
+	await wait_process_frame()
+	_press(scene, "CompletionPostcardsButton")
+	await wait_process_frame()
+	var page: SgPostcardsPage = scene._postcards_page
+	assert_not_null(page)
+	assert_true(page.is_open())
+	assert_true(page.visible)
+	assert_eq(get_viewport().gui_get_focus_owner(), page.back_button())
+	assert_eq(page.entry_count(), 20)
+	assert_true(page.is_entry_unlocked(0))
+	assert_eq(page.entry_title_text(0), tr("POSTCARD_01_TITLE"))
+	assert_eq(page.entry_big_idea_text(0), tr("POSTCARD_01_BIG_IDEA"))
+	assert_false(page.is_entry_unlocked(1))
+	# Shortcuts are ignored while Postcards is open.
+	scene._unhandled_key_input(_key_event(KEY_SPACE))
+	assert_true(scene.controller.completion_visible())
+	# Back closes Postcards and returns to the same completion board state and focus.
+	_press(scene, "PostcardsBackButton")
+	await wait_process_frame()
+	assert_false(page.is_open())
+	assert_false(page.visible)
+	assert_true(scene.controller.completion_visible())
+	assert_true((_node(scene, "CompletionPanel") as Control).visible)
+	assert_true((_node(scene, "HeaderPanel") as Control).visible == false)
+	assert_eq(get_viewport().gui_get_focus_owner(), postcards_button)
+
+
+func test_garden_shed_nav_esc_back_pause_resume_cancel_and_reset_flow() -> void:
+	var store: Node = _store()
+	var scene: SgPlayScene = _new_scene(ALL_CARD_FIXTURES)
+	await wait_process_frame()
+	var shed_button: Button = _button(scene, "GardenShedButton")
+	assert_true(shed_button.visible)
+	assert_eq(shed_button.focus_mode, Control.FOCUS_ALL)
+	assert_gte(shed_button.get_combined_minimum_size().x, 44.0)
+	assert_gte(shed_button.get_combined_minimum_size().y, 44.0)
+	assert_eq(shed_button.tooltip_text, tr("SG_NAV_GARDEN_SHED"))
+	var shed: SgGardenShedPage = scene._garden_shed_page
+	assert_not_null(shed)
+	assert_false(shed.is_open())
+	var timer: Timer = _timer(scene)
+	var view: SgBoardView = _node(scene, "BoardView") as SgBoardView
+	_click_cell(scene, Vector2i(2, 1))
+	_press(scene, "ContextButton")
+	assert_true(scene.controller.board().get_tile(Vector2i(2, 1)).valve_open)
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_playing())
+	assert_false(timer.is_stopped())
+	# Main-nav button opens the shed, pauses playback, and traps focus in the shed.
+	shed_button.grab_focus()
+	await wait_process_frame()
+	_press(scene, "GardenShedButton")
+	await wait_process_frame()
+	assert_true(shed.is_open())
+	assert_true(shed.visible)
+	assert_true(scene.controller.is_paused())
+	assert_true(timer.is_stopped())
+	assert_true(scene.controller.board().get_tile(Vector2i(2, 1)).valve_open)
+	var focus_owner: Control = get_viewport().gui_get_focus_owner()
+	assert_not_null(focus_owner)
+	assert_true(shed.is_ancestor_of(focus_owner))
+	assert_eq(scene._focus_chain().size(), 0)
+	var undo_before: int = scene.controller.undo_depth()
+	var status_before: int = scene.controller.playback_status()
+	scene._unhandled_key_input(_key_event(KEY_SPACE))
+	scene._unhandled_key_input(_key_event(KEY_Z, true))
+	scene._unhandled_key_input(_key_event(KEY_H))
+	assert_true(shed.is_open())
+	assert_eq(scene.controller.playback_status(), status_before)
+	assert_eq(scene.controller.undo_depth(), undo_before)
+	assert_false(scene.controller.hint_open())
+	# Resume closes the shed, resumes playback, and keeps the same board state.
+	_press(scene, "ResumeButton")
+	await wait_process_frame()
+	assert_false(shed.is_open())
+	assert_false(shed.visible)
+	assert_true(scene.controller.is_playing())
+	assert_false(timer.is_stopped())
+	assert_true(scene.controller.board().get_tile(Vector2i(2, 1)).valve_open)
+	# Esc opens the shed from gameplay; while paused the shed keeps it paused.
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_paused())
+	scene._unhandled_key_input(_key_event(KEY_ESCAPE))
+	await wait_process_frame()
+	assert_true(shed.is_open())
+	assert_true(scene.controller.is_paused())
+	assert_true(scene.controller.board().get_tile(Vector2i(2, 1)).valve_open)
+	# Android Back / handle_back_request backs out of the shed without quitting.
+	scene._notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await wait_process_frame()
+	assert_false(shed.is_open())
+	assert_true(scene.controller.is_paused())
+	var back_owner: Control = get_viewport().gui_get_focus_owner()
+	assert_true(back_owner != null)
+	# Record progress and reopen the shed for cancel and confirmed reset checks.
+	store.record_card_complete("card_01_first_sprout", "postcard_01_first_sprout")
+	store.set_sandbox({"notes": "kept"})
+	assert_eq(store.get_completed_cards().size(), 1)
+	_press(scene, "GardenShedButton")
+	await wait_process_frame()
+	assert_true(shed.is_open())
+	_press(scene, "ResetProgressButton")
+	await wait_process_frame()
+	assert_true(shed.is_reset_confirm_visible())
+	scene._unhandled_key_input(_key_event(KEY_SPACE))
+	assert_true(shed.is_reset_confirm_visible())
+	_press(scene, "ResetCancelButton")
+	await wait_process_frame()
+	assert_false(shed.is_reset_confirm_visible())
+	assert_true(shed.is_open())
+	assert_eq(store.get_completed_cards().size(), 1)
+	assert_eq(store.get_unlocked_postcards().size(), 1)
+	_press(scene, "ResetConfirmButton")
+	await wait_process_frame()
+	assert_false(shed.is_open())
+	assert_false(shed.visible)
+	assert_false(shed.is_reset_confirm_visible())
+	assert_false(scene.controller.is_sandbox_tab())
+	assert_eq(scene.controller.current_card().id, "fixture_01_valve")
+	assert_false(scene.controller.board().get_tile(Vector2i(2, 1)).valve_open)
+	assert_eq(scene.controller.playback_status(), SgPlayController.PlaybackStatus.IDLE)
+	assert_true(timer.is_stopped())
+	assert_false(view.has_transient())
+	assert_eq(scene.controller.undo_depth(), 0)
+	assert_true(store.get_completed_cards().is_empty())
+	assert_true(store.get_unlocked_postcards().is_empty())
+	assert_true(store.get_sandbox().is_empty())
+	assert_eq(store.get_last_mode(), "cards")
+	assert_eq(store.get_last_card_id(), "fixture_01_valve")
+
+
+func test_main_nav_postcards_button_shortcuts_back_and_focus_restore() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
+	await wait_process_frame()
+	var postcards_button: Button = _button(scene, "PostcardsButton")
+	assert_true(postcards_button.visible)
+	assert_eq(postcards_button.focus_mode, Control.FOCUS_ALL)
+	assert_gte(postcards_button.get_combined_minimum_size().x, 44.0)
+	assert_gte(postcards_button.get_combined_minimum_size().y, 44.0)
+	assert_eq(postcards_button.tooltip_text, tr("SG_NAV_POSTCARDS"))
+	var page: SgPostcardsPage = scene._postcards_page
+	assert_not_null(page)
+	assert_false(page.is_open())
+	_click_cell(scene, Vector2i(2, 1))
+	_press(scene, "ContextButton")
+	_press(scene, "RotateButton")
+	var board_before: Dictionary = {
+		"current": scene.controller.current_card().id,
+		"valve": scene.controller.board().get_tile(Vector2i(2, 1)).valve_open,
+		"undo": scene.controller.undo_depth(),
+	}
+	postcards_button.grab_focus()
+	await wait_process_frame()
+	_press(scene, "PostcardsButton")
+	await wait_process_frame()
+	assert_true(page.is_open())
+	assert_true(page.visible)
+	assert_eq(get_viewport().gui_get_focus_owner(), page.back_button())
+	assert_eq(scene._focus_chain().size(), 0)
+	scene._unhandled_key_input(_key_event(KEY_SPACE))
+	scene._unhandled_key_input(_key_event(KEY_Z, true))
+	assert_eq(scene.controller.current_card().id, board_before["current"])
+	assert_eq(scene.controller.board().get_tile(Vector2i(2, 1)).valve_open, board_before["valve"])
+	assert_eq(scene.controller.undo_depth(), board_before["undo"])
+	# Back closes the page and returns focus to the opener with board state intact.
+	_press(scene, "PostcardsBackButton")
+	await wait_process_frame()
+	assert_false(page.is_open())
+	assert_eq(get_viewport().gui_get_focus_owner(), postcards_button)
+	assert_eq(scene.controller.current_card().id, board_before["current"])
+	assert_eq(scene.controller.board().get_tile(Vector2i(2, 1)).valve_open, board_before["valve"])
+	assert_eq(scene.controller.undo_depth(), board_before["undo"])
+	# Android Back while Postcards is open closes Postcards rather than opening the shed.
+	_press(scene, "PostcardsButton")
+	await wait_process_frame()
+	assert_true(page.is_open())
+	scene._notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await wait_process_frame()
+	assert_false(page.is_open())
+	assert_false(scene._garden_shed_page.is_open())
+	assert_eq(scene.controller.current_card().id, board_before["current"])
+	# Android Back closes the hint overlay first, then opens the shed when idle.
+	_press(scene, "HintButton")
+	await wait_process_frame()
+	assert_true(scene.controller.hint_open())
+	scene.handle_back_request()
+	await wait_process_frame()
+	assert_false(scene.controller.hint_open())
+	assert_false(scene._garden_shed_page.is_open())
+	scene.handle_back_request()
+	await wait_process_frame()
+	assert_true(scene._garden_shed_page.is_open())
+	assert_eq(scene.controller.current_card().id, board_before["current"])
+
+
+func test_hint_and_error_overlay_focus_enter_and_restore() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
+	await wait_process_frame()
+	var seed_overlay: Control = _node(scene, "SeedNoteOverlay") as Control
+	var seed_close: Button = _button(scene, "SeedCloseButton")
+	var previous_focus: Button = _button(scene, "GrowButton")
+	previous_focus.grab_focus()
+	await wait_process_frame()
+	assert_eq(get_viewport().gui_get_focus_owner(), previous_focus)
+	_press(scene, "HintButton")
+	await wait_process_frame()
+	assert_true(seed_overlay.visible)
+	assert_eq(get_viewport().gui_get_focus_owner(), seed_close)
+	_press(scene, "SeedCloseButton")
+	await wait_process_frame()
+	assert_false(seed_overlay.visible)
+	assert_eq(get_viewport().gui_get_focus_owner(), previous_focus)
+	# Error overlay focuses Continue on open and restores focus after dismissal.
+	_ensure_card_fixtures()
+	_button(scene, "RotateButton").grab_focus()
+	await wait_process_frame()
+	assert_eq(get_viewport().gui_get_focus_owner(), _button(scene, "RotateButton"))
+	scene.initialize_for_paths(["res://project.godot", CARD_FIXTURE_01])
+	_remove_card_fixtures()
+	await wait_process_frame()
+	assert_true((_node(scene, "ErrorOverlay") as Control).visible)
+	var continue_button: Button = _button(scene, "ErrorContinueButton")
+	assert_false(continue_button.disabled)
+	assert_eq(get_viewport().gui_get_focus_owner(), continue_button)
+	continue_button.pressed.emit()
+	await wait_process_frame()
+	assert_false((_node(scene, "ErrorOverlay") as Control).visible)
+	assert_false(scene.controller.has_load_errors())
+	assert_eq(get_viewport().gui_get_focus_owner(), _button(scene, "RotateButton"))
+
+
+func test_status_row_wraps_long_localized_copy_without_clipping_or_overlap() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01, CARD_FIXTURE_02])
+	await wait_process_frame()
+	var row: Control = _node(scene, "StatusRow") as Control
+	var label: Label = _label(scene, "StatusLabel")
+	var context_button: Button = _button(scene, "ContextButton")
+	var short_rect: Rect2 = row.get_global_rect()
+	assert_eq(short_rect.size.y, 48.0)
+	var long_text: String = (
+		"Streams rest while the garden waits for a gentle turn of the channel "
+		+ "and soft light reaches every flower today."
+	)
+	scene.apply_status_text(long_text)
+	await wait_process_frame()
+	assert_eq(label.text, long_text)
+	assert_gte(label.get_line_count(), 3)
+	assert_lte(label.get_line_count(), 3)
+	assert_eq(label.get_visible_line_count(), label.get_line_count())
+	var tall_rect: Rect2 = row.get_global_rect()
+	assert_gte(tall_rect.size.y, 48.0)
+	assert_gt(tall_rect.size.y, short_rect.size.y)
+	assert_lte(tall_rect.size.y, 64.0)
+	assert_lte(tall_rect.end.x, 624.0)
+	assert_lte(tall_rect.end.y, 344.0)
+	assert_eq(tall_rect.end.y, short_rect.end.y)
+	assert_gte(context_button.get_global_rect().size.x, 44.0)
+	assert_gte(context_button.get_global_rect().size.y, 44.0)
+	_assert_status_row_fits(scene)
+	scene.apply_status_text(tr("SG_STATUS_IDLE"))
+	await wait_process_frame()
+	assert_eq(row.get_global_rect().size.y, 48.0)
+	assert_lte(row.get_global_rect().end.y, 344.0)
+	_assert_status_row_fits(scene)
+
+
+func test_multiple_load_errors_are_dismissed_together_and_land_on_valid_card() -> void:
+	var malformed_path: String = "user://sg_scene_malformed_fixture.json"
+	var malformed_file: FileAccess = FileAccess.open(malformed_path, FileAccess.WRITE)
+	assert_not_null(malformed_file)
+	malformed_file.store_string("{ definitely not json")
+	malformed_file.close()
+	var scene: SgPlayScene = _new_scene([malformed_path, "res://project.godot", CARD_FIXTURE_01])
+	await wait_process_frame()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(malformed_path))
+	assert_true(scene.controller.has_load_errors())
+	assert_eq(scene.controller.load_errors().size(), 2)
+	var overlay: Control = _node(scene, "ErrorOverlay") as Control
+	var message: Label = _label(scene, "ErrorMessageLabel")
+	var continue_button: Button = _button(scene, "ErrorContinueButton")
+	assert_true(overlay.visible)
+	assert_false(continue_button.disabled)
+	assert_eq(message.text, tr("SG_LOAD_ERROR_MULTIPLE") % 2)
+	assert_false(message.text.to_lower().contains("wrong"))
+	assert_false(message.text.to_lower().contains("error"))
+	assert_false(message.text.to_lower().contains("fail"))
+	assert_eq(message.text, tr(scene.controller.load_error_message_key()) % 2)
+	continue_button.pressed.emit()
+	await wait_process_frame()
+	assert_false(overlay.visible)
+	assert_false(scene.controller.has_load_errors())
+	assert_eq(scene.controller.load_errors().size(), 0)
+	assert_null(scene.controller.active_load_error())
+	assert_not_null(scene.controller.current_card())
+	assert_eq(scene.controller.current_card().id, "fixture_01_valve")
+	assert_eq(_label(scene, "TitleLabel").text, tr("CARD_01_TITLE"))
+	_assert_focus_neighbors_visible(scene)
+
+
 func _assert_action_row_fits(scene: SgPlayScene) -> void:
 	var row: Control = _node(scene, "ActionRow") as Control
 	var row_rect: Rect2 = row.get_global_rect()
@@ -1808,11 +2427,14 @@ func _assert_status_row_fits(scene: SgPlayScene) -> void:
 	var row_rect: Rect2 = row.get_global_rect()
 	assert_lte(row_rect.end.x, 624.0)
 	assert_lte(row_rect.end.y, 344.0)
+	assert_gte(row_rect.size.y, 44.0)
+	var rects: Array[Rect2] = []
 	for child: Node in row.get_children():
 		var control: Control = child as Control
 		if control == null or not control.visible:
 			continue
 		var rect: Rect2 = control.get_global_rect()
+		rects.append(rect)
 		if control is Button:
 			assert_gte(rect.size.x, 44.0, control.name)
 			assert_gte(rect.size.y, 44.0, control.name)
@@ -1820,11 +2442,27 @@ func _assert_status_row_fits(scene: SgPlayScene) -> void:
 		assert_lte(rect.end.x, row_rect.end.x + 0.5, control.name)
 		assert_gte(rect.position.y, row_rect.position.y - 0.5, control.name)
 		assert_lte(rect.end.y, row_rect.end.y + 0.5, control.name)
+		assert_lte(rect.end.y, 344.0 + 0.5, control.name)
 		var label: Label = control as Label
 		if label != null:
-			assert_lte(label.get_line_count(), 2, "StatusLabel max lines")
+			assert_lte(label.get_line_count(), 3, "StatusLabel max lines")
 			assert_eq(
-				label.get_visible_line_count(), label.get_line_count(), "StatusLabel clipped copy"
+				label.get_visible_line_count(),
+				label.get_line_count(),
+				(
+					"StatusLabel clipped copy: lines=%d visible=%d rect=%s row=%s"
+					% [
+						label.get_line_count(),
+						label.get_visible_line_count(),
+						str(label.get_global_rect()),
+						str(row_rect)
+					]
+				)
+			)
+	for i: int in range(rects.size()):
+		for j: int in range(i + 1, rects.size()):
+			assert_false(
+				rects[i].grow(-0.5).intersects(rects[j].grow(-0.5)), "StatusRow sibling overlap"
 			)
 
 

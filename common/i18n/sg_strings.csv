@@ -181,3 +181,32 @@ SG_BLOCK_NO_PORT,No port here
 SG_BLOCK_CLOSED_VALVE,Valve is closed
 SG_BLOCK_FILTERED,Filtered here
 SG_BLOCK_GATE_CLOSED,Gate is waiting
+SG_SHED_TITLE,Garden shed
+SG_SHED_SUBTITLE,Pause and settings
+SG_SHED_AUDIO_TITLE,Sound
+SG_SHED_MASTER,Master
+SG_SHED_SFX,Sound effects
+SG_SHED_AMBIENT,Ambience
+SG_SHED_MUTE,Mute
+SG_SHED_ON,On
+SG_SHED_OFF,Off
+SG_SHED_DISPLAY_TITLE,Display
+SG_SHED_DISPLAY_MODE,Display mode
+SG_SHED_DISPLAY_BORDERLESS,Borderless
+SG_SHED_DISPLAY_WINDOWED,Windowed
+SG_SHED_DISPLAY_HINT,F11 or Alt+Enter switches too
+SG_SHED_RESET_PROGRESS,Reset progress
+SG_SHED_RESET_TITLE,Reset progress?
+SG_SHED_RESET_BODY,This clears your solved cards and postcards. Your settings are kept.
+SG_SHED_RESET_CONFIRM,Reset progress
+SG_SHED_CANCEL,Cancel
+SG_SHED_BACK,Back
+SG_SHED_PERCENT,%d%%
+SG_NAV_POSTCARDS,Postcards
+SG_NAV_GARDEN_SHED,Garden shed
+SG_ACTION_POSTCARDS,Postcards
+SG_COMPLETION_POSTCARD_SAVED,Postcard saved
+SG_POSTCARDS_TITLE,Postcards
+SG_POSTCARDS_SUBTITLE,Garden scrapbook
+SG_POSTCARDS_LOCKED,Still growing
+SG_LOAD_ERROR_MULTIPLE,%d cards could not be opened. You can keep playing the other cards.

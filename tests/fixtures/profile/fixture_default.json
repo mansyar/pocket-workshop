@@ -1,0 +1,27 @@
+{
+	"games": {
+		"signal_garden": {
+			"completed_cards": [],
+			"last_card_id": "",
+			"last_mode": "cards",
+			"sandbox": {},
+			"unlocked_postcards": []
+		}
+	},
+	"schema_version": 1,
+	"settings": {
+		"accessibility": {
+			"reduced_motion": false,
+			"signal_labels": false
+		},
+		"audio": {
+			"ambient": 1.0,
+			"master": 1.0,
+			"muted": false,
+			"sfx": 1.0
+		},
+		"display": {
+			"mode": "borderless"
+		}
+	}
+}

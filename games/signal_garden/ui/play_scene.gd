@@ -8,6 +8,8 @@ extends Control
 const Sg := preload("res://games/signal_garden/core/sg_types.gd")
 const SgPlayControllerScript := preload("res://games/signal_garden/ui/play_controller.gd")
 const SgBoardViewScript := preload("res://games/signal_garden/ui/board_view.gd")
+const SgGardenShedPageScript := preload("res://games/signal_garden/ui/garden_shed_page.gd")
+const SgPostcardsPageScript := preload("res://games/signal_garden/ui/postcards_page.gd")
 
 const VIEW_SIZE: Vector2 = Vector2(640.0, 360.0)
 const SAFE_MARGIN: int = 16
@@ -42,6 +44,9 @@ const TILE_LABEL_KEYS: Dictionary = {
 
 const KEY_CONSTRAINT_KEEP_CLOSED: String = "SG_CONSTRAINT_KEEP_CLOSED"
 const KEY_CONSTRAINT_MAX_TILES: String = "SG_CONSTRAINT_MAX_TILES"
+const KEY_NAV_GARDEN_SHED: String = "SG_NAV_GARDEN_SHED"
+const KEY_NAV_POSTCARDS: String = "SG_NAV_POSTCARDS"
+const KEY_ACTION_POSTCARDS: String = "SG_ACTION_POSTCARDS"
 
 var controller: SgPlayController = null
 
@@ -51,6 +56,8 @@ var _nav_row: HBoxContainer
 var _active_tab_marker: ColorRect
 var _cards_tab: Button
 var _sandbox_tab: Button
+var _garden_shed_button: Button
+var _postcards_button: Button
 var _prev_button: Button
 var _next_button: Button
 var _rotate_button: Button
@@ -76,7 +83,11 @@ var _selection_label: Label
 var _completion_panel: PanelContainer
 var _completion_title: Label
 var _completion_note: Label
+var _completion_postcard_saved: Label
+var _completion_postcards_button: Button
 var _next_card_button: Button
+var _status_row: HBoxContainer
+var _side_info: VBoxContainer
 var _sandbox_panel: PanelContainer
 var _sandbox_title: Label
 var _sandbox_body: Label
@@ -93,6 +104,14 @@ var _error_panel: PanelContainer
 var _error_message_label: Label
 var _error_continue_button: Button
 var _playback_timer: Timer
+var _garden_shed_page: SgGardenShedPage = null
+var _postcards_page: SgPostcardsPage = null
+var _shed_resume_was_playing: bool = false
+var _profile_restored: bool = false
+var _profile_restoring: bool = false
+var _store_settings_connected: bool = false
+var _seed_focus_before: Control = null
+var _error_focus_before: Control = null
 
 var _tray_signature: String = ""
 var _tray_buttons: Dictionary = {}
@@ -109,13 +128,23 @@ func _ready() -> void:
 	if not is_inside_tree() or get_tree() == null:
 		return
 	_wire_focus_neighbors()
+	_connect_store_settings()
 	if controller == null:
 		initialize_for_paths(SgPlayControllerScript.discover_card_paths())
 	else:
+		_connect_controller_signals()
+		_restore_profile_position_once()
+		_sync_accessibility_settings()
 		refresh_view()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		handle_back_request()
+
+
 func _exit_tree() -> void:
+	_disconnect_store_settings()
 	if _playback_timer != null:
 		_playback_timer.stop()
 
@@ -124,11 +153,131 @@ func initialize_for_paths(card_paths: Array) -> void:
 	_ensure_interface()
 	if _playback_timer != null:
 		_playback_timer.stop()
+	_disconnect_controller_signals()
 	controller = SgPlayControllerScript.new(card_paths, Callable(), not card_paths.is_empty())
+	_connect_controller_signals()
+	_profile_restored = false
 	_tray_signature = ""
 	_board_view.clear_transient()
 	_board_view.set_animation_paused(false)
+	_sync_accessibility_settings()
+	_restore_profile_position_once()
 	refresh_view()
+
+
+func _connect_controller_signals() -> void:
+	if controller == null:
+		return
+	if not controller.card_completed.is_connected(_on_controller_card_completed):
+		controller.card_completed.connect(_on_controller_card_completed)
+	if not controller.card_changed.is_connected(_on_controller_card_changed):
+		controller.card_changed.connect(_on_controller_card_changed)
+	if not controller.tab_changed.is_connected(_on_controller_tab_changed):
+		controller.tab_changed.connect(_on_controller_tab_changed)
+
+
+func _disconnect_controller_signals() -> void:
+	if controller == null:
+		return
+	if controller.card_completed.is_connected(_on_controller_card_completed):
+		controller.card_completed.disconnect(_on_controller_card_completed)
+	if controller.card_changed.is_connected(_on_controller_card_changed):
+		controller.card_changed.disconnect(_on_controller_card_changed)
+	if controller.tab_changed.is_connected(_on_controller_tab_changed):
+		controller.tab_changed.disconnect(_on_controller_tab_changed)
+
+
+func _on_controller_card_completed(card_id: String, postcard_id: String) -> void:
+	var store: Node = _store_node()
+	if store != null:
+		store.record_card_complete(card_id, postcard_id)
+
+
+func _on_controller_card_changed(_card_id: String) -> void:
+	_persist_last_active()
+
+
+func _on_controller_tab_changed(_tab: int) -> void:
+	_persist_last_active()
+
+
+func _restore_profile_position_once() -> void:
+	if controller == null or _profile_restored:
+		return
+	var store: Node = _store_node()
+	if store == null:
+		return
+	_profile_restored = true
+	_profile_restoring = true
+	var mode: String = str(store.get_last_mode())
+	var card_id: String = str(store.get_last_card_id())
+	var index: int = controller.card_index_by_id(card_id)
+	if index < 0 and controller.has_valid_cards():
+		index = 0
+	if index >= 0:
+		controller.select_card(index)
+	if mode == "sandbox":
+		controller.select_tab(SgPlayControllerScript.Tab.SANDBOX)
+	_profile_restoring = false
+	_persist_last_active()
+
+
+func _connect_store_settings() -> void:
+	if _store_settings_connected:
+		return
+	var store: Node = _store_node()
+	if store == null or not store.has_signal(&"settings_changed"):
+		return
+	if not store.is_connected(&"settings_changed", _on_store_settings_changed):
+		store.connect(&"settings_changed", _on_store_settings_changed)
+	_store_settings_connected = true
+
+
+func _disconnect_store_settings() -> void:
+	if not _store_settings_connected:
+		return
+	var store: Node = _store_node()
+	if store != null and store.has_signal(&"settings_changed"):
+		if store.is_connected(&"settings_changed", _on_store_settings_changed):
+			store.disconnect(&"settings_changed", _on_store_settings_changed)
+	_store_settings_connected = false
+
+
+func _on_store_settings_changed() -> void:
+	_sync_accessibility_settings()
+	if controller != null:
+		refresh_view()
+
+
+func _sync_accessibility_settings() -> void:
+	if controller == null:
+		return
+	var store: Node = _store_node()
+	if store == null:
+		return
+	controller.set_reduced_motion(bool(store.is_reduced_motion()))
+	controller.set_signal_labels(bool(store.is_signal_labels_enabled()))
+	if _board_view != null:
+		_board_view.set_reduced_motion(controller.should_reduce_motion())
+		_board_view.set_signal_labels(controller.should_show_signal_labels())
+
+
+func _persist_last_active() -> void:
+	if _profile_restoring:
+		return
+	var store: Node = _store_node()
+	if store == null or controller == null:
+		return
+	var mode: String = "sandbox" if controller.is_sandbox_tab() else "cards"
+	var card: SgCardDefinition.CardDefinition = controller.current_card()
+	var card_id: String = card.id if card != null else ""
+	store.set_last_active(mode, card_id)
+
+
+func _store_node() -> Node:
+	if not is_inside_tree():
+		return null
+	return get_node_or_null("/root/ProfileStore")
 
 
 # ---------------------------------------------------------------------------
@@ -195,6 +344,7 @@ func _build_interface() -> void:
 	_build_sandbox_panel()
 	_build_seed_overlay()
 	_build_error_overlay()
+	_build_overlay_pages()
 
 	_playback_timer = Timer.new()
 	_playback_timer.name = "PlaybackTimer"
@@ -206,6 +356,19 @@ func _build_interface() -> void:
 
 	_wire_button_signals()
 	_apply_static_copy()
+
+
+func _build_overlay_pages() -> void:
+	_garden_shed_page = SgGardenShedPageScript.new()
+	_garden_shed_page.name = "GardenShedPage"
+	add_child(_garden_shed_page)
+	_garden_shed_page.resume_requested.connect(_on_shed_resume_requested)
+	_garden_shed_page.back_requested.connect(_on_shed_back_requested)
+	_garden_shed_page.reset_confirmed.connect(_on_reset_confirmed)
+	_postcards_page = SgPostcardsPageScript.new()
+	_postcards_page.name = "PostcardsPage"
+	add_child(_postcards_page)
+	_postcards_page.back_requested.connect(_on_postcards_back_requested)
 
 
 func _build_board_area() -> void:
@@ -294,7 +457,7 @@ func _build_tray_panel() -> void:
 	_tray_panel = PanelContainer.new()
 	_tray_panel.name = "TrayPanel"
 	_tray_panel.theme_type_variation = "TrayPanel"
-	_tray_panel.position = Vector2(248, 184)
+	_tray_panel.position = Vector2(248, 176)
 	_tray_panel.size = Vector2(376, 56)
 	_cards_content.add_child(_tray_panel)
 	_tray_row = HBoxContainer.new()
@@ -307,8 +470,8 @@ func _build_tray_panel() -> void:
 func _build_action_row() -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.name = "ActionRow"
-	row.position = Vector2(248, 240)
-	row.size = Vector2(376, 54)
+	row.position = Vector2(248, 232)
+	row.size = Vector2(376, 44)
 	row.add_theme_constant_override("separation", 2)
 	_cards_content.add_child(row)
 	_grow_button = _make_button("GrowButton", "GrowButton", "")
@@ -320,64 +483,86 @@ func _build_action_row() -> void:
 
 
 func _build_status_row() -> void:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.name = "StatusRow"
-	row.position = Vector2(248, 296)
-	row.size = Vector2(376, 44)
-	row.add_theme_constant_override("separation", 4)
-	_cards_content.add_child(row)
+	_status_row = HBoxContainer.new()
+	_status_row.name = "StatusRow"
+	_status_row.position = Vector2(248, 296)
+	_status_row.size = Vector2(376, 48)
+	_status_row.add_theme_constant_override("separation", 4)
+	_cards_content.add_child(_status_row)
 	_status_label = _make_label("StatusLabel", "BodyLabel")
 	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_status_label.size_flags_vertical = Control.SIZE_FILL
 	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status_label.custom_minimum_size = Vector2(120, 40)
 	_status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_status_label.max_lines_visible = 2
-	row.add_child(_status_label)
+	_status_label.max_lines_visible = 3
+	_status_row.add_child(_status_label)
 	_context_button = _make_button("ContextButton", "IconButton", "")
 	_context_button.custom_minimum_size = Vector2(44, 44)
 	_context_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(_context_button)
-	var side: VBoxContainer = VBoxContainer.new()
-	side.name = "SideInfo"
-	side.add_theme_constant_override("separation", 0)
-	row.add_child(side)
+	_status_row.add_child(_context_button)
+	_side_info = VBoxContainer.new()
+	_side_info.name = "SideInfo"
+	_side_info.add_theme_constant_override("separation", 0)
+	_status_row.add_child(_side_info)
 	_tick_label = _make_label("TickLabel", "SubtleLabel")
 	_tick_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	side.add_child(_tick_label)
+	_side_info.add_child(_tick_label)
 	_selection_label = _make_label("SelectionLabel", "SubtleLabel")
 	_selection_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	side.add_child(_selection_label)
+	_side_info.add_child(_selection_label)
 
 
 func _build_completion_panel() -> void:
 	_completion_panel = PanelContainer.new()
 	_completion_panel.name = "CompletionPanel"
 	_completion_panel.theme_type_variation = "CompletionPanel"
-	_completion_panel.position = Vector2(248, 72)
-	_completion_panel.size = Vector2(376, 112)
+	_completion_panel.position = Vector2(232, 72)
+	_completion_panel.size = Vector2(392, 112)
 	_completion_panel.visible = false
 	_cards_content.add_child(_completion_panel)
 	var content: HBoxContainer = HBoxContainer.new()
 	content.name = "CompletionContent"
-	content.add_theme_constant_override("separation", 4)
+	content.add_theme_constant_override("separation", 2)
 	_completion_panel.add_child(content)
 	var text_column: VBoxContainer = VBoxContainer.new()
 	text_column.name = "CompletionText"
 	text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text_column.add_theme_constant_override("separation", 0)
 	content.add_child(text_column)
+	var title_row: HBoxContainer = HBoxContainer.new()
+	title_row.name = "CompletionTitleRow"
+	title_row.add_theme_constant_override("separation", 4)
+	text_column.add_child(title_row)
 	_completion_title = _make_label("CompletionTitle", "HeadingLabel")
-	text_column.add_child(_completion_title)
+	_completion_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_row.add_child(_completion_title)
+	_completion_postcard_saved = _make_label("CompletionPostcardSavedLabel", "SubtleLabel")
+	_completion_postcard_saved.custom_minimum_size = Vector2(84, 0)
+	_completion_postcard_saved.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_completion_postcard_saved.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_completion_postcard_saved.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title_row.add_child(_completion_postcard_saved)
 	_completion_note = _make_label("CompletionNote", "BodyLabel")
 	_completion_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_completion_note.custom_minimum_size = Vector2(200, 40)
 	_completion_note.max_lines_visible = 2
 	text_column.add_child(_completion_note)
+	var buttons: VBoxContainer = VBoxContainer.new()
+	buttons.name = "CompletionButtons"
+	buttons.add_theme_constant_override("separation", 2)
+	buttons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	content.add_child(buttons)
+	_completion_postcards_button = _make_button(
+		"CompletionPostcardsButton", "SecondaryButton", "", ART_UI + "ui_icon_cards.png"
+	)
+	_completion_postcards_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	buttons.add_child(_completion_postcards_button)
 	_next_card_button = _make_button(
 		"CompletionNextCardButton", "PrimaryButton", "", ART_UI + "ui_icon_next.png"
 	)
 	_next_card_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	content.add_child(_next_card_button)
+	buttons.add_child(_next_card_button)
 
 
 func _build_nav_row() -> void:
@@ -385,16 +570,30 @@ func _build_nav_row() -> void:
 	_nav_row.name = "NavRow"
 	_nav_row.position = Vector2(248, 16)
 	_nav_row.size = Vector2(376, 54)
-	_nav_row.add_theme_constant_override("separation", 2)
+	_nav_row.add_theme_constant_override("separation", 0)
 	add_child(_nav_row)
 	_cards_tab = _make_button("CardsTab", "TabButton", "", ART_UI + "ui_icon_cards.png")
 	_cards_tab.toggle_mode = true
 	_cards_tab.custom_minimum_size = Vector2(44, 44)
+	_cards_tab.add_theme_constant_override("h_separation", 0)
+	_cards_tab.add_theme_constant_override("icon_max_width", 14)
 	_sandbox_tab = _make_button("SandboxTab", "TabButton", "", ART_UI + "ui_icon_sandbox.png")
 	_sandbox_tab.toggle_mode = true
 	_sandbox_tab.custom_minimum_size = Vector2(44, 44)
+	_sandbox_tab.add_theme_constant_override("h_separation", 0)
+	_sandbox_tab.add_theme_constant_override("icon_max_width", 14)
 	_nav_row.add_child(_cards_tab)
 	_nav_row.add_child(_sandbox_tab)
+	_garden_shed_button = _make_button(
+		"GardenShedButton", "IconButton", "", ART_UI + "ui_icon_grow.png"
+	)
+	_garden_shed_button.custom_minimum_size = Vector2(44, 44)
+	_postcards_button = _make_button(
+		"PostcardsButton", "IconButton", "", ART_UI + "ui_icon_cards.png"
+	)
+	_postcards_button.custom_minimum_size = Vector2(44, 44)
+	_nav_row.add_child(_garden_shed_button)
+	_nav_row.add_child(_postcards_button)
 	var spacer: Control = Control.new()
 	spacer.name = "NavSpacer"
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -414,6 +613,8 @@ func _build_nav_row() -> void:
 	_active_tab_marker.position = Vector2(254, 66)
 	_active_tab_marker.size = Vector2(96, 4)
 	add_child(_active_tab_marker)
+	_cards_tab.item_rect_changed.connect(_position_active_tab_marker)
+	_sandbox_tab.item_rect_changed.connect(_position_active_tab_marker)
 
 
 func _build_sandbox_panel() -> void:
@@ -577,6 +778,9 @@ func _make_button(
 func _apply_static_copy() -> void:
 	_cards_tab.text = tr(SgPlayControllerScript.KEY_TAB_CARDS)
 	_sandbox_tab.text = tr(SgPlayControllerScript.KEY_TAB_SANDBOX)
+	_garden_shed_button.tooltip_text = tr(KEY_NAV_GARDEN_SHED)
+	_postcards_button.tooltip_text = tr(KEY_NAV_POSTCARDS)
+	_completion_postcards_button.tooltip_text = tr(KEY_ACTION_POSTCARDS)
 	_rotate_button.text = tr(SgPlayControllerScript.KEY_ACTION_ROTATE)
 	_rotate_button.tooltip_text = _rotate_button.text
 	_remove_button.text = tr(SgPlayControllerScript.KEY_ACTION_REMOVE)
@@ -621,6 +825,9 @@ func _wire_button_signals() -> void:
 	_next_card_button.pressed.connect(_on_next_card_pressed)
 	_seed_close_button.pressed.connect(_on_hint_pressed)
 	_error_continue_button.pressed.connect(_on_continue_pressed)
+	_garden_shed_button.pressed.connect(_on_garden_shed_pressed)
+	_postcards_button.pressed.connect(_on_postcards_pressed)
+	_completion_postcards_button.pressed.connect(_on_completion_postcards_pressed)
 
 
 # ---------------------------------------------------------------------------
@@ -663,15 +870,20 @@ func _refresh_tabs(sandbox: bool) -> void:
 	_sandbox_tab.text = tr(SgPlayControllerScript.KEY_TAB_SANDBOX)
 	_cards_tab.icon = _load_texture(ART_UI + "ui_icon_cards.png")
 	_sandbox_tab.icon = _load_texture(ART_UI + "ui_icon_sandbox.png")
-	_cards_tab.tooltip_text = _cards_tab.text
-	_sandbox_tab.tooltip_text = _sandbox_tab.text
+	_cards_tab.tooltip_text = tr(SgPlayControllerScript.KEY_TAB_CARDS)
+	_sandbox_tab.tooltip_text = tr(SgPlayControllerScript.KEY_TAB_SANDBOX)
 	_active_tab_marker.visible = true
-	if sandbox:
-		_active_tab_marker.position = Vector2(364, 66)
-		_active_tab_marker.size = Vector2(110, 4)
-	else:
-		_active_tab_marker.position = Vector2(254, 66)
-		_active_tab_marker.size = Vector2(96, 4)
+	_position_active_tab_marker()
+	_position_active_tab_marker.call_deferred()
+
+
+func _position_active_tab_marker() -> void:
+	if _active_tab_marker == null or _cards_tab == null or _sandbox_tab == null or _nav_row == null:
+		return
+	var active: Button = _sandbox_tab if _sandbox_tab.button_pressed else _cards_tab
+	var marker_x: float = _nav_row.position.x + active.position.x + 6.0
+	_active_tab_marker.position = Vector2(marker_x, 66.0)
+	_active_tab_marker.size = Vector2(maxf(44.0, active.size.x - 12.0), 4.0)
 
 
 func _refresh_header(sandbox: bool, has_valid: bool) -> void:
@@ -835,7 +1047,7 @@ func _refresh_status() -> void:
 	if result != null and result.message_key != "" and not controller.is_playing():
 		if not result.ok or result.code == SgPlayControllerScript.ResultCode.RESET_UNCHANGED:
 			text = tr(result.message_key)
-	_status_label.text = text
+	apply_status_text(text)
 	_tick_label.text = tr(SgPlayControllerScript.KEY_LABEL_TICK) % controller.current_tick()
 	var selection_text: String = ""
 	if controller.selection_kind() == SgPlayControllerScript.SelectionKind.TRAY:
@@ -849,6 +1061,44 @@ func _refresh_status() -> void:
 	_selection_label.text = selection_text
 	_selection_label.tooltip_text = selection_text
 	_status_label.tooltip_text = status_text_full()
+	_layout_status_row()
+
+
+func apply_status_text(new_text: String) -> void:
+	if _status_label == null:
+		return
+	_status_label.text = new_text
+	_layout_status_row()
+
+
+func _layout_status_row() -> void:
+	if _status_row == null or _status_label == null:
+		return
+	var available_height: float = 64.0
+	var min_height: float = 48.0
+	var side_width: float = 0.0
+	if _side_info != null:
+		side_width = _side_info.get_combined_minimum_size().x
+	var context_width: float = 0.0
+	if _context_button != null and _context_button.visible:
+		context_width = 44.0
+	var separations: float = 0.0
+	if context_width > 0.0:
+		separations += 4.0
+	if _side_info != null:
+		separations += 4.0
+	var text_width: float = maxf(80.0, 376.0 - side_width - context_width - separations)
+	var font: Font = _status_label.get_theme_font("font")
+	var font_size: int = _status_label.get_theme_font_size("font_size")
+	var measured: Vector2 = font.get_multiline_string_size(
+		_status_label.text, HORIZONTAL_ALIGNMENT_LEFT, text_width, font_size
+	)
+	var raw_height: float = ceilf(measured.y) + 4.0
+	var snapped_height: float = ceilf(raw_height / 8.0) * 8.0
+	var height: float = clampf(snapped_height, min_height, available_height)
+	_status_row.position = Vector2(248.0, 344.0 - height)
+	_status_row.size = Vector2(376.0, height)
+	_status_row.notification(Container.NOTIFICATION_SORT_CHILDREN)
 
 
 func status_text_full() -> String:
@@ -871,7 +1121,10 @@ func _refresh_completion(sandbox: bool) -> void:
 	if visible_now:
 		_completion_title.text = tr(controller.completion_title_key())
 		_completion_note.text = tr(controller.completion_note_key())
+		_completion_postcard_saved.text = tr(controller.completion_postcard_saved_key())
+		_completion_postcards_button.tooltip_text = tr(KEY_ACTION_POSTCARDS)
 		_next_card_button.text = tr(SgPlayControllerScript.KEY_ACTION_NEXT_CARD)
+		_next_card_button.tooltip_text = _next_card_button.text
 		_next_card_button.disabled = not controller.has_valid_cards()
 		_header_panel.visible = false
 	else:
@@ -879,8 +1132,13 @@ func _refresh_completion(sandbox: bool) -> void:
 
 
 func _refresh_seed_overlay(visible_now: bool) -> void:
+	var was_visible: bool = _seed_overlay.visible
 	_seed_overlay.visible = visible_now
 	if not visible_now:
+		if was_visible:
+			var target: Control = _seed_focus_before
+			_seed_focus_before = null
+			_restore_focus_if_possible(target)
 		return
 	_seed_title.text = tr(controller.hint_title_key())
 	_hint_text_label.text = tr(controller.hint_text_key())
@@ -889,37 +1147,66 @@ func _refresh_seed_overlay(visible_now: bool) -> void:
 	_hint_pictogram.texture = _load_texture(hint_icon_path(controller.hint_icon()))
 	_seed_close_button.text = tr(SgPlayControllerScript.KEY_ACTION_CLOSE)
 	_seed_close_button.tooltip_text = _seed_close_button.text
+	if not was_visible and is_inside_tree():
+		_seed_focus_before = _capture_focus_owner()
+		if _seed_close_button.is_visible_in_tree():
+			_seed_close_button.grab_focus()
 
 
 func _refresh_error_overlay(visible_now: bool, _sandbox: bool) -> void:
+	var was_visible: bool = _error_overlay.visible
 	_error_overlay.visible = visible_now
 	_error_continue_button.disabled = not controller.has_valid_cards()
 	if not visible_now:
+		if was_visible:
+			var target: Control = _error_focus_before
+			_error_focus_before = null
+			_restore_focus_if_possible(target)
 		return
-	var key: String = ""
-	if not controller.has_valid_cards():
-		key = controller.empty_state_key()
-		if key == "":
-			key = SgPlayControllerScript.KEY_LOAD_ERROR_NO_CARDS
-	else:
-		var load_error: SgPlayController.CardLoadError = controller.active_load_error()
-		if load_error != null:
-			key = load_error.error_key
-		if key == "":
-			key = controller.empty_state_key()
-		if key == "":
-			key = SgPlayControllerScript.KEY_LOAD_ERROR_NO_CARDS
-	_error_message_label.text = tr(key)
+	var key: String = controller.load_error_message_key()
+	if key == "":
+		key = SgPlayControllerScript.KEY_LOAD_ERROR_NO_CARDS
+	var message: String = tr(key)
+	if key == SgPlayControllerScript.KEY_LOAD_ERROR_MULTIPLE:
+		message = message % controller.load_errors().size()
+	_error_message_label.text = message
 	_error_message_label.tooltip_text = _error_message_label.text
 	_error_continue_button.text = tr(SgPlayControllerScript.KEY_ACTION_CONTINUE)
 	_error_continue_button.tooltip_text = _error_continue_button.text
+	if not was_visible and is_inside_tree():
+		_error_focus_before = _capture_focus_owner()
+		if not _error_continue_button.disabled and _error_continue_button.is_visible_in_tree():
+			_error_continue_button.grab_focus()
+
+
+func _capture_focus_owner() -> Control:
+	if not is_inside_tree():
+		return null
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	if focused == null or focused == self:
+		return null
+	return focused
+
+
+func _restore_focus_if_possible(target: Control) -> void:
+	if target == null or not is_instance_valid(target):
+		return
+	if not target.is_inside_tree() or not target.is_visible_in_tree():
+		return
+	if target.focus_mode == Control.FOCUS_NONE:
+		return
+	target.grab_focus()
 
 
 func _refresh_timer(sandbox: bool, hint_visible: bool, error_visible: bool) -> void:
 	if _playback_timer == null:
 		return
 	var should_run: bool = (
-		controller.is_playing() and not sandbox and not hint_visible and not error_visible
+		controller.is_playing()
+		and not sandbox
+		and not hint_visible
+		and not error_visible
+		and not _is_any_page_open()
 	)
 	if should_run:
 		if _playback_timer.is_stopped():
@@ -949,6 +1236,9 @@ func _all_focus_controls() -> Array[Control]:
 		_undo_button,
 		_context_button,
 		_next_card_button,
+		_completion_postcards_button,
+		_garden_shed_button,
+		_postcards_button,
 		_seed_close_button,
 		_error_continue_button,
 		_return_to_cards_button,
@@ -974,17 +1264,27 @@ func _is_focusable(control: Control) -> bool:
 
 
 func _focus_chain() -> Array[Control]:
+	if _is_any_page_open():
+		return []
 	var candidates: Array[Control] = []
 	if _error_overlay != null and _error_overlay.visible:
 		candidates = [_error_continue_button]
 	elif _seed_overlay != null and _seed_overlay.visible:
 		candidates = [_seed_close_button]
 	elif controller != null and controller.is_sandbox_tab():
-		candidates = [_cards_tab, _sandbox_tab, _return_to_cards_button]
+		candidates = [
+			_cards_tab,
+			_sandbox_tab,
+			_garden_shed_button,
+			_postcards_button,
+			_return_to_cards_button,
+		]
 	else:
 		candidates = [
 			_cards_tab,
 			_sandbox_tab,
+			_garden_shed_button,
+			_postcards_button,
 			_prev_button,
 			_next_button,
 			_rotate_button,
@@ -995,6 +1295,7 @@ func _focus_chain() -> Array[Control]:
 			_undo_button,
 			_context_button,
 			_next_card_button,
+			_completion_postcards_button,
 		]
 		for tile_type: int in _tray_buttons.keys():
 			var button: Button = _tray_buttons[tile_type]
@@ -1040,10 +1341,17 @@ func _wire_focus_neighbors() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if controller == null:
 		return
-	if _error_overlay != null and _error_overlay.visible:
+	if _is_any_page_open():
 		return
 	var key: InputEventKey = event as InputEventKey
 	if key == null or not key.pressed or key.echo:
+		return
+	if key.keycode == KEY_ESCAPE:
+		handle_back_request()
+		if get_viewport() != null:
+			get_viewport().set_input_as_handled()
+		return
+	if _error_overlay != null and _error_overlay.visible:
 		return
 	var action: int = controller.map_shortcut(
 		key.keycode, key.ctrl_pressed, key.shift_pressed, key.alt_pressed
@@ -1088,6 +1396,11 @@ func _dispatch_keyboard_shortcut_for_test(
 	keycode: int, ctrl_pressed: bool = false, shift_pressed: bool = false, alt_pressed: bool = false
 ) -> void:
 	if controller == null:
+		return
+	if _is_any_page_open():
+		return
+	if keycode == KEY_ESCAPE:
+		handle_back_request()
 		return
 	if _error_overlay != null and _error_overlay.visible:
 		return
@@ -1324,6 +1637,124 @@ func _on_continue_pressed() -> void:
 	refresh_view()
 
 
+func _is_any_page_open() -> bool:
+	if _garden_shed_page != null and _garden_shed_page.is_open():
+		return true
+	if _postcards_page != null and _postcards_page.is_open():
+		return true
+	return false
+
+
+func _open_garden_shed() -> void:
+	if controller == null or _garden_shed_page == null:
+		return
+	if _garden_shed_page.is_open() or _postcards_page.is_open():
+		return
+	_shed_resume_was_playing = controller.is_playing()
+	if _shed_resume_was_playing:
+		controller.grow()
+	if _playback_timer != null:
+		_playback_timer.stop()
+	_garden_shed_page.open_page()
+	refresh_view()
+
+
+func _on_garden_shed_pressed() -> void:
+	_open_garden_shed()
+
+
+func _on_postcards_pressed() -> void:
+	_open_postcards()
+
+
+func _on_completion_postcards_pressed() -> void:
+	_open_postcards()
+
+
+func _open_postcards() -> void:
+	if _postcards_page == null:
+		return
+	if _postcards_page.is_open() or _is_any_page_open():
+		return
+	_postcards_page.open_page()
+	refresh_view()
+
+
+func _on_shed_resume_requested() -> void:
+	var should_resume: bool = _shed_resume_was_playing
+	_shed_resume_was_playing = false
+	if _garden_shed_page != null:
+		_garden_shed_page.close_page()
+	if should_resume and controller != null and controller.is_paused():
+		controller.grow()
+		if _board_view != null:
+			_board_view.set_animation_paused(false)
+	refresh_view()
+
+
+func _on_shed_back_requested() -> void:
+	_shed_resume_was_playing = false
+	if _garden_shed_page != null:
+		_garden_shed_page.close_page()
+	refresh_view()
+
+
+func _on_postcards_back_requested() -> void:
+	refresh_view()
+
+
+func _on_reset_confirmed() -> void:
+	_shed_resume_was_playing = false
+	if _postcards_page != null and _postcards_page.is_open():
+		_postcards_page.close_page()
+	if _garden_shed_page != null and _garden_shed_page.is_open():
+		_garden_shed_page.close_page()
+	if controller != null:
+		if controller.hint_open():
+			controller.toggle_hint()
+		controller.select_tab(SgPlayControllerScript.Tab.CARDS)
+		if controller.has_valid_cards():
+			controller.select_card(0)
+		else:
+			controller.stop_playback()
+	if _playback_timer != null:
+		_playback_timer.stop()
+	_board_view.clear_transient()
+	_board_view.set_animation_paused(false)
+	refresh_view()
+	_ensure_visible_focus_after_reset()
+
+
+func _ensure_visible_focus_after_reset() -> void:
+	if not is_inside_tree() or get_viewport() == null:
+		return
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	if focused != null and is_instance_valid(focused) and focused.is_visible_in_tree():
+		return
+	if _cards_tab != null and _cards_tab.is_visible_in_tree():
+		_cards_tab.grab_focus()
+
+
+func handle_back_request() -> void:
+	if _postcards_page != null and _postcards_page.is_open():
+		_postcards_page.request_back()
+		return
+	if _garden_shed_page != null and _garden_shed_page.is_open():
+		if _garden_shed_page.is_reset_confirm_visible():
+			_garden_shed_page.cancel_reset()
+		else:
+			_on_shed_back_requested()
+		return
+	if controller != null and controller.hint_open():
+		_on_hint_pressed()
+		return
+	if _error_overlay != null and _error_overlay.visible:
+		if not _error_continue_button.disabled:
+			_on_continue_pressed()
+			return
+	_open_garden_shed()
+
+
 func _on_playback_timer_timeout() -> void:
 	if controller == null:
 		if _playback_timer != null:
@@ -1333,6 +1764,7 @@ func _on_playback_timer_timeout() -> void:
 		controller.is_sandbox_tab()
 		or controller.hint_open()
 		or not controller.is_playing()
+		or _is_any_page_open()
 		or (_error_overlay != null and _error_overlay.visible)
 	):
 		if _playback_timer != null:

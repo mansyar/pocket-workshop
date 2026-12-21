@@ -3,6 +3,8 @@ extends GdToolsTest
 ## Unit tests for the F11 / Alt+Enter runtime shortcut mapping and guards (FR-3, AC-4).
 
 const DisplayAdapterScript := preload("res://autoload/display_adapter.gd")
+const ProfileStoreScript := preload("res://autoload/profile_store.gd")
+const TEST_PATH: String = "user://display_adapter_test.json"
 
 
 func test_f11_press_is_a_toggle_shortcut() -> void:
@@ -83,6 +85,114 @@ func test_shortcut_request_honors_platform_and_headless_guard() -> void:
 func test_shortcut_constants_match_expected_keys() -> void:
 	assert_eq(DisplayAdapterScript.TOGGLE_KEY, KEY_F11)
 	assert_eq(DisplayAdapterScript.TOGGLE_ALT_KEYS, [KEY_ENTER, KEY_KP_ENTER] as Array[Key])
+
+
+func test_profile_mode_mapping_helpers() -> void:
+	assert_eq(
+		DisplayAdapterScript.profile_mode_to_display("windowed"), DisplayPreferences.Mode.WINDOWED
+	)
+	assert_eq(
+		DisplayAdapterScript.profile_mode_to_display("  Windowed "),
+		DisplayPreferences.Mode.WINDOWED
+	)
+	assert_eq(
+		DisplayAdapterScript.profile_mode_to_display("borderless"),
+		DisplayPreferences.Mode.BORDERLESS_FULLSCREEN
+	)
+	assert_eq(
+		DisplayAdapterScript.profile_mode_to_display("unexpected"),
+		DisplayPreferences.Mode.BORDERLESS_FULLSCREEN
+	)
+	assert_eq(
+		DisplayAdapterScript.display_mode_to_profile(DisplayPreferences.Mode.WINDOWED), "windowed"
+	)
+	assert_eq(
+		DisplayAdapterScript.display_mode_to_profile(DisplayPreferences.Mode.BORDERLESS_FULLSCREEN),
+		"borderless"
+	)
+
+
+func test_load_preferences_from_store_reads_persisted_mode_without_window() -> void:
+	_cleanup_path(TEST_PATH)
+	var store: Node = _new_temp_store()
+	var adapter: Node = auto_free(DisplayAdapterScript.new())
+	adapter.call("load_preferences_from_store", store)
+	assert_eq(adapter.preferences.mode, DisplayPreferences.Mode.BORDERLESS_FULLSCREEN)
+	store.call("set_display_mode", "windowed")
+	adapter.call("load_preferences_from_store", store)
+	assert_eq(adapter.preferences.mode, DisplayPreferences.Mode.WINDOWED)
+	store.call("set_display_mode", "invalid-mode")
+	adapter.call("load_preferences_from_store", store)
+	assert_eq(adapter.preferences.mode, DisplayPreferences.Mode.BORDERLESS_FULLSCREEN)
+	adapter.call("load_preferences_from_store", null)
+	var dummy: Node = auto_free(Node.new())
+	adapter.call("load_preferences_from_store", dummy)
+	assert_eq(adapter.preferences.mode, DisplayPreferences.Mode.BORDERLESS_FULLSCREEN)
+	_cleanup_path(TEST_PATH)
+
+
+func test_windows_toggle_persists_mode_to_profile_store() -> void:
+	_cleanup_path(TEST_PATH)
+	var store: Node = _new_temp_store()
+	var adapter: Node = auto_free(DisplayAdapterScript.new())
+	var next_mode: DisplayPreferences.Mode = adapter.call(
+		"toggle_for_environment", "Windows", false, store
+	)
+	assert_eq(next_mode, DisplayPreferences.Mode.WINDOWED)
+	assert_eq(store.call("get_display_mode"), "windowed")
+	assert_true(FileAccess.file_exists(TEST_PATH))
+	var reopened: Node = _new_temp_store()
+	assert_eq(reopened.call("get_display_mode"), "windowed")
+	next_mode = adapter.call("toggle_for_environment", "Windows", false, store)
+	assert_eq(next_mode, DisplayPreferences.Mode.BORDERLESS_FULLSCREEN)
+	assert_eq(store.call("get_display_mode"), "borderless")
+	_cleanup_path(TEST_PATH)
+
+
+func test_headless_and_other_platforms_are_safe_noops() -> void:
+	_cleanup_path(TEST_PATH)
+	var store: Node = _new_temp_store()
+	var adapter: Node = DisplayAdapterScript.new()
+	add_child_auto_free(adapter)
+	assert_false(adapter.call("can_toggle"))
+	assert_eq(adapter.preferences.mode, DisplayPreferences.Mode.BORDERLESS_FULLSCREEN)
+	assert_eq(adapter.call("toggle"), DisplayPreferences.Mode.BORDERLESS_FULLSCREEN)
+	assert_eq(adapter.preferences.mode, DisplayPreferences.Mode.BORDERLESS_FULLSCREEN)
+	store.call("set_display_mode", "borderless")
+	assert_eq(
+		adapter.call("toggle_for_environment", "Android", false, store),
+		DisplayPreferences.Mode.BORDERLESS_FULLSCREEN
+	)
+	assert_eq(
+		adapter.call("toggle_for_environment", "Linux", false, store),
+		DisplayPreferences.Mode.BORDERLESS_FULLSCREEN
+	)
+	assert_eq(
+		adapter.call("toggle_for_environment", "Windows", true, store),
+		DisplayPreferences.Mode.BORDERLESS_FULLSCREEN
+	)
+	assert_eq(store.call("get_display_mode"), "borderless")
+	adapter.call("apply_current_mode")
+	adapter.call("_unhandled_input", _key_event(KEY_F11))
+	assert_eq(adapter.preferences.mode, DisplayPreferences.Mode.BORDERLESS_FULLSCREEN)
+	var autoload_adapter: Node = get_node("/root/DisplayAdapter")
+	assert_false(autoload_adapter.call("can_toggle"))
+	assert_eq(autoload_adapter.call("toggle"), DisplayPreferences.Mode.BORDERLESS_FULLSCREEN)
+	_cleanup_path(TEST_PATH)
+
+
+func _new_temp_store() -> Node:
+	var store: Node = auto_free(ProfileStoreScript.new())
+	store.call("set_profile_path", TEST_PATH)
+	store.call("load_profile")
+	return store
+
+
+func _cleanup_path(path: String) -> void:
+	for candidate: String in [path, path + ".bak", path + ".tmp"]:
+		var absolute_path: String = ProjectSettings.globalize_path(candidate)
+		if FileAccess.file_exists(candidate) or DirAccess.dir_exists_absolute(absolute_path):
+			DirAccess.remove_absolute(absolute_path)
 
 
 func _key_event(

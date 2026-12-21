@@ -10,6 +10,56 @@ for a later track.
 
 ### Added
 
+#### RM-5 — 2026-12-22: Local profile, Garden Shed settings, and Postcards scrapbook
+
+- **Versioned local profile and `ProfileStore` autoload:** `user://profile.json`
+  with `schema_version: 1`, top-level `settings` and `games` sections, and a
+  namespaced `games.signal_garden` state (`completed_cards`,
+  `unlocked_postcards`, `last_mode`, `last_card_id`, and reserved empty
+  `sandbox`). The headless-safe `ProfileStore` autoload loads on startup,
+  autosaves every mutation atomically via a temporary file and rename, emits
+  change signals, and keeps a `.bak` copy of unreadable or future-version
+  originals before recovering to defaults. Invalid settings normalize to
+  defaults, unknown keys are ignored, and the profile stays local-only with
+  no board layouts or mid-simulation ticks saved.
+- **Garden Shed pause/settings page:** custom storybook-themed page reachable
+  from gameplay via an always-visible nav button, `Esc`, and Android Back,
+  with Master/SFX/Ambient volume sliders and mute, Reduced Motion and Signal
+  Labels toggles, a Windows borderless/windowed display toggle, confirmed
+  Reset progress, and Resume/Back actions. Changes apply immediately and
+  persist; modal overlays move focus in on open and restore prior focus on
+  close.
+- **Audio buses and display persistence:** `SFX` and `Ambient` audio buses
+  added alongside `Master`, with an `AudioDirector` autoload applying profile
+  volume/mute settings live to `AudioServer` and skipping missing buses safely
+  in headless runs. `DisplayAdapter` now persists the Windows display mode in
+  the profile, restores it at startup, and writes profile updates when `F11`
+  or `Alt+Enter` toggles; Android and headless runs remain safe no-ops.
+- **Resume, completion unlock, and reset flow:** the play scene resumes the
+  last valid active card/mode on startup (falling back to Card 1 for first
+  launch or unknown card IDs), saves last active position when switching
+  cards or modes, and starts every card from its initial layout. Completing a
+  card marks it complete, unlocks its linked postcard by `postcard_id`,
+  saves immediately, and shows a "Postcard saved" note plus a Postcards
+  action on the completion panel; replaying a solved card is idempotent.
+  Confirmed Reset progress clears solved cards, unlocked postcards, sandbox
+  state, and last active position while keeping all settings and returning to
+  a fresh Card 1.
+- **Postcards scrapbook:** a 20-entry Postcards page in card order, reachable
+  from the always-visible nav button and completion panel. Unlocked entries
+  show a deterministic mini illustration composed at runtime from existing
+  `assets/art/sg/` flower/pulse/tile/source sprites keyed by `art_key`, plus
+  the translated title and one-line Big Idea; locked entries show a muted page
+  silhouette/blank stamp with title and Big Idea hidden. No percentages,
+  counts, or grading are shown.
+- **Deferred follow-ups:** seeded Sandbox gameplay and sandbox persistence
+  (RM-6) and audio assets/cue playback/ambience plus final postcard and garden
+  art (RM-7) remain future work. The profile reserves an empty `sandbox`
+  section and audio buses/controls are wired, but no sandbox persistence or
+  audio files/cues ship in this entry.
+
+#### Earlier tracks
+
 - Godot 4.8 project scaffold with a 640×360 landscape viewport, Compatibility
   renderer, nearest-neighbour integer-friendly scaling, aspect-preserving
   letterboxing, borderless fullscreen desktop default
@@ -17,7 +67,7 @@ for a later track.
 - `F11` and `Alt+Enter` fullscreen/windowed toggle on Windows through a typed
   display-preferences core and runtime adapter; both shortcuts are safe no-ops
   on Android and headless runs. `Alt+F11` and other modified chords are ignored.
-  Preference persistence is not implemented yet.
+  Preference persistence was added in RM-5 (see above).
 - Bundled Pixelify Sans Regular font under the SIL Open Font License 1.1 with
   its license text and credits entry.
 - Original `px` art: seed/sprout brand motif, placeholder application icon,
@@ -62,8 +112,8 @@ for a later track.
 - Twenty schema-v1 postcard metadata files under
   `games/signal_garden/data/postcards/` (`postcard_01_first_sprout` …
   `postcard_20_grand_bloom`) linked one-to-one with card `postcard_id`s, with
-  unique titles and Big Ideas and unique lowercase `art_key` slugs reserved
-  for later illustration composition.
+  unique titles and Big Ideas and unique lowercase `art_key` slugs used by the
+  RM-5 Postcards scrapbook to compose runtime illustrations.
 - Pure typed `SgPostcardDefinition` postcard metadata loader under
   `games/signal_garden/core/` with `parse_dictionary`, `parse_json`, and
   `load_file` entry points and strict structured errors for malformed JSON,
@@ -107,10 +157,11 @@ for a later track.
   keyboard focus, keyboard accelerators, ≥44×44 discrete hit targets, board
   cell snap, and in-memory Reduced Motion/Signal Labels presentation hooks.
 - `gd-tools` 1.0.0 harness (native test runner, coverage, lint, format) with
-  266 tests (including controller, card content contract, postcard loader,
-  art/theme contract, board-view, play-scene, brand, and export-preset suites)
-  and an 80% line / 70% branch coverage gate; the current suite passes at 96.7%
-  lines and 91.7% branches. Presentation glue
+  335 tests (including profile schema/state/store, audio/display, Garden Shed,
+  Postcards page/illustration, controller, card content contract, postcard
+  loader, art/theme contract, board-view, play-scene, brand, and export-preset
+  suites) and an 80% line / 70% branch coverage gate; the current suite passes
+  at 96.1% lines and 89.0% branches. Presentation glue
   `play_scene.gd`/`board_view.gd` is excluded from coverage while
   `play_controller.gd` and core rules remain measured.
 - Windows Desktop release and Android debug export presets and locally
@@ -131,6 +182,18 @@ for a later track.
 
 ### Changed
 
+#### RM-5 — 2026-12-22
+
+- The play scene now opens the Garden Shed from a main-nav button, `Esc`, or
+  Android Back (closing the topmost overlay instead of quitting), exposes a
+  main-nav Postcards button, and resumes the last active card/mode with its
+  completion panel linking to the unlocked Postcards entry. Display, audio,
+  accessibility, and progress settings are persisted in the local profile
+  rather than living only in memory, and 29 new player-facing keys were
+  externalized in `common/i18n/sg_strings.csv` with the compiled
+  `sg_strings.en.translation` regenerated.
+#### Earlier tracks
+
 - The main scene now boots directly into
   `res://games/signal_garden/ui/play_scene.tscn`. The temporary foundation
   boot title card scene/script, boot-only translation strings, and the
@@ -146,6 +209,15 @@ for a later track.
   with zero load errors.
 
 ### Fixed
+
+#### RM-5 — 2026-12-22
+
+- Modal overlays now move keyboard focus to their first interactive control on
+  open and restore the previous focus on close; `StatusRow` wraps longer
+  localized copy up to three lines and grows its height without clipping or
+  overlapping adjacent controls; and multiple card load errors are collected
+  and dismissed together with one Continue action instead of one at a time.
+#### Earlier tracks
 
 - Unreadable card files are now reported as structured `FILE_ERROR` instead of
   `MALFORMED_JSON`, and JSON number normalization behavior is documented and

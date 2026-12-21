@@ -5,12 +5,14 @@ tinkering toys built in Godot 4.8. Its MVP bench is **Signal Garden**: a
 tile-based logic garden where players route Water and Light channels to make
 flowers bloom.
 
-> **Status: playable Signal Garden with the 20-card progression.** The project
-> boots directly into `res://games/signal_garden/ui/play_scene.tscn` with the
-> shipped 20-card progression, final hints, and postcard metadata; the
-> foundation boot title card is retired. Saves/settings, the Postcards
-> collection UI, Sandbox gameplay, audio, and final art are not implemented
-> yet; see [Not yet implemented](#not-yet-implemented).
+> **Status: playable Signal Garden with the 20-card progression, local profile,
+> Garden Shed settings, and Postcards scrapbook.** The project boots directly
+> into `res://games/signal_garden/ui/play_scene.tscn` with the shipped 20-card
+> progression, final hints, postcard metadata, persistent progress/settings,
+> and the Postcards collection; the foundation boot title card is retired.
+> Seeded Sandbox gameplay and persistence, audio assets and cue playback, and
+> final art are not implemented yet; see
+> [Not yet implemented](#not-yet-implemented).
 
 ## What exists today
 
@@ -27,14 +29,29 @@ flowers bloom.
   card loader/validator, and the `SgPostcardDefinition` metadata loader.
 - A small display-preferences core and runtime adapter: desktop starts in
   borderless fullscreen and `F11` / `Alt+Enter` toggles to a resizable
-  1280×720 window on Windows; the shortcuts are safe no-ops on Android and
-  headless runs.
+  1280×720 window on Windows; the chosen mode is saved in the local profile
+  and restored on Windows startup, and the shortcuts are safe no-ops on
+  Android and headless runs.
+- A local, versioned player profile at `user://profile.json` (`schema_version:
+  1`) owned by the headless-safe `ProfileStore` autoload: autosaves completed
+  cards, unlocked postcards, last active card/mode, and settings; unreadable or
+  future-version files are preserved as `user://profile.json.bak` and recover
+  to defaults. No board layouts or mid-simulation ticks are saved.
+- The Garden Shed settings page (always-visible nav button, `Esc`, and Android
+  Back) with persisted Master/SFX/Ambient volumes and mute, Reduced Motion and
+  Signal Labels toggles, a Windows display mode toggle, and confirmed Reset
+  progress. `SFX` and `Ambient` audio buses are wired to the controls; audio
+  files and cue playback arrive in RM-7.
+- A 20-entry Postcards scrapbook in card order, unlocked by completing each
+  linked card, with mini illustrations composed at runtime from existing
+  Signal Garden sprites plus title and one-line Big Idea; locked entries show
+  muted silhouettes with title and Big Idea hidden.
 - Bundled Pixelify Sans Regular (SIL OFL 1.1) and original `px` art: brand
   seed/sprout motif, application icon, boot splash, 20-colour warm garden
   morning palette, and the initial Signal Garden gameplay/UI art set.
-- A `gd-tools` 1.0.0 harness with 266 unit, scene, and contract tests and an
-  80% line / 70% branch coverage gate; the current suite passes at 96.7% lines
-  and 91.7% branches.
+- A `gd-tools` 1.0.0 harness with 335 unit, scene, and contract tests and an
+  80% line / 70% branch coverage gate; the current suite passes at 96.1% lines
+  and 89.0% branches.
 - Windows Desktop release and Android debug export presets, verified locally;
   exports exclude development-only addons, `tests/` (including card and
   postcard fixtures), art recipes, and Conductor files.
@@ -66,18 +83,62 @@ main scene and boots directly into the first card, First sprout
   `CardValidator` without resetting or mutating it, then plays the stored
   trace tick by tick with emissions, blocks, receptions, and blooms. Grow
   toggles Pause/Resume; after completion it replays from tick 1. Passing
-  validation shows an inline completion note with a Next card action that
-  wraps through the 20 cards; unmet targets, `keep_closed`, and `max_tiles`
-  use gentle non-shaming copy.
-- **Shell:** always-visible Cards | Sandbox tabs stop playback when switching;
-  Sandbox opens a designed future-track page with a large return control and
-  preserves the current in-memory board when returning to Cards.
+  validation marks the card complete, unlocks its linked postcard, saves
+  immediately, and shows an inline completion note with a "Postcard saved"
+  note, a Postcards action, and a Next card action that wraps through the 20
+  cards; unmet targets, `keep_closed`, and `max_tiles` use gentle
+  non-shaming copy.
+- **Shell:** always-visible Cards | Sandbox tabs stop playback when switching,
+  alongside always-visible Garden Shed and Postcards nav buttons. `Esc` opens
+  the Garden Shed when no overlay is open, and Android Back closes the topmost
+  overlay or opens the Garden Shed instead of quitting. Sandbox opens a
+  designed future-track page with a large return control and preserves the
+  current in-memory board when returning to Cards.
 - **Accessibility and input:** visible control equivalents plus keyboard
-  accelerators (`Space` Grow/Pause/Resume, `Ctrl+Z` Undo, `H` Hint), visible
-  keyboard focus, at least 44×44 logical-pixel discrete targets, generous
-  board cell snap, and in-memory Reduced Motion and Signal Labels flags
-  (both default off; no settings UI or persistence yet). All feedback is
-  visual; there is no audio or save/settings data yet.
+  accelerators (`Space` Grow/Pause/Resume, `Ctrl+Z` Undo, `H` Hint, `Esc`
+  Garden Shed), visible keyboard focus, at least 44×44 logical-pixel discrete
+  targets, generous board cell snap, and persisted Reduced Motion and Signal
+  Labels toggles in the Garden Shed (both default off, applied live). All
+  feedback is visual; audio buses and volume/mute controls exist, but there
+  are no audio assets or cue playback yet (RM-7).
+
+### Local profile, Garden Shed, and Postcards
+
+- **Versioned profile:** the game keeps progress and settings locally in
+  `user://profile.json` with `schema_version: 1`, top-level `settings` and
+  `games.signal_garden` sections, and a reserved empty `sandbox` object for
+  RM-6. `ProfileStore` loads on startup headless-safe, autosaves every change
+  atomically, and recovers missing, unreadable, malformed, or future-version
+  files by starting from defaults; unreadable or future-version originals are
+  kept as `user://profile.json.bak` before rewriting. Invalid settings fall
+  back to defaults and unknown keys are ignored. The profile is local only,
+  and card board layouts or mid-simulation ticks are not saved.
+- **Resume:** first launch lands on Card 1. Later launches reopen the last
+  valid active card and mode (`cards` or `sandbox`); unknown or missing card
+  IDs fall back to Card 1. Switching cards or modes saves the last active
+  position, and every card always starts from its initial board layout.
+- **Garden Shed:** a custom storybook page reachable from every gameplay
+  screen via its always-visible nav button, `Esc`, and Android Back (which
+  backs out of the topmost overlay rather than quitting). It offers Master,
+  SFX, and Ambient volume sliders plus Mute, applied live to the `Master`,
+  `SFX`, and `Ambient` audio buses and persisted; Reduced Motion and Signal
+  Labels toggles with immediate effect; a Windows Borderless/Windowed display
+  toggle that also follows `F11` / `Alt+Enter` and is applied at startup
+  (hidden and a safe no-op on Android and headless runs); Reset Progress
+  behind a confirmation dialog that clears solved cards, unlocked postcards,
+  sandbox state, and last active position while keeping all settings and
+  returning to a fresh Card 1; and Resume/Back actions that return to the
+  same board state. Audio buses and controls are in place, while audio assets,
+  cues, and ambience remain deferred to RM-7.
+- **Postcards scrapbook:** the Postcards page lists all 20 postcards in card
+  order. Completing a card unlocks its linked postcard by `postcard_id` and
+  shows the "Postcard saved" note on the completion panel as well as a
+  Postcards control. Unlocked entries show a deterministic mini illustration
+  composed at runtime from existing `assets/art/sg/` sprites keyed by
+  `art_key`, plus the translated title and one-line Big Idea. Locked entries
+  show a muted page silhouette/blank stamp with title and Big Idea hidden.
+  The page is reachable from the always-visible nav button and the completion
+  panel, and shows no percentages, counts, or grading.
 
 ### 20-card progression
 
@@ -126,18 +187,21 @@ open.
 metadata files (`postcard_01_first_sprout.json` …
 `postcard_20_grand_bloom.json`). Each contains only `schema_version: 1`, `id`,
 `title_key` (`POSTCARD_NN_TITLE`), `big_idea_key` (`POSTCARD_NN_BIG_IDEA`), and
-`art_key` (a unique lowercase slug reserved for later illustration
+`art_key` (a unique lowercase slug used to key runtime illustration
 composition). Postcard IDs map one-to-one to card `postcard_id`s, with unique
 titles and Big Ideas externalized in `common/i18n/sg_strings.csv`. The pure
 typed `SgPostcardDefinition` loader parses dictionary, JSON, and file input
-with structured errors. Postcard collection UI, unlocking, and illustration
-rendering are not implemented yet (RM-5/RM-7).
+with structured errors. The in-game Postcards scrapbook consumes these files;
+its mini illustrations are composed now from existing `assets/art/sg/`
+sprites, while final bespoke illustration art/framing remains RM-7.
 
 ### Custom Theme and initial px art
 
 `common/ui/storybook_theme.tres` is the single custom Theme styling every
 Control used in play (panels, buttons, tabs, slots, labels, Seed Note,
-completion, error, and Sandbox frames) with default/hover/pressed/focus/
+completion, error, and Sandbox frames) as well as the Garden Shed and
+Postcards pages, which use custom-drawn sliders, toggles, and silhouette
+markers with no stock Godot controls, and default/hover/pressed/focus/
 disabled states, Pixelify Sans typography, and 9-slice textures. Original `px`
 recipes and rendered PNGs live under `art/recipes/{sg,ui}/` and
 `assets/art/{sg,ui}/`:
@@ -278,14 +342,16 @@ gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 
 ## Verification
 
 - **Automated gate:** the combined command above passes with format and lint
-  clean, 266 tests passing, and 96.7% line coverage / 91.7% branch coverage
+  clean, 335 tests passing, and 96.1% line coverage / 89.0% branch coverage
   against the 80% / 70% gate. `tests/test_sg_cards.gd` is the content contract
   suite for the 20-card inventory/order, schema, progression coverage,
   legal-edit solvability, copy rules, and postcard links, while
   `tests/test_sg_postcard_definition.gd` covers the postcard loader and its
-  fixtures. The presentation glue scripts `games/signal_garden/ui/play_scene.gd`
-  and `board_view.gd` are excluded from coverage, while
-  `games/signal_garden/ui/play_controller.gd` and the pure
+  fixtures. Additional suites cover the profile schema/state/store, audio
+  director and display shortcuts, Garden Shed page, and Postcards page and
+  illustration composition. The presentation glue scripts
+  `games/signal_garden/ui/play_scene.gd` and `board_view.gd` are excluded from
+  coverage, while `games/signal_garden/ui/play_controller.gd` and the pure
   `games/signal_garden/core/` rules remain measured.
 - **Headless smoke:** `godot --headless --path . --quit-after 2` boots the
   main play scene and exits 0 with no script, import, or layout warnings.
@@ -311,17 +377,22 @@ gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 
 - **Windows:** starts in borderless fullscreen (`WINDOW_MODE_FULLSCREEN`,
   `display/window/size/mode=3`). `F11` or `Alt+Enter` toggles between
   borderless fullscreen and a resizable 1280×720 window. The chosen mode is
-  not saved yet; preference persistence arrives with the profile and settings
-  work (RM-5).
+  saved in the local profile and restored on startup, and the same toggle is
+  available in the Garden Shed on Windows.
 - **Android:** Android 10+ (API 29), `arm64-v8a`, landscape, immersive mode.
-  The fullscreen shortcuts are not handled on Android (safe no-op), as on
-  headless runs. Application ID: `com.mansyar.pocketworkshop`.
+  The system Back button closes the topmost overlay or opens the Garden Shed
+  instead of quitting. The fullscreen shortcuts and display toggle are hidden
+  or safe no-ops on Android, as on headless runs. Application ID:
+  `com.mansyar.pocketworkshop`.
 - **Build outputs:** exports are written under `build/`, which is gitignored.
   The Android debug APK is signed with the local debug keystore; keystore
   paths and passwords are never committed.
-- **Runtime:** fully offline. The game makes no network calls, writes no
-  save/profile/settings data, and has no accounts, analytics, ads, or
-  telemetry. There is no audio yet.
+- **Runtime:** fully offline. The game makes no network calls and keeps
+  progress and settings only in the local `user://profile.json` profile (with
+  a `.bak` recovery copy when an unreadable or future-version file must be
+  preserved). There are no accounts, analytics, ads, or telemetry. Audio buses
+  and volume/mute controls are configured, but there are no audio files or
+  cue playback yet (RM-7).
 
 ## Project layout
 
@@ -343,15 +414,15 @@ art/recipes/ui/         # Storybook UI px source recipes (panels, buttons, tabs,
 assets/art/sg/          # rendered gameplay art, sheets, and metadata
 assets/art/ui/          # rendered Storybook UI art
 assets/                 # bundled font, OFL text, brand/palette art, and px renders
-autoload/               # runtime autoloads (DisplayAdapter)
+autoload/               # runtime autoloads (ProfileStore, DisplayAdapter, AudioDirector)
 build/                  # local export outputs (ignored; create before export)
 common/i18n/            # sg_strings.csv and compiled translation resource
 common/ui/              # storybook_theme.tres and warm garden palette
-common/core/            # shared display-preferences logic
+common/core/            # shared display-preferences and profile-schema logic
 conductor/              # project context, specs, plans, workflow, evidence
 export_presets.cfg      # Windows Desktop release and Android debug presets
-games/signal_garden/core/ # pure headless GDScript core, card + postcard loaders
-games/signal_garden/ui/ # play controller, board view, and play scene
+games/signal_garden/core/ # pure headless GDScript core, card/postcard loaders, profile state
+games/signal_garden/ui/ # play controller, board view, play scene, Garden Shed, Postcards
 games/signal_garden/data/cards/ # 20 schema-v1 card definitions
 games/signal_garden/data/postcards/ # 20 schema-v1 postcard metadata files
 gd-tools.toml           # gd-tools test, coverage, lint, and format config
@@ -382,19 +453,16 @@ as workflow artifacts.
 
 ## Not yet implemented
 
-The current build ships the 20-card progression, its final hints, and
-postcard metadata, but remains limited to a single playable screen. Remaining
-roadmap work (RM-5 through RM-8):
+The current build ships the 20-card progression, local versioned profile and
+resume, Garden Shed settings, and the Postcards scrapbook. Remaining roadmap
+work (RM-6 through RM-8):
 
-- Versioned profile save and resume, settings UI, display-preference
-  persistence, and in-game controls/persistence for Reduced Motion and Signal
-  Labels (RM-5)
-- Postcards collection screen, unlocking, and illustration rendering for the
-  reserved `art_key` motifs (RM-5/RM-7)
-- Seeded free-play Sandbox with presets and persistence (RM-6)
-- The final full `px` art kit, synthesized audio/SFX/ambient kit, audio buses,
-  and final garden presentation polish (RM-7)
-- Workshop shell (bench registry, pause/settings page, shared shell) (RM-8)
+- Seeded free-play Sandbox with presets and persistence (RM-6); the profile
+  reserves an empty `sandbox` section until then
+- The final full `px` art kit, synthesized audio/SFX/ambient assets and cue
+  playback, final postcard illustration polish, wordmark, and final garden
+  presentation polish (RM-7); audio buses and settings controls already exist
+- Workshop shell (bench registry and shared shell) (RM-8)
 - Cross-platform QA, playtest fixes, the `v*` tag release workflow, and GitHub
   Release artifacts for v0.1.0 (RM-8)
 

@@ -14,7 +14,7 @@ Pocket Workshop is a small, dependency-light Godot 4.8 project using typed GDScr
 - **Resolution:** 640×360 base viewport, landscape 16:9, nearest-neighbor texture filtering, integer-friendly scaling, safe-area margins on Android.
 - **Desktop presentation:** start in **borderless fullscreen** at the monitor's native resolution (`WINDOW_MODE_FULLSCREEN`, project setting `display/window/size/mode=3`). This is non-exclusive fullscreen: no border, alt-tab friendly, no display-mode switch.
 - **Scaling:** preserve the 16:9 640×360 playfield with nearest-neighbor scaling; letterbox on non-16:9 displays instead of stretching. Integer scale where the display allows it.
-- **Windowed toggle:** `F11` / `Alt+Enter` switches between borderless fullscreen and a resizable **1280×720** window; the chosen mode is not persisted yet (preference persistence arrives with settings in RM-5).
+- **Windowed toggle:** `F11` / `Alt+Enter` switches between borderless fullscreen and a resizable **1280×720** window; since RM-5 (2026-12-22) the chosen mode is persisted in the local profile (`settings.display.mode`) and applied on Windows startup, while headless/Android are safe no-ops.
 - **Input:** mouse and keyboard on Windows; touch on Android; no gamepad requirement for the MVP.
 - **Android export:** immersive landscape orientation, API 29 minimum, arm64-v8a, debug APK for MVP verification; release signing is a human-only local step. **2026-12-21:** the prebuilt Godot 4.8 Android template pins minSdk 24, so the Android preset uses Godot's Gradle build (`gradle_build/use_gradle_build=true`, `gradle_build/min_sdk="29"`, Gradle output under `res://build/android`).
 - **Pin:** Godot `4.8-stable` for the MVP; no engine upgrades during tracks.
@@ -31,24 +31,24 @@ Pocket Workshop is a small, dependency-light Godot 4.8 project using typed GDScr
 - **Source of truth for art:** `px` recipes under `art/recipes/`; rendered PNGs/spritesheets under `assets/art/`.
 - **Visual baseline:** 32×32 tiles, 640×360 composition, 16–24 color cozy palette, nearest-neighbor.
 - **UI/HUD construction:** custom Godot `Theme` plus `px`-authored 9-slice panels, icons, and controls; open-licensed pixel font recorded in `CREDITS.md`. **No stock Godot controls or default theme in playable builds.** UI/HUD must feel like part of the garden world, not generic placeholder chrome.
-- **Audio storage:** 16-bit mono WAV for short SFX; OGG Vorbis for ambient; separate SFX and Ambient buses.
+- **Audio storage:** 16-bit mono WAV for short SFX; OGG Vorbis for ambient; separate SFX and Ambient buses. **2026-12-22 (RM-5):** `default_bus_layout.tres` provides Master/SFX/Ambient buses and `AudioDirector` applies profile volume/mute immediately, while actual audio files and cue playback/ambience remain deferred to RM-7.
 - **Attribution:** `CREDITS.md` maintained from day one for every third-party asset and tool.
 
 ## Data & Schemas
 - **Card and postcard definitions:** readable JSON under `games/signal_garden/data/cards/` (20 shipped cards) and `games/signal_garden/data/postcards/` (20 schema-v1 postcard metadata files authored in RM-4, 2026-12-22), validated by schema/consistency tests and the `SgCardDefinition` / `SgPostcardDefinition` loaders.
   - _2026-12-22 (RM-4):_ `data/postcards/` is now populated with 20 postcard metadata files linked one-to-one with the shipped cards; the earlier "when added in RM-4/RM-5" plan note is superseded.
 - **Tile and simulation rules:** typed GDScript modules under `games/signal_garden/core/`.
-- **Profile save:** versioned JSON at `user://profile.json`, with `schema_version`, profile/settings, and a namespaced `games.signal_garden` section; atomic writes and migration helpers.
+- **Profile save:** versioned JSON at `user://profile.json`, with `schema_version`, profile/settings, and a namespaced `games.signal_garden` section; atomic writes and migration helpers. **2026-12-22 (RM-5):** implemented by pure `ProfileSchema` / `SgProfileState` helpers and the `ProfileStore` autoload (`settings`, completed cards, unlocked postcards, last active card/mode, reserved empty `sandbox`; deterministic sorted-key JSON, temp+rename writes, `.bak` backup on unreadable/future files). Mid-card board layouts and simulation ticks are not saved.
 - **Art metadata:** px-rendered `.sheet.meta.json` files kept beside exported spritesheets where useful.
 
 ## Repository Layout
 ```
 project.godot
-autoload/                     # runtime autoloads (display adapter today; future save/settings/audio/scene routing)
+autoload/                     # runtime autoloads: ProfileStore, DisplayAdapter, AudioDirector (scene routing future)
 common/                       # shared UI theme, helpers, tests
 games/signal_garden/
-  core/                       # simulation, tile rules, card validators, save schema
-  ui/                         # scenes, HUD, visual feedback
+  core/                       # simulation, tile rules, card validators, postcard loader, Signal Garden profile state
+  ui/                         # scenes, HUD, visual feedback, Garden Shed settings page, Postcards scrapbook and composed illustrations
   data/cards/                 # JSON card definitions
   data/postcards/             # JSON postcard metadata
 art/recipes/                  # px source recipes

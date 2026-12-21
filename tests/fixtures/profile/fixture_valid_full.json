@@ -1,0 +1,21 @@
+{
+	"schema_version": 1,
+	"settings": {
+		"audio": {"master": 0.35, "sfx": 0.6, "ambient": 0.2, "muted": true},
+		"accessibility": {"reduced_motion": true, "signal_labels": true},
+		"display": {"mode": "windowed"},
+		"unknown_setting": 12
+	},
+	"games": {
+		"signal_garden": {
+			"completed_cards": ["card_01", "card_02", "card_01", "  card_03  ", "", 7],
+			"unlocked_postcards": ["postcard_01", "postcard_02", "postcard_01", 5, "   "],
+			"last_mode": "sandbox",
+			"last_card_id": "  card_03  ",
+			"sandbox": {"seed": 7, "notes": {"draft": true}},
+			"unknown_progress": "ignored"
+		},
+		"other_game": {"anything": true}
+	},
+	"unknown_root": "ignored"
+}

@@ -1,0 +1,17 @@
+{
+	"schema_version": 1,
+	"settings": {
+		"audio": {"master": 1.5, "sfx": -0.1, "ambient": "loud", "muted": "yes"},
+		"accessibility": {"reduced_motion": 1, "signal_labels": null},
+		"display": {"mode": "fullscreen"}
+	},
+	"games": {
+		"signal_garden": {
+			"completed_cards": "card_01",
+			"unlocked_postcards": {"a": 1},
+			"last_mode": "cinema",
+			"last_card_id": 123,
+			"sandbox": ["not", "object"]
+		}
+	}
+}
