@@ -52,14 +52,17 @@
 - **Covers:** FR-2, FR-4, FR-6, FR-7, FR-8, FR-9, NFR-3, NFR-4, NFR-5, NFR-7, AC-2, AC-4, AC-6, AC-7, AC-8, AC-9
 - **Touches:** `games/signal_garden/ui/play_scene.gd`, `common/i18n/sg_strings.csv`, `common/i18n/sg_strings.en.translation`, `tests/test_sg_play_scene.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** fd7bc93
+- **Evidence:** conductor/tracks/20261222-signal-garden-seeded-sandbox/verification/phase-3.md
 
-- [ ] **P3.T1: Sandbox UI layout, header seed selector, controls, and copy** — covers: FR-2, FR-4, FR-9, NFR-3, NFR-7
-  - [ ] **P3.T1.1: Replace the Sandbox placeholder with the live board/tray/actions view, add the seed title/description header with Previous/Next seed buttons, hide card-only goal/hint/card navigation/completion UI, and wire Clear/status copy and focus/back flows**
-  - [ ] **P3.T1.2: Add Sandbox CSV keys and seed copy, regenerate `sg_strings.en.translation`, and extend scene tests for layout, focus chain, 44×44 targets, Esc/Android Back, accessibility toggles, and copy audit**
-- [ ] **P3.T2: Sandbox autosave, resume, reset, and integration coverage** — covers: FR-6, FR-7, FR-8, NFR-4, NFR-5
-  - [ ] **P3.T2.1: Connect Sandbox layout mutations and seed switching to `ProfileStore` autosave, restore saved seed/tiles on launch when `last_mode` is `sandbox` without clobbering `last_card_id` or transiently writing `cards`, and reset Sandbox to Blank when Reset Progress confirms while keeping overlays/settings intact**
-  - [ ] **P3.T2.2: Add headless scene tests for seed switching, edit/clear/undo persistence, exact resume layout and tile state, lack of card completion/postcard unlock during Sandbox playback, Reset Progress behavior, and run the full gate with smoke**
+- [x] **P3.T1: Sandbox UI layout, header seed selector, controls, and copy** — covers: FR-2, FR-4, FR-9, NFR-3, NFR-7
+  - [x] **P3.T1.1: Replace the Sandbox placeholder with the live board/tray/actions view, add the seed title/description header with Previous/Next seed buttons, hide card-only goal/hint/card navigation/completion UI, and wire Clear/status copy and focus/back flows**
+  - [x] **P3.T1.2: Add Sandbox CSV keys and seed copy, regenerate `sg_strings.en.translation`, and extend scene tests for layout, focus chain, 44×44 targets, Esc/Android Back, accessibility toggles, and copy audit**
+- [x] **P3.T2: Sandbox autosave, resume, reset, and integration coverage** — covers: FR-6, FR-7, FR-8, NFR-4, NFR-5
+  - [x] **P3.T2.1: Connect Sandbox layout mutations and seed switching to `ProfileStore` autosave, restore saved seed/tiles on launch when `last_mode` is `sandbox` without clobbering `last_card_id` or transiently writing `cards`, and reset Sandbox to Blank when Reset Progress confirms while keeping overlays/settings intact**
+  - [x] **P3.T2.2: Add headless scene tests for seed switching, edit/clear/undo persistence, exact resume layout and tile state, lack of card completion/postcard unlock during Sandbox playback, Reset Progress behavior, and run the full gate with smoke**
 
 ## Phase 4: Documentation sync and final verification
 
