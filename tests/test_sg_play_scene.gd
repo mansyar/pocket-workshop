@@ -1851,12 +1851,16 @@ func test_resume_restores_last_valid_mode_and_card_with_fallback_and_fresh_board
 	assert_true(scene.controller.is_sandbox_tab())
 	assert_eq(store.get_last_mode(), "sandbox")
 	assert_eq(store.get_last_card_id(), "fixture_02_channels")
+	# Sandbox resume persists without transient card/mode writes.
+	var progress_signals: Array[int] = [0]
+	store.progress_changed.connect(func() -> void: progress_signals[0] = progress_signals[0] + 1)
 	var sandbox_resume: SgPlayScene = _new_scene(ALL_CARD_FIXTURES)
 	await wait_process_frame()
 	assert_true(sandbox_resume.controller.is_sandbox_tab())
 	assert_eq(sandbox_resume.controller.current_card().id, "fixture_02_channels")
 	assert_eq(store.get_last_mode(), "sandbox")
 	assert_eq(store.get_last_card_id(), "fixture_02_channels")
+	assert_eq(progress_signals[0], 0)
 	# Sandbox resumes with the saved card when the saved id is unknown, keeping mode.
 	store.set_last_active("sandbox", "missing_card_id")
 	var sandbox_fallback: SgPlayScene = _new_scene(ALL_CARD_FIXTURES)

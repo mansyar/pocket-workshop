@@ -108,6 +108,7 @@ var _garden_shed_page: SgGardenShedPage = null
 var _postcards_page: SgPostcardsPage = null
 var _shed_resume_was_playing: bool = false
 var _profile_restored: bool = false
+var _profile_restoring: bool = false
 var _store_settings_connected: bool = false
 var _seed_focus_before: Control = null
 var _error_focus_before: Control = null
@@ -207,6 +208,7 @@ func _restore_profile_position_once() -> void:
 	if store == null:
 		return
 	_profile_restored = true
+	_profile_restoring = true
 	var mode: String = str(store.get_last_mode())
 	var card_id: String = str(store.get_last_card_id())
 	var index: int = controller.card_index_by_id(card_id)
@@ -216,6 +218,7 @@ func _restore_profile_position_once() -> void:
 		controller.select_card(index)
 	if mode == "sandbox":
 		controller.select_tab(SgPlayControllerScript.Tab.SANDBOX)
+	_profile_restoring = false
 	_persist_last_active()
 
 
@@ -260,6 +263,8 @@ func _sync_accessibility_settings() -> void:
 
 
 func _persist_last_active() -> void:
+	if _profile_restoring:
+		return
 	var store: Node = _store_node()
 	if store == null or controller == null:
 		return
