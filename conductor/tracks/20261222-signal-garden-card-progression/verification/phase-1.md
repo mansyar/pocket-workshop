@@ -80,3 +80,12 @@ directory paths without a fixture.
   cannot trigger. Project-wide coverage rose to 96.6% lines / 91.5% branches.
 - No real postcard content, cards, i18n strings, UI, or docs were added; those belong to Phases 2–3.
 - `gd-tools.toml`, existing card loader/simulation/UI/data, and Conductor state files were not modified.
+
+## Primary verification
+
+- Date: 2026-12-22
+- Base: `93133f357b4bcb818f80a30fb77fcb408b016a42`; reported phase head `8eb6415cc0f1cc0ab58fa54eabf051eb298a0378`
+- Guard check: working tree clean, no state or secret violations, changed files within Phase 1 Touches plus two Godot-generated `.gd.uid` sidecars (documented deviation), evidence exists, 3 reported commits, squash guard `can_squash: true`, no blockers.
+- Command: `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
+- Exit code: 0
+- Result: format/lint clean; 264/264 tests passed (9 new postcard loader tests); 96.6% lines / 91.5% branches; Godot 4.8 headless import clean. Reviewed loader, tests, and evidence; all Phase 1 contract points met.

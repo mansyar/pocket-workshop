@@ -14,14 +14,18 @@
 - **Covers:** FR-5 (loader), NFR-1, NFR-2, NFR-4, AC-6 (loader unit tests)
 - **Touches:** `games/signal_garden/core/postcard_definition.gd`, `tests/test_sg_postcard_definition.gd`, `tests/fixtures/postcards/**`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Define typed postcard metadata and strict parser** — covers: FR-5
-  - [ ] **P1.T1.1: Add `SgPostcardDefinition`** with required keys (`schema_version`, `id`, `title_key`, `big_idea_key`, `art_key`), typed fields, structured parse errors mirroring `SgCardDefinition`, JSON number normalization, and `parse_dictionary` / `parse_json` / `load_file` entry points.
-  - [ ] **P1.T1.2: Enforce schema rules** — integer `schema_version == 1`, non-empty strings, lowercase slug `art_key` (`a-z`, `0-9`, `_`), no unknown keys, strict types, file errors returned without crashing.
-- [ ] **P1.T2: Loader unit tests and fixtures** — covers: FR-5, NFR-4
-  - [ ] **P1.T2.1: Add postcard fixtures** under `tests/fixtures/postcards/` covering one valid file plus each error class (malformed JSON, non-object root, wrong schema version, missing key, unknown key, wrong type, invalid/empty value, missing file).
-  - [ ] **P1.T2.2: Add `tests/test_sg_postcard_definition.gd`** covering valid parse/load and every structured error path so the new core file is measured by coverage.
+- [x] **P1.T1: Define typed postcard metadata and strict parser** — covers: FR-5
+  - [x] **P1.T1.1: Add `SgPostcardDefinition`** with required keys (`schema_version`, `id`, `title_key`, `big_idea_key`, `art_key`), typed fields, structured parse errors mirroring `SgCardDefinition`, JSON number normalization, and `parse_dictionary` / `parse_json` / `load_file` entry points.
+  - [x] **P1.T1.2: Enforce schema rules** — integer `schema_version == 1`, non-empty strings, lowercase slug `art_key` (`a-z`, `0-9`, `_`), no unknown keys, strict types, file errors returned without crashing.
+- [x] **P1.T2: Loader unit tests and fixtures** — covers: FR-5, NFR-4
+  - [x] **P1.T2.1: Add postcard fixtures** under `tests/fixtures/postcards/` covering one valid file plus each error class (malformed JSON, non-object root, wrong schema version, missing key, unknown key, wrong type, invalid/empty value, missing file).
+  - [x] **P1.T2.2: Add `tests/test_sg_postcard_definition.gd`** covering valid parse/load and every structured error path so the new core file is measured by coverage.
+
+- **Result:** verified
+- **Checkpoint:** fb0e0a3
+- **Evidence:** conductor/tracks/20261222-signal-garden-card-progression/verification/phase-1.md
 
 ## Phase 2: 20-card progression, postcard metadata, final copy, and dev-card retirement
 
