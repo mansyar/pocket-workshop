@@ -6,4 +6,5 @@
 - [x] **Track: Author the 20-card Signal Garden progression, final hints, and postcard metadata** - [20261222-signal-garden-card-progression](./archive/20261222-signal-garden-card-progression/index.md) - feature - high
 - [x] **Track: Add versioned profile save, resume, settings, and Postcards collection** - [20261222-signal-garden-profile-postcards](./archive/20261222-signal-garden-profile-postcards/index.md) - feature - high
 - [x] **Track: Add seeded free-play Sandbox gardens with profile persistence** - [20261222-signal-garden-seeded-sandbox](./archive/20261222-signal-garden-seeded-sandbox/index.md) - feature - high
+- [ ] **Track: Apply the final garden presentation and synthesized audio kit** - [20261222-signal-garden-audio-presentation](./tracks/20261222-signal-garden-audio-presentation/index.md) - feature - high
 
