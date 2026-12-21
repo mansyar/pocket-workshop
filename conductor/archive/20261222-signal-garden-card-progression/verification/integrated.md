@@ -25,3 +25,16 @@
 ## Summary
 
 All configured verification layers pass on the integrated track tree. The final phase gate and smoke run were reused via freshness reuse because no non-`conductor/` file changed after checkpoint `f706fab`; the remaining pre-PR build layers (Windows release export and Android debug APK export) were executed independently on the current tree and both exited 0. Acceptance criteria AC-1 through AC-9 are covered by `spec.md`, `verification/phase-2.md`, and `verification/phase-3.md`. Result: PASS.
+
+## Post-review re-verification
+
+After review round 1 (findings F1–F3 fixed in `74a0850`: `CARD_20_HINT` copy + regenerated translation, `user://` fixture cleanup, and card contract test cleanup), the full gate was re-run on the fixed tree:
+
+- `gd-tools check --skip-test` — exit 0 (format/lint clean)
+- `gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered` — exit 0 (266/266 tests, 96.7% lines, 91.7% branches)
+- `godot --headless --path . --import` — exit 0 (clean)
+- `godot --headless --path . --quit-after 2` — exit 0 (clean smoke boot)
+- Windows release export — exit 0 (`build/windows/PocketWorkshop.exe`)
+- Android debug export — exit 0 (`build/android/PocketWorkshop-debug.apk`)
+
+All layers remain PASS after the review fixes. Result: PASS.

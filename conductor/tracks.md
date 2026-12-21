@@ -3,5 +3,5 @@
 - [x] **Track: Bootstrap the Godot 4.8 project, gd-tools harness, export presets, and CI** — [20261221-bootstrap-godot-foundation](./archive/20261221-bootstrap-godot-foundation/index.md) — chore — high
 - [x] **Track: Implement the deterministic Signal Garden simulation core and card validator** - [20261221-signal-garden-sim-core](./archive/20261221-signal-garden-sim-core/index.md) - feature - high
 - [x] **Track: Build the playable Signal Garden board and custom Storybook Garden UI/HUD** - [20261221-signal-garden-board-ui](./archive/20261221-signal-garden-board-ui/index.md) - feature - high
-- [~] **Track: Author the 20-card Signal Garden progression, final hints, and postcard metadata** — [20261222-signal-garden-card-progression](./tracks/20261222-signal-garden-card-progression/index.md) — feature — high
+- [x] **Track: Author the 20-card Signal Garden progression, final hints, and postcard metadata** — [20261222-signal-garden-card-progression](./archive/20261222-signal-garden-card-progression/index.md) — feature — high
 
