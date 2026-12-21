@@ -80,13 +80,16 @@
 - **Covers:** FR-1, FR-6, FR-7, NFR-5, NFR-6, NFR-7, AC-1, AC-7, AC-8
 - **Touches:** `project.godot`, `common/ui/foundation_boot.gd`, `common/ui/foundation_boot.gd.uid`, `common/ui/foundation_boot.tscn`, `common/i18n/boot_strings.*`, `CREDITS.md`, `LICENSE-ASSETS`, `tests/test_boot_presentation.gd`, `tests/test_brand_presentation.gd`, `tests/test_export_presets.gd`, `games/signal_garden/ui/play_scene.tscn`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 3a03ad7
+- **Evidence:** `conductor/tracks/20261221-signal-garden-board-ui/verification/phase-4.md`
 
-- [ ] **P4.T1: Switch the main scene and retire the boot title card** — covers: FR-1, FR-6, FR-7, NFR-5, NFR-6, AC-1
-  - [ ] **P4.T1.1: Re-point and clean project wiring** — set `application/run/main_scene` to `res://games/signal_garden/ui/play_scene.tscn`, register the Signal Garden compiled translation resource, remove the foundation boot scene/script/uid and boot-only translation files, and update `CREDITS.md`/`LICENSE-ASSETS` translation references while keeping app icon, boot splash, palette, Pixelify Sans/OFL, and reusable brand motif assets.
-  - [ ] **P4.T1.2: Update brand, theme, and export contract tests** — replace boot-only tests with brand/presentation tests for palette recipes, rendered PNGs, font/OFL, icon/splash, custom Theme wiring, translation resource, and new main scene existence; update `test_export_presets.gd` main-scene expectations and keep export exclusion coverage.
-- [ ] **P4.T2: Verify smoke boot and the Phase 4 gate** — covers: AC-1, AC-7, AC-8
-  - [ ] **P4.T2.1: Run headless smoke (`godot --headless --path . --quit-after 2`) plus the exact Phase 4 verification command**, confirm clean boot with no script/import errors, and record evidence.
+- [x] **P4.T1: Switch the main scene and retire the boot title card** — covers: FR-1, FR-6, FR-7, NFR-5, NFR-6, AC-1
+  - [x] **P4.T1.1: Re-point and clean project wiring** — set `application/run/main_scene` to `res://games/signal_garden/ui/play_scene.tscn`, register the Signal Garden compiled translation resource, remove the foundation boot scene/script/uid and boot-only translation files, and update `CREDITS.md`/`LICENSE-ASSETS` translation references while keeping app icon, boot splash, palette, Pixelify Sans/OFL, and reusable brand motif assets.
+  - [x] **P4.T1.2: Update brand, theme, and export contract tests** — replace boot-only tests with brand/presentation tests for palette recipes, rendered PNGs, font/OFL, icon/splash, custom Theme wiring, translation resource, and new main scene existence; update `test_export_presets.gd` main-scene expectations and keep export exclusion coverage.
+- [x] **P4.T2: Verify smoke boot and the Phase 4 gate** — covers: AC-1, AC-7, AC-8
+  - [x] **P4.T2.1: Run headless smoke (`godot --headless --path . --quit-after 2`) plus the exact Phase 4 verification command**, confirm clean boot with no script/import errors, and record evidence.
 
 ## Phase 5: Screen-level visual QA, accessibility polish, and runtime evidence
 
