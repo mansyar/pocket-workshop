@@ -90,11 +90,14 @@
 - **Covers:** F1, F2, F3, F4, F5, F6
 - **Touches:** `games/signal_garden/ui/play_scene.gd`, `tests/test_sg_play_scene.gd`, `conductor/tracks/20261222-signal-garden-profile-postcards/verification/phase-R1.md`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** c7a3a0e
+- **Evidence:** conductor/tracks/20261222-signal-garden-profile-postcards/verification/phase-R1.md
 
-- [ ] **R1.T1: Apply ProfileStore accessibility settings live and on startup, restore last card before Sandbox resume, and allow Esc/Back to open the Garden Shed from the unrecoverable error overlay** - covers: F1, F2, F3
-  - [ ] **R1.T1.1: Connect/resolve ProfileStore accessibility settings into `SgPlayController`/`SgBoardView` with live refresh and startup restore**
-  - [ ] **R1.T1.2: Restore saved card before Sandbox resume, open Garden Shed on Esc/Back from disabled error overlay, and add regression tests**
-- [ ] **R1.T2: Align test shortcut helper with runtime Esc precedence, fix Sandbox reset focus restoration, remove unused `_loaded_card_paths`, and cover with tests** - covers: F4, F5, F6
-  - [ ] **R1.T2.1: Move Esc handling above error overlay guard in test helper; add Esc-while-error test**
-  - [ ] **R1.T2.2: Ensure reset from Sandbox focuses visible Cards control, remove `_loaded_card_paths`, add Sandbox reset focus test, and run full gate with smoke**
+- [x] **R1.T1: Apply ProfileStore accessibility settings live and on startup, restore last card before Sandbox resume, and allow Esc/Back to open the Garden Shed from the unrecoverable error overlay** - covers: F1, F2, F3
+  - [x] **R1.T1.1: Connect/resolve ProfileStore accessibility settings into `SgPlayController`/`SgBoardView` with live refresh and startup restore**
+  - [x] **R1.T1.2: Restore saved card before Sandbox resume, open Garden Shed on Esc/Back from disabled error overlay, and add regression tests**
+- [x] **R1.T2: Align test shortcut helper with runtime Esc precedence, fix Sandbox reset focus restoration, remove unused `_loaded_card_paths`, and cover with tests** - covers: F4, F5, F6
+  - [x] **R1.T2.1: Move Esc handling above error overlay guard in test helper; add Esc-while-error test**
+  - [x] **R1.T2.2: Ensure reset from Sandbox focuses visible Cards control, remove `_loaded_card_paths`, add Sandbox reset focus test, and run full gate with smoke**

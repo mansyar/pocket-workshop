@@ -155,4 +155,4 @@ All four planned phases are marked verified with checkpoints and evidence (`veri
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | BLOCK | 0 | 1 | 3 | 3 | 0 |
+| 1 | BLOCK | 0 | 1 | 3 | 3 | 6 |
