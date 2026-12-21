@@ -70,6 +70,7 @@ var _remove_button: Button
 var _hint_button: Button
 var _reset_button: Button
 var _header_panel: PanelContainer
+var _constraint_row: HBoxContainer
 var _title_label: Label
 var _goal_label: Label
 var _progress_label: Label
@@ -286,6 +287,8 @@ func _persist_last_active() -> void:
 	var mode: String = "sandbox" if controller.is_sandbox_tab() else "cards"
 	var card: SgCardDefinition.CardDefinition = controller.current_card()
 	var card_id: String = card.id if card != null else ""
+	if card_id == "" and controller.is_sandbox_tab():
+		card_id = str(store.get_last_card_id())
 	store.set_last_active(mode, card_id)
 
 
@@ -459,24 +462,24 @@ func _build_header_panel() -> void:
 	_goal_label.max_lines_visible = 2
 	content.add_child(_goal_label)
 
-	var constraint_row: HBoxContainer = HBoxContainer.new()
-	constraint_row.name = "ConstraintRow"
-	constraint_row.custom_minimum_size = Vector2(0, 20)
-	constraint_row.add_theme_constant_override("separation", 4)
-	content.add_child(constraint_row)
+	_constraint_row = HBoxContainer.new()
+	_constraint_row.name = "ConstraintRow"
+	_constraint_row.custom_minimum_size = Vector2(0, 20)
+	_constraint_row.add_theme_constant_override("separation", 4)
+	content.add_child(_constraint_row)
 	_constraint_keep_icon = _make_icon("ConstraintKeepIcon", ART_UI + "ui_icon_lock.png")
-	constraint_row.add_child(_constraint_keep_icon)
+	_constraint_row.add_child(_constraint_keep_icon)
 	_constraint_keep_label = _make_label("ConstraintKeepLabel", "SubtleLabel")
-	constraint_row.add_child(_constraint_keep_label)
+	_constraint_row.add_child(_constraint_keep_label)
 	var spacer: Control = Control.new()
 	spacer.name = "ConstraintSpacer"
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	constraint_row.add_child(spacer)
+	_constraint_row.add_child(spacer)
 	_constraint_max_icon = _make_icon("ConstraintMaxIcon", ART_UI + "ui_icon_cards.png")
-	constraint_row.add_child(_constraint_max_icon)
+	_constraint_row.add_child(_constraint_max_icon)
 	_constraint_max_label = _make_label("ConstraintMaxLabel", "SubtleLabel")
-	constraint_row.add_child(_constraint_max_label)
+	_constraint_row.add_child(_constraint_max_label)
 
 
 func _build_tray_panel() -> void:
@@ -911,6 +914,7 @@ func _refresh_header(sandbox: bool, has_valid: bool) -> void:
 	var show_max: bool = not sandbox and card != null and card.has_max_tiles
 	_constraint_max_icon.visible = show_max
 	_constraint_max_label.visible = show_max
+	_constraint_row.visible = show_keep or show_max
 	_constraint_max_label.text = (
 		tr(KEY_CONSTRAINT_MAX_TILES) % (card.max_tiles if card != null else 0)
 	)
@@ -1060,12 +1064,7 @@ func _refresh_status() -> void:
 		key = SgPlayControllerScript.KEY_STATUS_READY
 	var text: String = tr(key)
 	var result: SgPlayController.ActionResult = controller.last_result()
-	if (
-		not controller.is_sandbox_tab()
-		and result != null
-		and result.message_key != ""
-		and not controller.is_playing()
-	):
+	if result != null and result.message_key != "" and not controller.is_playing():
 		if not result.ok or result.code == SgPlayControllerScript.ResultCode.RESET_UNCHANGED:
 			text = tr(result.message_key)
 	apply_status_text(text)
@@ -1130,12 +1129,7 @@ func status_text_full() -> String:
 	if controller == null:
 		return text
 	var result: SgPlayController.ActionResult = controller.last_result()
-	if (
-		not controller.is_sandbox_tab()
-		and result != null
-		and result.message_key != ""
-		and not controller.is_playing()
-	):
+	if result != null and result.message_key != "" and not controller.is_playing():
 		if not result.ok or result.code == SgPlayControllerScript.ResultCode.RESET_UNCHANGED:
 			text = tr(result.message_key)
 	return text

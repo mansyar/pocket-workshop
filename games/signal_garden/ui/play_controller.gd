@@ -242,6 +242,7 @@ var _current_index: int = -1
 var _board: BoardState = null
 var _tab: int = Tab.CARDS
 var _last_result: ActionResult = ActionResult.new(true)
+var _sandbox_last_result: ActionResult = ActionResult.new(true)
 var _validator: Callable = Callable()
 var _selection_kind: int = SelectionKind.NONE
 var _selected_tray_tile: int = Sg.NO_TILE_TYPE
@@ -395,7 +396,10 @@ func _activate_index(index: int) -> void:
 
 
 func _record(result: ActionResult) -> ActionResult:
-	_last_result = result
+	if is_sandbox_tab():
+		_sandbox_last_result = result
+	else:
+		_last_result = result
 	return result
 
 
@@ -577,6 +581,8 @@ func load_error_message_key() -> String:
 
 
 func last_result() -> ActionResult:
+	if is_sandbox_tab():
+		return _sandbox_last_result
 	return _last_result
 
 
@@ -636,7 +642,13 @@ func clear_sandbox() -> ActionResult:
 		return _ok()
 	var cells: Array[Vector2i] = _sandbox_board.get_tile_cells()
 	if cells.is_empty():
-		return _ok()
+		if _sandbox_playback_status != PlaybackStatus.IDLE:
+			_stop_sandbox_playback()
+		return _record(
+			ActionResult.new(
+				true, ResultCode.RESET_UNCHANGED, result_message_key(ResultCode.RESET_UNCHANGED), ""
+			)
+		)
 	_stop_sandbox_playback()
 	var before: BoardState = _sandbox_board.copy()
 	for cell: Vector2i in cells:
@@ -1375,7 +1387,7 @@ func _validation_message_key(result: CardValidator.ValidationResult) -> String:
 
 
 func hint_available() -> bool:
-	return current_card() != null and _board != null
+	return not is_sandbox_tab() and current_card() != null and _board != null
 
 
 func hint_open() -> bool:
@@ -1407,6 +1419,8 @@ func hint_icon_label_key() -> String:
 
 
 func toggle_hint() -> ActionResult:
+	if is_sandbox_tab():
+		return _fail(ResultCode.INVALID_TAB)
 	if _entries.is_empty() or _board == null or current_card() == null:
 		return _fail(ResultCode.NO_CARDS)
 	_hint_open = not _hint_open

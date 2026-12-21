@@ -2373,7 +2373,11 @@ func test_sandbox_clear_removes_all_tiles_keeps_fixtures_and_is_undoable() -> vo
 	assert_true(controller.select_tab(SgPlayController.Tab.SANDBOX).ok)
 	var empty_clear: SgPlayController.ActionResult = controller.clear_sandbox()
 	assert_true(empty_clear.ok)
-	assert_eq(empty_clear.code, SgPlayController.ResultCode.OK)
+	assert_eq(empty_clear.code, SgPlayController.ResultCode.RESET_UNCHANGED)
+	assert_eq(
+		empty_clear.message_key,
+		SgPlayController.result_message_key(SgPlayController.ResultCode.RESET_UNCHANGED)
+	)
 	assert_eq(emissions.size(), 0)
 	assert_eq(controller.undo_depth(), 0)
 	assert_true(controller.set_sandbox_seed("two_brooks").ok)
@@ -2438,6 +2442,104 @@ func test_sandbox_clear_removes_all_tiles_keeps_fixtures_and_is_undoable() -> vo
 	assert_true(controller.select_tab(SgPlayController.Tab.SANDBOX).ok)
 	assert_eq(controller.undo_depth(), 1)
 	assert_eq(controller.board().get_tile_cells().size(), 0)
+
+
+func test_sandbox_empty_clear_stops_active_and_paused_playback_gently() -> void:
+	var controller: SgPlayController = _controller()
+	var emissions: Array = []
+	_capture_sandbox_changed(controller, emissions)
+	assert_true(controller.select_tab(SgPlayController.Tab.SANDBOX).ok)
+	assert_true(controller.board().get_tile_cells().is_empty())
+	# Active playback on the empty Blank Seed stops without undo or board emissions.
+	assert_true(controller.grow().ok)
+	assert_true(controller.is_playing())
+	assert_true(controller.advance_playback_tick().ok)
+	var active_clear: SgPlayController.ActionResult = controller.clear_sandbox()
+	assert_true(active_clear.ok)
+	assert_eq(active_clear.code, SgPlayController.ResultCode.RESET_UNCHANGED)
+	assert_eq(
+		active_clear.message_key,
+		SgPlayController.result_message_key(SgPlayController.ResultCode.RESET_UNCHANGED)
+	)
+	assert_eq(controller.playback_status(), SgPlayController.PlaybackStatus.IDLE)
+	assert_false(controller.is_playing())
+	assert_false(controller.is_paused())
+	assert_null(controller.run_result())
+	assert_eq(controller.current_tick(), 0)
+	assert_eq(controller.total_ticks(), 0)
+	assert_eq(controller.current_tick_events().size(), 0)
+	assert_eq(controller.status_key(), SgPlayController.KEY_STATUS_READY)
+	assert_eq(controller.undo_depth(), 0)
+	assert_eq(emissions.size(), 0)
+	assert_eq(controller.last_result().code, SgPlayController.ResultCode.RESET_UNCHANGED)
+	# Paused playback also returns to idle gently.
+	assert_true(controller.grow().ok)
+	assert_true(controller.is_playing())
+	assert_true(controller.grow().ok)
+	assert_true(controller.is_paused())
+	var paused_clear: SgPlayController.ActionResult = controller.clear_sandbox()
+	assert_true(paused_clear.ok)
+	assert_eq(paused_clear.code, SgPlayController.ResultCode.RESET_UNCHANGED)
+	assert_eq(controller.playback_status(), SgPlayController.PlaybackStatus.IDLE)
+	assert_false(controller.is_paused())
+	assert_eq(controller.status_key(), SgPlayController.KEY_STATUS_READY)
+	assert_eq(controller.undo_depth(), 0)
+	assert_eq(emissions.size(), 0)
+
+
+func test_last_result_routes_per_tab_without_stale_cross_tab_leakage() -> void:
+	var controller: SgPlayController = _controller([FIXTURE_BASIC])
+	assert_true(controller.select_tab(SgPlayController.Tab.CARDS).ok)
+	assert_true(controller.select_tray_tile(Sg.TileType.STRAIGHT).ok)
+	var cards_fixture: SgPlayController.ActionResult = controller.tap_cell(Vector2i(0, 0))
+	assert_false(cards_fixture.ok)
+	assert_eq(cards_fixture.code, SgPlayController.ResultCode.FIXTURE_CELL)
+	assert_eq(controller.last_result().code, SgPlayController.ResultCode.FIXTURE_CELL)
+	# Entering Sandbox starts from a clean Sandbox result, not the Cards rejection.
+	assert_true(controller.select_tab(SgPlayController.Tab.SANDBOX).ok)
+	assert_true(controller.last_result().ok)
+	assert_eq(controller.last_result().message_key, "")
+	# Sandbox no-op records gentle Sandbox feedback.
+	var sandbox_empty_clear: SgPlayController.ActionResult = controller.clear_sandbox()
+	assert_true(sandbox_empty_clear.ok)
+	assert_eq(sandbox_empty_clear.code, SgPlayController.ResultCode.RESET_UNCHANGED)
+	assert_eq(controller.last_result().code, SgPlayController.ResultCode.RESET_UNCHANGED)
+	assert_eq(
+		controller.last_result().message_key,
+		SgPlayController.result_message_key(SgPlayController.ResultCode.RESET_UNCHANGED)
+	)
+	# Returning to Cards does not expose Sandbox feedback.
+	assert_true(controller.select_tab(SgPlayController.Tab.CARDS).ok)
+	assert_true(controller.last_result().ok)
+	assert_eq(controller.last_result().message_key, "")
+	# A Sandbox rejection is isolated from Cards results on the next tab switch.
+	assert_true(controller.select_tab(SgPlayController.Tab.SANDBOX).ok)
+	var sandbox_no_tray: SgPlayController.ActionResult = controller.tap_cell(Vector2i(0, 0))
+	assert_false(sandbox_no_tray.ok)
+	assert_eq(sandbox_no_tray.code, SgPlayController.ResultCode.NO_TRAY_SELECTION)
+	assert_eq(controller.last_result().code, SgPlayController.ResultCode.NO_TRAY_SELECTION)
+	assert_true(controller.select_tab(SgPlayController.Tab.CARDS).ok)
+	assert_true(controller.last_result().ok)
+	assert_eq(controller.last_result().message_key, "")
+
+
+func test_hint_api_is_unavailable_and_gentle_in_sandbox() -> void:
+	var controller: SgPlayController = _controller([FIXTURE_BASIC])
+	assert_true(controller.hint_available())
+	assert_true(controller.select_tab(SgPlayController.Tab.SANDBOX).ok)
+	assert_true(controller.has_valid_cards())
+	assert_false(controller.hint_available())
+	var sandbox_hint: SgPlayController.ActionResult = controller.toggle_hint()
+	assert_false(sandbox_hint.ok)
+	assert_eq(sandbox_hint.code, SgPlayController.ResultCode.INVALID_TAB)
+	assert_eq(sandbox_hint.message_key, SgPlayController.KEY_RESULT_INVALID_TAB)
+	assert_false(controller.hint_open())
+	assert_eq(controller.last_result().code, SgPlayController.ResultCode.INVALID_TAB)
+	# Cards hint behavior stays unchanged after switching back.
+	assert_true(controller.select_tab(SgPlayController.Tab.CARDS).ok)
+	assert_true(controller.hint_available())
+	assert_true(controller.toggle_hint().ok)
+	assert_true(controller.hint_open())
 
 
 func test_sandbox_seed_switching_wraps_and_resets_session() -> void:

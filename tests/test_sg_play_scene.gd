@@ -2589,7 +2589,7 @@ func test_sandbox_tray_all_tiles_edit_rotate_remove_context_undo_clear_and_autos
 	assert_eq(scene.controller.undo_depth(), undo_before)
 	assert_eq(store.get_sandbox(), saved_before)
 	assert_true(scene.controller.board().get_tile_cells().is_empty())
-	assert_eq(_label(scene, "StatusLabel").text, tr("SG_STATUS_READY"))
+	assert_eq(_label(scene, "StatusLabel").text, tr("SG_RESULT_RESET_UNCHANGED"))
 
 
 func test_sandbox_seed_buttons_cycle_wrap_fresh_layouts_clear_and_autosave() -> void:
@@ -3164,6 +3164,70 @@ func test_sandbox_copy_keys_resolve_one_line_and_kid_friendly() -> void:
 		var note: String = TranslationServer.translate("SG_SANDBOX_%s_NOTE" % seed.to_upper())
 		assert_true(title.length() <= 24, "short seed title: " + seed)
 		assert_true(note.length() >= 12 and note.length() <= 100, "short seed note: " + seed)
+
+
+func test_sandbox_header_clears_tray_for_all_seeds() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
+	await wait_process_frame()
+	_press(scene, "SandboxTab")
+	await wait_process_frame()
+	for seed: String in ["blank", "two_brooks", "quiet_corner", "crossroads"]:
+		assert_true(scene.controller.set_sandbox_seed(seed).ok)
+		scene.refresh_view()
+		await wait_process_frame()
+		var header: Control = _node(scene, "HeaderPanel") as Control
+		var tray: Control = _node(scene, "TrayPanel") as Control
+		assert_false(
+			(_node(scene, "ConstraintRow") as Control).visible, "constraint row hidden: " + seed
+		)
+		assert_lte(
+			header.get_global_rect().end.y,
+			tray.get_global_rect().position.y,
+			"sandbox header clears tray: " + seed
+		)
+		assert_lte(header.size.y, 104.0, "sandbox header height: " + seed)
+		assert_false(_label(scene, "ConstraintKeepLabel").visible)
+		assert_false(_label(scene, "ConstraintMaxLabel").visible)
+
+
+func test_sandbox_feedback_shows_gentle_noops_without_cross_tab_stale_status() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
+	await wait_process_frame()
+	var status: Label = _label(scene, "StatusLabel")
+	_click_cell(scene, Vector2i(0, 1))
+	assert_eq(scene.controller.last_result().code, SgPlayController.ResultCode.FIXTURE_CELL)
+	assert_eq(status.text, tr("SG_RESULT_FIXTURE_CELL"))
+	assert_eq(scene.status_text_full(), tr("SG_RESULT_FIXTURE_CELL"))
+	_press(scene, "SandboxTab")
+	await wait_process_frame()
+	assert_eq(status.text, tr("SG_STATUS_READY"))
+	assert_eq(scene.status_text_full(), tr("SG_STATUS_READY"))
+	_click_cell(scene, Vector2i(0, 0))
+	assert_eq(scene.controller.last_result().code, SgPlayController.ResultCode.NO_TRAY_SELECTION)
+	assert_eq(status.text, tr("SG_RESULT_NO_TRAY_SELECTION"))
+	assert_eq(scene.status_text_full(), tr("SG_RESULT_NO_TRAY_SELECTION"))
+	# Empty Clear is a gentle Sandbox no-op that surfaces Reset unchanged feedback.
+	_press(scene, "ResetButton")
+	assert_eq(scene.controller.last_result().code, SgPlayController.ResultCode.RESET_UNCHANGED)
+	assert_eq(status.text, tr("SG_RESULT_RESET_UNCHANGED"))
+	assert_eq(scene.status_text_full(), tr("SG_RESULT_RESET_UNCHANGED"))
+	# Returning to Cards does not show the Sandbox message or stale Cards rejection.
+	_press(scene, "CardsTab")
+	await wait_process_frame()
+	assert_eq(status.text, tr("SG_STATUS_READY"))
+	assert_eq(scene.status_text_full(), tr("SG_STATUS_READY"))
+
+
+func test_zero_card_sandbox_resume_preserves_last_card_id() -> void:
+	var store: Node = _store()
+	store.set_last_active("sandbox", "fixture_02_channels")
+	var scene: SgPlayScene = _new_scene([])
+	await wait_process_frame()
+	assert_true(scene.controller.is_sandbox_tab())
+	assert_null(scene.controller.current_card())
+	assert_false(scene.controller.has_valid_cards())
+	assert_eq(store.get_last_mode(), "sandbox")
+	assert_eq(store.get_last_card_id(), "fixture_02_channels")
 
 
 func _sandbox_saved_tile(tiles: Array, cell: Vector2i) -> Dictionary:
