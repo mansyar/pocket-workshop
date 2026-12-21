@@ -117,3 +117,13 @@ Reused existing keys include `SG_TAB_CARDS`, `SG_TAB_SANDBOX`, `SG_SHED_BACK`, `
 - Existing controller/scene tests were updated intentionally for the new contracts: all-errors dismissal (controller), tab text/marker/layout positions (CompletionPanel `(232,72)`, TrayPanel `(248,176)`, ActionRow `(248,232)`, dynamic StatusRow height up to 64 bottom-anchored), sandbox focus chain now 5 controls including `GardenShedButton`/`PostcardsButton`, StatusRow up to 3 wrapped lines with visible==total lines and no sibling overlap, and per-test ProfileStore temp-path isolation in `tests/test_sg_play_scene.gd` (`TEST_PROFILE_PATH = "user://sg_play_scene_test_profile.json"` with `.bak`/`.tmp` cleanup and saved-profile restore).
 - First exact verification attempt failed only formatting/lint on five long lines in modified test files; ran `gdformat` on the modified test files and reran the exact chain, which passed all 335 tests, import, and smoke boot.
 - During targeted testing, focus restoration for scene overlays was corrected in `_capture_focus_owner()` (only null/self excluded so focus on scene controls is captured and restored), `_new_scene()` initializes fixtures before adding to tree to avoid default-profile discovery, and the postcards layout test opens the page before measuring laid-out scroll size. No retries were needed after the final successful exact chain.
+
+## Primary verification
+
+- **Date:** 2026-12-22
+- **Branch:** `feat/20261222-signal-garden-profile-postcards`
+- **Base:** `d744f4d39765532b53936b0ce070f369ab68fe03`
+- **Head:** `55f70884f23a276b692dab9d7fc5cf4143a337ec`
+- **Command:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
+- **Exit code:** 0
+- **Result:** PASS — format and lint clean; 335/335 tests passed in 6.31s; coverage 96.1% lines (min 80%) and 89.0% branches (min 70%); headless Godot 4.8 import and smoke boot clean. Guard checks confirm clean working tree, no state/secret violations, all changed files within Touches except four documented Godot-generated `.uid` sidecars, evidence present, and squash guard eligible for commits `019d018`, `55f7088`.

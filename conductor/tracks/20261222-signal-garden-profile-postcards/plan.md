@@ -52,17 +52,20 @@
 - **Covers:** FR-6, FR-7, FR-8, FR-9, FR-10, NFR-4, NFR-7, AC-4, AC-6, AC-7, AC-8, AC-9
 - **Touches:** `games/signal_garden/ui/play_controller.gd`, `games/signal_garden/ui/play_scene.gd`, `games/signal_garden/ui/garden_shed_page.gd`, `games/signal_garden/ui/postcards_page.gd`, `games/signal_garden/ui/postcard_illustration.gd`, `common/i18n/sg_strings.csv`, `common/i18n/sg_strings.en.translation`, `tests/test_sg_play_controller.gd`, `tests/test_sg_play_scene.gd`, `tests/test_sg_postcards_page.gd`, `tests/test_sg_postcard_illustration.gd`, `tests/test_sg_theme_contract.gd`, `tests/test_sg_art_contract.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 019d018
+- **Evidence:** conductor/tracks/20261222-signal-garden-profile-postcards/verification/phase-3.md
 
-- [ ] **P3.T1: Resume, completion unlock, and reset integration** — covers: FR-6, FR-7, FR-9
-  - [ ] **P3.T1.1: Resume last valid card/mode on startup with fallback to Card 1; persist last active card on navigation; start boards from initial layout**
-  - [ ] **P3.T1.2: On card completion mark complete, unlock linked postcard, persist immediately, show "Postcard saved" note and Postcards link; wire Garden Shed open from button/`Esc`/Android Back and reset confirmation flow**
-- [ ] **P3.T2: Postcards scrapbook and composed illustrations** — covers: FR-8
-  - [ ] **P3.T2.1: Implement deterministic `postcard_illustration.gd` compositions keyed by `art_key` from existing `assets/art/sg/` sprites with safe fallback**
-  - [ ] **P3.T2.2: Implement `postcards_page.gd` listing all 20 postcards in order with unlocked/locked states, nav button and completion entry, Back handling, and tests**
-- [ ] **P3.T3: Focused UI debt and regression coverage** — covers: FR-10
-  - [ ] **P3.T3.1: Implement modal focus enter/restore, StatusRow multi-locale wrapping, and combined dismissal of multiple card load errors without expanding `play_scene.gd`**
-  - [ ] **P3.T3.2: Add/extend headless scene and controller tests for all RM-5 flows; audit strings and copy rules; run full gate with smoke**
+- [x] **P3.T1: Resume, completion unlock, and reset integration** - covers: FR-6, FR-7, FR-9
+  - [x] **P3.T1.1: Resume last valid card/mode on startup with fallback to Card 1; persist last active card on navigation; start boards from initial layout**
+  - [x] **P3.T1.2: On card completion mark complete, unlock linked postcard, persist immediately, show "Postcard saved" note and Postcards link; wire Garden Shed open from button/`Esc`/Android Back and reset confirmation flow**
+- [x] **P3.T2: Postcards scrapbook and composed illustrations** - covers: FR-8
+  - [x] **P3.T2.1: Implement deterministic `postcard_illustration.gd` compositions keyed by `art_key` from existing `assets/art/sg/` sprites with safe fallback**
+  - [x] **P3.T2.2: Implement `postcards_page.gd` listing all 20 postcards in order with unlocked/locked states, nav button and completion entry, Back handling, and tests**
+- [x] **P3.T3: Focused UI debt and regression coverage** - covers: FR-10
+  - [x] **P3.T3.1: Implement modal focus enter/restore, StatusRow multi-locale wrapping, and combined dismissal of multiple card load errors without expanding `play_scene.gd`**
+  - [x] **P3.T3.2: Add/extend headless scene and controller tests for all RM-5 flows; audit strings and copy rules; run full gate with smoke**
 
 ## Phase 4: Documentation sync and final verification
 
