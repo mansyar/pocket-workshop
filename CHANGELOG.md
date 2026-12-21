@@ -85,7 +85,7 @@ for a later track.
   keyboard focus, keyboard accelerators, ≥44×44 discrete hit targets, board
   cell snap, and in-memory Reduced Motion/Signal Labels presentation hooks.
 - `gd-tools` 1.0.0 harness (native test runner, coverage, lint, format) with
-  252 tests (including new controller, dev-card, art/theme contract,
+  255 tests (including new controller, dev-card, art/theme contract,
   board-view, play-scene, brand, and export-preset suites) and an 80% line /
   70% branch coverage gate; the current suite passes at 96.4% lines and
   91.2% branches. Presentation glue `play_scene.gd`/`board_view.gd` is
@@ -148,5 +148,13 @@ for a later track.
 - Signal Labels cue badges were enlarged to 16px text/icons with collision-
   avoiding placement clamped inside the board, with bounds and non-overlap
   tests.
+- Review fixes for the playable preview: the modal error overlay now blocks
+  keyboard shortcuts and stale playback timer callbacks; keyboard focus
+  neighbors are scoped to the visible active layer; Gate active visuals reset
+  each tick and are no longer overwritten by same-tick signal arrivals;
+  completed flowers settle to the persistent bloomed sprite instead of a
+  sprout frame; the redundant `BoardBackdrop` node was removed; and the
+  contextual Valve/Filter control moved to `StatusRow`, giving `ActionRow` about
+  36% horizontal slack and restoring comfortable `GrowButton` right padding.
 
 [Unreleased]: https://github.com/mansyar/pocket-workshop/commits/main

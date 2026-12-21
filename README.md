@@ -29,7 +29,7 @@ flowers bloom.
 - Bundled Pixelify Sans Regular (SIL OFL 1.1) and original `px` art: brand
   seed/sprout motif, application icon, boot splash, 20-colour warm garden
   morning palette, and the initial Signal Garden gameplay/UI art set.
-- A `gd-tools` 1.0.0 harness with 252 unit, scene, and contract tests and an
+- A `gd-tools` 1.0.0 harness with 255 unit, scene, and contract tests and an
   80% line / 70% branch coverage gate; the current suite passes at 96.4% lines
   and 91.2% branches.
 - Windows Desktop release and Android debug export presets, verified locally;
@@ -226,7 +226,7 @@ gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 
 ## Verification
 
 - **Automated gate:** the combined command above passes with format and lint
-  clean, 252 tests passing, and 96.4% line coverage / 91.2% branch coverage
+  clean, 255 tests passing, and 96.4% line coverage / 91.2% branch coverage
   against the 80% / 70% gate. The presentation glue scripts
   `games/signal_garden/ui/play_scene.gd` and `board_view.gd` are excluded
   from coverage, while `games/signal_garden/ui/play_controller.gd` and the
