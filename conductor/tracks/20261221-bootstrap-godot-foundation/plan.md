@@ -101,9 +101,12 @@
 - **Covers:** FR-9, NFR-6, AC-9, AC-10
 - **Touches:** `.github/**`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --export-release "Windows Desktop" build/windows/PocketWorkshop.exe && godot --headless --path . --export-debug "Android" build/android/PocketWorkshop-debug.apk`
-- **Status:** pending
+- **Status:** verified
+- **Result:** `.github/workflows/ci.yml` defines `checks` (ubuntu-latest), `windows-export` (windows-latest), and `android-export` (ubuntu-latest) on PR and `main` push, pinned to Godot 4.8-stable, `gd-tools-cli==1.0.0`, `gdtoolkit==4.8.0`, Python 3.13, Java 21, and verified Action majors. Local validation: actionlint/shellcheck clean, command parity with `workflow.md`, fresh-clone `gd-tools doctor --fix` + checks, fresh-clone Windows and Android exports, and primary full gate + both exports all exit 0 (36/36 tests, 100%/100%). Live hosted CI and artifact download confirmation are carried to integrated verification after push.
+- **Checkpoint:** `d0d2f4d` — `ci(foundation): run checks and Windows/Android exports in GitHub Actions`
+- **Evidence:** `verification/phase-5.md`
 
-- [ ] **P5.T1: Add the `checks` job** on `ubuntu-latest` — Python 3.13 + `gd-tools 1.0.0`, Godot 4.8 stable headless, `gd-tools doctor --fix`, format check, lint, tests + 80/70 coverage, headless import, and smoke.
-- [ ] **P5.T2: Add the `windows-export` job** on `windows-latest` — Godot 4.8 stable + templates, Windows release export, artifact upload.
-- [ ] **P5.T3: Add the `android-export` job** on `ubuntu-latest` — Java 21, Android SDK, Godot 4.8 stable + templates, debug keystore, Android debug APK export, artifact upload.
-- [ ] **P5.T4: Validate the workflow and local equivalents** — YAML validation, command parity with `workflow.md`, local full gate + both exports; after the branch is pushed, confirm all three checks are green and artifacts are downloadable (recorded in integrated verification).
+- [x] **P5.T1: Add the `checks` job** on `ubuntu-latest` — Python 3.13 + `gd-tools 1.0.0`, Godot 4.8 stable headless, `gd-tools doctor --fix`, format check, lint, tests + 80/70 coverage, headless import, and smoke.
+- [x] **P5.T2: Add the `windows-export` job** on `windows-latest` — Godot 4.8 stable + templates, Windows release export, artifact upload.
+- [x] **P5.T3: Add the `android-export` job** on `ubuntu-latest` — Java 21, Android SDK, Godot 4.8 stable + templates, debug keystore, Android debug APK export, artifact upload.
+- [x] **P5.T4: Validate the workflow and local equivalents** — YAML validation, command parity with `workflow.md`, local full gate + both exports; after the branch is pushed, confirm all three checks are green and artifacts are downloadable (recorded in integrated verification).
