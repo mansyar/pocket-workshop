@@ -1,6 +1,6 @@
 # Conductor Roadmap
 
-<!-- next-rm-id: 1 -->
+<!-- next-rm-id: 9 -->
 
 > Planned and future work. The roadmap stores **intent** — ordering, priority,
 > and dependencies — not live state. `conductor-status` joins every entry whose
@@ -16,11 +16,19 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
+| RM-1 | Bootstrap the Godot 4.8 project, gd-tools harness, export presets, and CI | chore | high | — | — | user |
 
 ## Next
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
+| RM-2 | Implement the deterministic Signal Garden simulation core and card validator | feature | high | RM-1 | — | user |
+| RM-3 | Build the playable Signal Garden board and custom Storybook Garden UI/HUD | feature | high | RM-2 | — | user |
+| RM-4 | Author the 20-card progression, hints, and postcard metadata | feature | high | RM-2 | — | user |
+| RM-5 | Add versioned profile save, resume, settings, and Postcards collection | feature | high | RM-3, RM-4 | — | user |
+| RM-6 | Add the seeded free-play Sandbox with presets and persistence | feature | high | RM-3, RM-5 | — | user |
+| RM-7 | Produce the px art kit and synthesized audio kit, and apply the final garden presentation | feature | high | RM-3 | — | user |
+| RM-8 | Stabilize the MVP with cross-platform QA, playtest fixes, and the v0.1.0 release | chore | high | RM-4, RM-5, RM-6, RM-7 | — | user |
 
 ## Later
 
