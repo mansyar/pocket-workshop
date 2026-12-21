@@ -110,3 +110,15 @@
 - [x] **P5.T2: Add the `windows-export` job** on `windows-latest` — Godot 4.8 stable + templates, Windows release export, artifact upload.
 - [x] **P5.T3: Add the `android-export` job** on `ubuntu-latest` — Java 21, Android SDK, Godot 4.8 stable + templates, debug keystore, Android debug APK export, artifact upload.
 - [x] **P5.T4: Validate the workflow and local equivalents** — YAML validation, command parity with `workflow.md`, local full gate + both exports; after the branch is pushed, confirm all three checks are green and artifacts are downloadable (recorded in integrated verification).
+
+## Phase R1: Review Fixes
+
+- **Goal:** Resolve review findings F1, F2, F3, and F4.
+- **Depends on:** Phase 5
+- **Covers:** F1, F2, F3, F4
+- **Touches:** `export_presets.cfg`, `tests/test_export_presets.gd`, `README.md`, `autoload/display_adapter.gd`, `common/ui/foundation_boot.gd`, `tests/test_boot_presentation.gd`, `tests/test_display_shortcuts.gd`, `gdformatrc`, `gdlintrc`, `.gitattributes`
+- **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --export-release "Windows Desktop" build/windows/PocketWorkshop.exe && godot --headless --path . --export-debug "Android" build/android/PocketWorkshop-debug.apk`
+- **Status:** pending
+
+- [ ] **R1.T1: Resolve F1** — exclude development-only paths from both export presets and add contract tests; verify exported packages omit them.
+- [ ] **R1.T2: Resolve F2, F3, F4** — document fresh-clone build directories, block Alt+F11 gating inconsistency with a test, and normalize committed GDScript/rc line endings with `.gitattributes`.
