@@ -101,9 +101,11 @@ func test_button_variations_define_every_state_and_44px_targets() -> void:
 				44,
 				type_name
 			)
+			# Horizontal chrome is compact so three actions fit the 376px action row;
+			# scene buttons enforce the 44px minimum target via custom_minimum_size.
 			assert_gte(
 				_content_margin(normal_sb, "left") + _content_margin(normal_sb, "right") + icon_max,
-				44,
+				32,
 				type_name
 			)
 		else:
@@ -171,6 +173,57 @@ func test_tab_and_slot_button_variations_and_builtin_tabs_are_styled() -> void:
 			assert_stylebox_texture(theme, type_name, key, String(builtin_map[key]))
 	assert_stylebox_texture(theme, "TabContainer", "panel", "ui_panel_storybook.png")
 	assert_stylebox_texture(theme, "TooltipPanel", "panel", "ui_panel_storybook.png")
+
+
+func test_button_icon_colors_keep_art_untinted_and_fade_when_disabled() -> void:
+	# Art icons are full-colour PNGs; neutral cream keeps their authored colours visible
+	# instead of multiplying them into dark ink silhouettes.
+	var theme: Dictionary = _theme()
+	for type_name: String in [
+		"Button",
+		"PrimaryButton",
+		"SecondaryButton",
+		"GrowButton",
+		"TabButton",
+		"SlotButton",
+		"IconButton"
+	]:
+		for color_key: String in [
+			"icon_normal_color",
+			"icon_hover_color",
+			"icon_pressed_color",
+			"icon_hover_pressed_color",
+			"icon_focus_color"
+		]:
+			var color: Color = _type_color(theme, type_name, color_key)
+			assert_eq(_color_hex(color), "f9efd7", type_name + "/" + color_key)
+			assert_eq(color.a, 1.0, type_name + "/" + color_key)
+		var disabled: Color = _type_color(theme, type_name, "icon_disabled_color")
+		assert_eq(_color_hex(disabled), "f9efd7", type_name + "/icon_disabled_color")
+		assert_lt(disabled.a, 0.9, type_name)
+		assert_gt(disabled.a, 0.3, type_name)
+
+
+func test_action_row_chrome_is_compact_while_targets_and_panels_keep_padding() -> void:
+	var theme: Dictionary = _theme()
+	var icon_sb: Dictionary = _stylebox_for(theme, "IconButton", "normal")
+	assert_lte(_content_margin(icon_sb, "left"), 6.0)
+	assert_lte(_content_margin(icon_sb, "right"), 6.0)
+	assert_gte(_content_margin(icon_sb, "top") + _content_margin(icon_sb, "bottom"), 20.0)
+	assert_lte(float(_constant(theme, "IconButton", "h_separation")), 4.0)
+	var grow_sb: Dictionary = _stylebox_for(theme, "GrowButton", "normal")
+	assert_gte(_content_margin(grow_sb, "left"), 35.0)
+	assert_lte(_content_margin(grow_sb, "right"), 8.0)
+	assert_lte(float(_constant(theme, "GrowButton", "h_separation")), 10.0)
+	var primary_sb: Dictionary = _stylebox_for(theme, "PrimaryButton", "normal")
+	assert_gte(_content_margin(primary_sb, "left"), 8.0)
+	assert_gte(_content_margin(primary_sb, "right"), 8.0)
+	assert_lte(float(_constant(theme, "PrimaryButton", "h_separation")), 4.0)
+	var completion_sb: Dictionary = _stylebox_for(theme, "CompletionPanel", "panel")
+	assert_gte(_content_margin(completion_sb, "left"), 8.0)
+	assert_gte(_content_margin(completion_sb, "right"), 8.0)
+	assert_lte(_content_margin(completion_sb, "left"), 14.0)
+	assert_lte(_content_margin(completion_sb, "right"), 14.0)
 
 
 func test_labels_use_pixelify_sizes_and_readable_palette_colors() -> void:

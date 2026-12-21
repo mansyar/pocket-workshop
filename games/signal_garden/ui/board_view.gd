@@ -55,6 +55,12 @@ const TILE_FRAME_COUNTS: Dictionary = {
 }
 
 const FRAME_SIZE: int = 32
+const CUE_FONT_SIZE: int = 16
+const CUE_ICON_SIZE: float = 16.0
+const CUE_PADDING: float = 4.0
+const CUE_BADGE_HEIGHT: float = 24.0
+const CUE_INSET: float = 2.0
+const CUE_GAP: float = 2.0
 
 const KEY_BLOCK_EMPTY: String = "SG_BLOCK_EMPTY"
 const KEY_BLOCK_BLOCKED_CELL: String = "SG_BLOCK_BLOCKED_CELL"
@@ -1009,40 +1015,107 @@ func _draw_pulses(layout: Dictionary) -> void:
 		)
 
 
-func _draw_signal_cues(layout: Dictionary) -> void:
+func _cue_font() -> Font:
+	var font: Font = get_theme_font("font", "Label")
+	if font == null:
+		font = ThemeDB.fallback_font
+	return font
+
+
+func _cue_rect_free(candidate: Rect2, placed: Array[Rect2]) -> bool:
+	for rect: Rect2 in placed:
+		if candidate.intersects(rect):
+			return false
+	return true
+
+
+func _cue_badge_layout(layout: Dictionary) -> Array[Dictionary]:
+	var badges: Array[Dictionary] = []
+	if not _board:
+		return badges
+	var font: Font = _cue_font()
+	var view_size: Vector2 = layout["view_size"]
+	var max_y: float = maxf(CUE_INSET, view_size.y - CUE_BADGE_HEIGHT - CUE_INSET)
+	var placed: Array[Rect2] = []
 	for cue: SignalCue in _cues:
-		if not _board or not _board.is_in_bounds(cue.cell):
+		if not _board.is_in_bounds(cue.cell):
 			continue
-		var rect: Rect2 = cell_rect(cue.cell, layout)
+		var cell: Rect2 = cell_rect(cue.cell, layout)
 		var text: String = tr(cue.text_key)
-		var font: Font = get_theme_font("font", "Label")
-		if font == null:
-			font = ThemeDB.fallback_font
-		var font_size: int = 12
-		var text_size: Vector2 = font.get_string_size(
-			text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size
+		var text_width: float = (
+			font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, CUE_FONT_SIZE).x
 		)
-		var icon_size: float = 12.0
-		var padding: float = 3.0
-		var badge_size: Vector2 = Vector2(icon_size + text_size.x + padding * 3.0, 18.0)
-		var badge_pos: Vector2 = rect.position + Vector2(0.0, -badge_size.y + 2.0)
-		badge_pos.x = clampf(badge_pos.x, 2.0, float(layout["view_size"].x) - badge_size.x - 2.0)
-		badge_pos.y = clampf(badge_pos.y, 2.0, float(layout["view_size"].y) - badge_size.y - 2.0)
-		var badge_rect: Rect2 = Rect2(badge_pos, badge_size)
-		draw_rect(badge_rect, Color(WarmGardenPalette.CREAM_LIGHT, 0.92))
+		var badge_width: float = minf(
+			CUE_ICON_SIZE + text_width + CUE_PADDING * 3.0, view_size.x - CUE_INSET * 2.0
+		)
+		var badge_size: Vector2 = Vector2(badge_width, CUE_BADGE_HEIGHT)
+		var x_center: float = cell.position.x + (cell.size.x - badge_size.x) * 0.5
+		var x_min: float = CUE_INSET
+		var x_max: float = maxf(x_min, view_size.x - badge_size.x - CUE_INSET)
+		var x_candidates: Array[float] = [clampf(x_center, x_min, x_max), x_min, x_max]
+		var above: float = cell.position.y - CUE_BADGE_HEIGHT - CUE_GAP
+		var below: float = cell.end.y + CUE_GAP
+		var y_candidates: Array[float] = []
+		for step: int in range(0, 8):
+			var offset: float = float(step) * (CUE_BADGE_HEIGHT + CUE_GAP)
+			y_candidates.append(above - offset)
+			y_candidates.append(below + offset)
+		var chosen: Rect2 = Rect2(Vector2(x_candidates[0], CUE_INSET), badge_size)
+		var found: bool = false
+		for cx: float in x_candidates:
+			for cy: float in y_candidates:
+				if cy < CUE_INSET or cy > max_y:
+					continue
+				var candidate: Rect2 = Rect2(Vector2(cx, cy), badge_size)
+				if _cue_rect_free(candidate, placed):
+					chosen = candidate
+					found = true
+					break
+			if found:
+				break
+		placed.append(chosen)
+		(
+			badges
+			. append(
+				{
+					"cell": cue.cell,
+					"kind": cue.kind,
+					"channel": cue.channel,
+					"text_key": cue.text_key,
+					"text": text,
+					"icon_path": cue.icon_path,
+					"frame": cue.frame,
+					"rect": chosen,
+				}
+			)
+		)
+	return badges
+
+
+func get_signal_cue_badges() -> Array[Dictionary]:
+	if not _board:
+		return []
+	return _cue_badge_layout(compute_layout(_grid_size, size))
+
+
+func _draw_signal_cues(layout: Dictionary) -> void:
+	var font: Font = _cue_font()
+	for badge: Dictionary in _cue_badge_layout(layout):
+		var badge_rect: Rect2 = badge["rect"]
+		draw_rect(badge_rect, Color(WarmGardenPalette.CREAM_LIGHT, 0.96))
 		draw_rect(badge_rect, WarmGardenPalette.INK, false, 1.0)
 		var icon_rect: Rect2 = Rect2(
-			badge_pos + Vector2(padding, (badge_size.y - icon_size) * 0.5),
-			Vector2(icon_size, icon_size)
+			badge_rect.position + Vector2(CUE_PADDING, (CUE_BADGE_HEIGHT - CUE_ICON_SIZE) * 0.5),
+			Vector2(CUE_ICON_SIZE, CUE_ICON_SIZE)
 		)
-		_draw_icon_in_rect(cue.icon_path, cue.frame, icon_rect)
+		_draw_icon_in_rect(badge["icon_path"], badge["frame"], icon_rect)
 		draw_string(
 			font,
-			Vector2(icon_rect.end.x + padding, badge_pos.y + badge_size.y - 4.0),
-			text,
+			Vector2(icon_rect.end.x + CUE_PADDING, badge_rect.position.y + CUE_BADGE_HEIGHT - 5.0),
+			badge["text"],
 			HORIZONTAL_ALIGNMENT_LEFT,
 			-1,
-			font_size,
+			CUE_FONT_SIZE,
 			WarmGardenPalette.INK
 		)
 

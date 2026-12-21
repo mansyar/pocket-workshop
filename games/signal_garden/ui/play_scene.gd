@@ -101,7 +101,6 @@ var _interface_built: bool = false
 
 func _init() -> void:
 	custom_minimum_size = VIEW_SIZE
-	size = VIEW_SIZE
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build_interface()
 
@@ -320,9 +319,9 @@ func _build_action_row() -> void:
 	row.size = Vector2(376, 54)
 	row.add_theme_constant_override("separation", 2)
 	_cards_content.add_child(row)
-	_grow_button = _make_button("GrowButton", "GrowButton", "", ART_UI + "ui_icon_grow.png")
+	_grow_button = _make_button("GrowButton", "GrowButton", "")
 	_grow_button.custom_minimum_size = Vector2(64, 44)
-	_undo_button = _make_button("UndoButton", "IconButton", "", ART_UI + "ui_icon_undo.png")
+	_undo_button = _make_button("UndoButton", "IconButton", "")
 	_undo_button.custom_minimum_size = Vector2(44, 44)
 	_context_button = _make_button("ContextButton", "IconButton", "")
 	_context_button.custom_minimum_size = Vector2(44, 44)
@@ -367,7 +366,7 @@ func _build_completion_panel() -> void:
 	_cards_content.add_child(_completion_panel)
 	var content: HBoxContainer = HBoxContainer.new()
 	content.name = "CompletionContent"
-	content.add_theme_constant_override("separation", 8)
+	content.add_theme_constant_override("separation", 4)
 	_completion_panel.add_child(content)
 	var text_column: VBoxContainer = VBoxContainer.new()
 	text_column.name = "CompletionText"
@@ -378,7 +377,7 @@ func _build_completion_panel() -> void:
 	text_column.add_child(_completion_title)
 	_completion_note = _make_label("CompletionNote", "BodyLabel")
 	_completion_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_completion_note.custom_minimum_size = Vector2(180, 40)
+	_completion_note.custom_minimum_size = Vector2(200, 40)
 	_completion_note.max_lines_visible = 2
 	text_column.add_child(_completion_note)
 	_next_card_button = _make_button(
@@ -517,14 +516,14 @@ func _build_error_overlay() -> void:
 	_error_overlay.position = Vector2.ZERO
 	_error_overlay.size = VIEW_SIZE
 	_error_overlay.visible = false
-	_error_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_error_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_error_overlay)
 	var dim: ColorRect = ColorRect.new()
 	dim.name = "ErrorDim"
-	dim.color = Color(WarmGardenPalette.INK, 0.25)
+	dim.color = Color(WarmGardenPalette.INK, 0.35)
 	dim.position = Vector2.ZERO
 	dim.size = VIEW_SIZE
-	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_error_overlay.add_child(dim)
 	_error_panel = PanelContainer.new()
 	_error_panel.name = "ErrorPanel"
@@ -669,12 +668,8 @@ func _refresh_tabs(sandbox: bool) -> void:
 	_sandbox_tab.button_pressed = sandbox
 	_cards_tab.text = tr(SgPlayControllerScript.KEY_TAB_CARDS)
 	_sandbox_tab.text = tr(SgPlayControllerScript.KEY_TAB_SANDBOX)
-	_cards_tab.icon = _load_texture(
-		ART_UI + ("ui_icon_grow.png" if not sandbox else "ui_icon_cards.png")
-	)
-	_sandbox_tab.icon = _load_texture(
-		ART_UI + ("ui_icon_grow.png" if sandbox else "ui_icon_sandbox.png")
-	)
+	_cards_tab.icon = _load_texture(ART_UI + "ui_icon_cards.png")
+	_sandbox_tab.icon = _load_texture(ART_UI + "ui_icon_sandbox.png")
 	_cards_tab.tooltip_text = _cards_tab.text
 	_sandbox_tab.tooltip_text = _sandbox_tab.text
 	_active_tab_marker.visible = true
@@ -909,13 +904,18 @@ func _refresh_error_overlay(visible_now: bool, _sandbox: bool) -> void:
 	if not visible_now:
 		return
 	var key: String = ""
-	var load_error: SgPlayController.CardLoadError = controller.active_load_error()
-	if load_error != null:
-		key = load_error.error_key
-	if key == "":
+	if not controller.has_valid_cards():
 		key = controller.empty_state_key()
-	if key == "":
-		key = SgPlayControllerScript.KEY_LOAD_ERROR_NO_CARDS
+		if key == "":
+			key = SgPlayControllerScript.KEY_LOAD_ERROR_NO_CARDS
+	else:
+		var load_error: SgPlayController.CardLoadError = controller.active_load_error()
+		if load_error != null:
+			key = load_error.error_key
+		if key == "":
+			key = controller.empty_state_key()
+		if key == "":
+			key = SgPlayControllerScript.KEY_LOAD_ERROR_NO_CARDS
 	_error_message_label.text = tr(key)
 	_error_message_label.tooltip_text = _error_message_label.text
 	_error_continue_button.text = tr(SgPlayControllerScript.KEY_ACTION_CONTINUE)

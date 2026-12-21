@@ -263,6 +263,28 @@ func test_tile_and_ui_variants_are_pairwise_distinct() -> void:
 				tab_hashes[second],
 				"tab " + TAB_STATES[first] + "/" + TAB_STATES[second]
 			)
+	var slot_hashes: Array[String] = []
+	for state: String in SLOT_STATES:
+		slot_hashes.append(_file_hash(UI_ART_DIR + "ui_slot_" + state + ".png"))
+	for first: int in range(slot_hashes.size()):
+		for second: int in range(first + 1, slot_hashes.size()):
+			assert_ne(
+				slot_hashes[first],
+				slot_hashes[second],
+				"slot " + SLOT_STATES[first] + "/" + SLOT_STATES[second]
+			)
+
+
+func test_grow_button_medallion_is_baked_into_its_states() -> void:
+	var normal: Image = _load_png(UI_ART_DIR + "ui_btn_grow_normal.png")
+	assert_gt(_count_family(normal, GOLD_INDICES), 50, "grow medallion gold")
+	assert_gt(_count_family(normal, LEAF_INDICES), 10, "grow medallion sprout")
+	var disabled: Image = _load_png(UI_ART_DIR + "ui_btn_grow_disabled.png")
+	assert_gt(_count_family(normal, GOLD_INDICES), _count_family(disabled, GOLD_INDICES))
+	assert_ne(
+		_file_hash(UI_ART_DIR + "ui_btn_grow_normal.png"),
+		_file_hash(UI_ART_DIR + "ui_btn_grow_disabled.png")
+	)
 
 
 func test_flower_base_is_neutral_unbloomed_fixture() -> void:

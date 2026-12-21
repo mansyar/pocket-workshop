@@ -649,6 +649,61 @@ func test_signal_labels_add_diagnostic_icon_text_cues() -> void:
 	assert_true(found_source)
 	assert_true(found_target)
 	assert_true(found_block)
+	var badges: Array[Dictionary] = view.get_signal_cue_badges()
+	assert_eq(badges.size(), cues.size())
+	assert_gte(BoardViewScript.CUE_FONT_SIZE, 16)
+	assert_gte(BoardViewScript.CUE_BADGE_HEIGHT, 24.0)
+	var placed: Array[Rect2] = []
+	for badge: Dictionary in badges:
+		assert_ne(String(badge["text"]), "")
+		var rect: Rect2 = badge["rect"]
+		assert_gte(rect.size.y, 24.0)
+		assert_gte(rect.position.x, BoardViewScript.CUE_INSET - 0.01)
+		assert_gte(rect.position.y, BoardViewScript.CUE_INSET - 0.01)
+		assert_lte(rect.end.x, 208.0 - BoardViewScript.CUE_INSET + 0.01)
+		assert_lte(rect.end.y, 208.0 - BoardViewScript.CUE_INSET + 0.01)
+		for other: Rect2 in placed:
+			assert_false(rect.intersects(other))
+		placed.append(rect)
+
+
+func test_signal_label_badges_stack_without_overlap_for_crowded_ticks() -> void:
+	var view: SgBoardView = _view()
+	view.set_board(_board_for(DEV_03))
+	view.set_signal_labels(true)
+	var events: Array = []
+	for index: int in 3:
+		var cell := Vector2i(index * 2, 0)
+		var target := Vector2i(index * 2, 1)
+		events.append(
+			_event(Sim.EVENT_EMISSION, cell, cell, target, Sg.CHANNEL_WATER, Sg.Direction.SOUTH)
+		)
+		events.append(
+			_event(
+				Sim.EVENT_BLOCK,
+				target,
+				cell,
+				target,
+				Sg.CHANNEL_WATER,
+				Sg.Direction.SOUTH,
+				Sim.BLOCK_NO_PORT
+			)
+		)
+	view.apply_tick_events(events)
+	var cues: Array[Dictionary] = view.get_render_snapshot()["cues"]
+	var badges: Array[Dictionary] = view.get_signal_cue_badges()
+	assert_eq(badges.size(), cues.size())
+	assert_gte(badges.size(), 6)
+	var placed: Array[Rect2] = []
+	for badge: Dictionary in badges:
+		var rect: Rect2 = badge["rect"]
+		assert_gte(rect.position.x, BoardViewScript.CUE_INSET - 0.01)
+		assert_gte(rect.position.y, BoardViewScript.CUE_INSET - 0.01)
+		assert_lte(rect.end.x, 208.0 - BoardViewScript.CUE_INSET + 0.01)
+		assert_lte(rect.end.y, 208.0 - BoardViewScript.CUE_INSET + 0.01)
+		for other: Rect2 in placed:
+			assert_false(rect.intersects(other))
+		placed.append(rect)
 
 
 func test_invalid_nudge_and_clear_transient_clear_pulses_nudges_and_flower_state() -> void:

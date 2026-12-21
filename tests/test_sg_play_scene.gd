@@ -11,6 +11,7 @@ const BoardViewScript := preload("res://games/signal_garden/ui/board_view.gd")
 const SceneScript := preload("res://games/signal_garden/ui/play_scene.gd")
 const SceneResource := preload("res://games/signal_garden/ui/play_scene.tscn")
 const ThemeResource := preload("res://common/ui/storybook_theme.tres")
+const WarmGardenPalette := preload("res://common/ui/warm_garden_palette.gd")
 
 const DEV_01: String = "res://games/signal_garden/data/cards/dev_01_first_sprout.json"
 const DEV_02: String = "res://games/signal_garden/data/cards/dev_02_rainbow_mix.json"
@@ -254,6 +255,11 @@ func test_scene_loads_headlessly_with_required_nodes_theme_variations_sizes_and_
 	assert_eq(_button(scene, "CardsTab").theme_type_variation, "TabButton")
 	assert_eq(_button(scene, "CompletionNextCardButton").theme_type_variation, "PrimaryButton")
 	assert_eq(_button(scene, "SeedCloseButton").theme_type_variation, "SecondaryButton")
+	# Grow's medallion is baked into the GrowButton stylebox; Undo is a compact text action.
+	assert_null(_button(scene, "GrowButton").icon)
+	assert_null(_button(scene, "UndoButton").icon)
+	assert_true(_button(scene, "CardsTab").icon.resource_path.ends_with("ui_icon_cards.png"))
+	assert_true(_button(scene, "SandboxTab").icon.resource_path.ends_with("ui_icon_sandbox.png"))
 	assert_eq(_label(scene, "TitleLabel").theme_type_variation, "HeadingLabel")
 	assert_eq(_label(scene, "GoalLabel").theme_type_variation, "BodyLabel")
 	assert_eq(_label(scene, "ProgressLabel").theme_type_variation, "SubtleLabel")
@@ -335,6 +341,8 @@ func test_scene_loads_headlessly_with_required_nodes_theme_variations_sizes_and_
 	assert_false((_node(scene, "SandboxPanel") as Control).visible)
 	assert_false((_node(scene, "SeedNoteOverlay") as Control).visible)
 	assert_false((_node(scene, "ErrorOverlay") as Control).visible)
+	assert_eq((_node(scene, "ErrorOverlay") as Control).mouse_filter, Control.MOUSE_FILTER_STOP)
+	assert_eq((_node(scene, "ErrorDim") as Control).mouse_filter, Control.MOUSE_FILTER_STOP)
 	assert_true((_node(scene, "CardsContent") as Control).visible)
 	assert_eq(_label(scene, "TitleLabel").text, tr("CARD_DEV_01_TITLE"))
 	assert_eq(_label(scene, "GoalLabel").text, tr("CARD_DEV_01_GOAL"))
@@ -642,11 +650,16 @@ func test_completion_banner_next_card_replay_and_gentle_validation_copy() -> voi
 	assert_true(scene.controller.validation_passed())
 	assert_true(scene.controller.completion_visible())
 	assert_true(timer.is_stopped())
+	await wait_process_frame()
 	var completion: PanelContainer = _node(scene, "CompletionPanel") as PanelContainer
 	assert_true(completion.visible)
 	assert_false((_node(scene, "HeaderPanel") as Control).visible)
 	assert_eq(_label(scene, "CompletionTitle").text, tr("SG_COMPLETION_TITLE"))
-	assert_eq(_label(scene, "CompletionNote").text, tr("SG_COMPLETION_NOTE"))
+	var completion_note: Label = _label(scene, "CompletionNote")
+	assert_eq(completion_note.text, tr("SG_COMPLETION_NOTE"))
+	assert_lte(completion_note.get_line_count(), 2)
+	assert_eq(completion_note.get_visible_line_count(), completion_note.get_line_count())
+	assert_lte(completion_note.get_global_rect().end.x, completion.get_global_rect().end.x - 8.0)
 	assert_eq(grow.text, tr("SG_ACTION_GROW_AGAIN"))
 	assert_true(bool(view.get_render_snapshot()["flowers"][Vector2i(3, 1)]["bloomed"]))
 	assert_eq(_label(scene, "TickLabel").text, tr("SG_LABEL_TICK") % scene.controller.total_ticks())
@@ -768,7 +781,6 @@ func test_sandbox_tab_stops_playback_shows_panel_and_return_preserves_board() ->
 	var sandbox_tab: Button = _button(scene, "SandboxTab")
 	assert_true(cards_tab.button_pressed)
 	assert_false(sandbox_tab.button_pressed)
-	var cards_icon_path: String = cards_tab.icon.resource_path
 	var cards_marker_pos: Vector2 = marker.position
 	assert_eq(cards_tab.text, tr("SG_TAB_CARDS"))
 	assert_eq(sandbox_tab.text, tr("SG_TAB_SANDBOX"))
@@ -790,10 +802,14 @@ func test_sandbox_tab_stops_playback_shows_panel_and_return_preserves_board() ->
 	assert_true(sandbox_panel.visible)
 	assert_true(sandbox_tab.button_pressed)
 	assert_false(cards_tab.button_pressed)
-	assert_ne(sandbox_tab.icon.resource_path, cards_tab.icon.resource_path)
-	assert_ne(marker.position, cards_marker_pos)
 	assert_true(cards_tab.icon.resource_path.ends_with("ui_icon_cards.png"))
-	assert_true(sandbox_tab.icon.resource_path.ends_with("ui_icon_grow.png"))
+	assert_true(sandbox_tab.icon.resource_path.ends_with("ui_icon_sandbox.png"))
+	assert_ne(marker.position, cards_marker_pos)
+	assert_eq(marker.color, WarmGardenPalette.GOLD_LIGHT)
+	assert_gte(marker.global_position.x, sandbox_tab.global_position.x)
+	assert_lte(
+		marker.global_position.x + marker.size.x, sandbox_tab.global_position.x + sandbox_tab.size.x
+	)
 	assert_eq(_label(scene, "SandboxTitle").text, tr("SG_LABEL_SANDBOX_TITLE"))
 	assert_eq(_label(scene, "SandboxBody").text, tr("SG_LABEL_SANDBOX_BODY"))
 	assert_eq(_button(scene, "ReturnToCardsButton").text, tr("SG_TAB_CARDS"))
@@ -808,7 +824,8 @@ func test_sandbox_tab_stops_playback_shows_panel_and_return_preserves_board() ->
 	assert_true(cards_content.visible)
 	assert_false(sandbox_panel.visible)
 	assert_true(cards_tab.button_pressed)
-	assert_eq(cards_tab.icon.resource_path, cards_icon_path)
+	assert_true(cards_tab.icon.resource_path.ends_with("ui_icon_cards.png"))
+	assert_true(sandbox_tab.icon.resource_path.ends_with("ui_icon_sandbox.png"))
 	assert_eq(marker.position, cards_marker_pos)
 	assert_true(board.has_tile(Vector2i(0, 0)))
 	assert_eq(scene.controller.undo_depth(), undo_depth_after_valve)
@@ -876,6 +893,10 @@ func test_error_state_load_error_continue_and_zero_card_paths_no_crash() -> void
 	assert_true(scene.controller.has_load_errors())
 	assert_not_null(scene.controller.active_load_error())
 	assert_true(overlay.visible)
+	assert_eq(overlay.mouse_filter, Control.MOUSE_FILTER_STOP)
+	var dim: ColorRect = _node(scene, "ErrorDim") as ColorRect
+	assert_eq(dim.mouse_filter, Control.MOUSE_FILTER_STOP)
+	assert_gte(dim.color.a, 0.3)
 	assert_false(continue_button.disabled)
 	assert_eq(continue_button.text, tr("SG_ACTION_CONTINUE"))
 	assert_eq(message.text, tr(scene.controller.active_load_error().error_key))
@@ -894,8 +915,10 @@ func test_error_state_load_error_continue_and_zero_card_paths_no_crash() -> void
 	var empty_continue: Button = _button(empty_scene, "ErrorContinueButton")
 	var empty_message: Label = _label(empty_scene, "ErrorMessageLabel")
 	assert_true(empty_overlay.visible)
+	assert_eq(empty_overlay.mouse_filter, Control.MOUSE_FILTER_STOP)
 	assert_true(empty_continue.disabled)
 	assert_eq(empty_message.text, tr("SG_LOAD_ERROR_NO_CARDS"))
+	assert_false(empty_message.text.to_lower().contains("other cards"))
 	assert_true(_button(empty_scene, "GrowButton").disabled)
 	assert_true(_button(empty_scene, "UndoButton").disabled)
 	assert_true(_button(empty_scene, "ResetButton").disabled)
@@ -914,6 +937,8 @@ func test_error_state_load_error_continue_and_zero_card_paths_no_crash() -> void
 	assert_true((_node(missing_scene, "ErrorOverlay") as Control).visible)
 	assert_true(_button(missing_scene, "ErrorContinueButton").disabled)
 	assert_not_null(missing_scene.controller.active_load_error())
+	assert_eq(_label(missing_scene, "ErrorMessageLabel").text, tr("SG_LOAD_ERROR_NO_CARDS"))
+	assert_false(_label(missing_scene, "ErrorMessageLabel").text.to_lower().contains("other cards"))
 	_button(missing_scene, "ErrorContinueButton").pressed.emit()
 	assert_true((_node(missing_scene, "ErrorOverlay") as Control).visible)
 	assert_null(missing_scene.controller.current_card())
@@ -1104,6 +1129,15 @@ func test_reduced_motion_and_signal_labels_binding_refresh_view() -> void:
 	_press(scene, "GrowButton")
 	scene._on_playback_timer_timeout()
 	snapshot = view.get_render_snapshot()
+	var reduced_badges: Array[Dictionary] = view.get_signal_cue_badges()
+	assert_eq(reduced_badges.size(), (snapshot["cues"] as Array).size())
+	assert_gte(reduced_badges.size(), 1)
+	for badge: Dictionary in reduced_badges:
+		var badge_rect: Rect2 = badge["rect"]
+		assert_gte(badge_rect.position.x, 0.0)
+		assert_gte(badge_rect.position.y, 0.0)
+		assert_lte(badge_rect.end.x, view.size.x)
+		assert_lte(badge_rect.end.y, view.size.y)
 	if not snapshot["pulses"].is_empty():
 		assert_true(bool(snapshot["pulses"][0]["static_marker"]))
 	if not snapshot["blocks"].is_empty():
@@ -1128,3 +1162,96 @@ func test_exit_tree_stops_timer() -> void:
 	assert_false(timer.is_stopped())
 	remove_child(scene)
 	assert_true(timer.is_stopped())
+
+
+func test_action_row_fits_longest_labels_and_tabs_mark_active_without_colour() -> void:
+	var scene: SgPlayScene = _new_scene([DEV_02, DEV_01])
+	await wait_process_frame()
+	_click_cell(scene, Vector2i(2, 0))
+	assert_true(_button(scene, "ContextButton").visible)
+	assert_eq(_button(scene, "ContextButton").text, tr("SG_ACTION_SWITCH_FILTER"))
+	_assert_action_row_fits(scene)
+	_press(scene, "ContextButton")
+	_click_cell(scene, Vector2i(3, 1))
+	assert_eq(_button(scene, "ContextButton").text, tr("SG_ACTION_OPEN_VALVE"))
+	_assert_action_row_fits(scene)
+	_press(scene, "ContextButton")
+	assert_eq(_button(scene, "ContextButton").text, tr("SG_ACTION_CLOSE_VALVE"))
+	_assert_action_row_fits(scene)
+	_click_cell(scene, Vector2i(4, 0))
+	var guard: int = 0
+	while guard < 4 and not scene.controller.completion_visible():
+		_press(scene, "GrowButton")
+		scene._playback_timer.stop()
+		var inner: int = 0
+		while scene.controller.is_playing() and inner < 80:
+			scene._on_playback_timer_timeout()
+			inner += 1
+		if not scene.controller.completion_visible():
+			_press(scene, "RotateButton")
+		guard += 1
+	assert_true(scene.controller.completion_visible())
+	# Longest action combination: Grow again + Undo + Switch filter on the completed card.
+	_click_cell(scene, Vector2i(2, 0))
+	await wait_process_frame()
+	assert_eq(_button(scene, "GrowButton").text, tr("SG_ACTION_GROW_AGAIN"))
+	assert_eq(_button(scene, "ContextButton").text, tr("SG_ACTION_SWITCH_FILTER"))
+	assert_true(_button(scene, "UndoButton").visible)
+	_assert_action_row_fits(scene)
+	var row: Control = _node(scene, "ActionRow") as Control
+	assert_lte(row.get_global_rect().end.x, 624.0)
+	var completion: PanelContainer = _node(scene, "CompletionPanel") as PanelContainer
+	var note: Label = _label(scene, "CompletionNote")
+	assert_true(completion.visible)
+	assert_lte(note.get_line_count(), 2)
+	assert_eq(note.get_visible_line_count(), note.get_line_count())
+	assert_lte(note.get_global_rect().end.x, completion.get_global_rect().end.x - 8.0)
+	# Tabs keep semantic icons; the active state combines raised art with the marker bar.
+	var cards_tab: Button = _button(scene, "CardsTab")
+	var sandbox_tab: Button = _button(scene, "SandboxTab")
+	assert_true(cards_tab.icon.resource_path.ends_with("ui_icon_cards.png"))
+	assert_true(sandbox_tab.icon.resource_path.ends_with("ui_icon_sandbox.png"))
+	assert_true(cards_tab.button_pressed)
+	var cards_normal: StyleBoxTexture = cards_tab.get_theme_stylebox("normal") as StyleBoxTexture
+	var cards_pressed: StyleBoxTexture = cards_tab.get_theme_stylebox("pressed") as StyleBoxTexture
+	assert_not_null(cards_normal)
+	assert_not_null(cards_pressed)
+	assert_true(cards_normal.texture.resource_path.ends_with("ui_tab_inactive.png"))
+	assert_true(cards_pressed.texture.resource_path.ends_with("ui_tab_active.png"))
+	var marker: ColorRect = _node(scene, "ActiveTabMarker") as ColorRect
+	assert_true(marker.visible)
+	assert_eq(marker.color, WarmGardenPalette.GOLD_LIGHT)
+	assert_gte(marker.global_position.x, cards_tab.global_position.x)
+	assert_lte(
+		marker.global_position.x + marker.size.x, cards_tab.global_position.x + cards_tab.size.x
+	)
+	_press(scene, "SandboxTab")
+	await wait_process_frame()
+	assert_false(cards_tab.button_pressed)
+	assert_true(sandbox_tab.button_pressed)
+	assert_eq(cards_tab.icon.resource_path, "res://assets/art/ui/ui_icon_cards.png")
+	assert_eq(sandbox_tab.icon.resource_path, "res://assets/art/ui/ui_icon_sandbox.png")
+	assert_gte(marker.global_position.x, sandbox_tab.global_position.x)
+	assert_lte(
+		marker.global_position.x + marker.size.x, sandbox_tab.global_position.x + sandbox_tab.size.x
+	)
+	assert_eq(marker.color, WarmGardenPalette.GOLD_LIGHT)
+
+
+func _assert_action_row_fits(scene: SgPlayScene) -> void:
+	var row: Control = _node(scene, "ActionRow") as Control
+	var row_rect: Rect2 = row.get_global_rect()
+	assert_lte(row_rect.end.x, 624.0)
+	var visible_count: int = 0
+	for child: Node in row.get_children():
+		var button: Button = child as Button
+		if button == null or not button.visible:
+			continue
+		visible_count += 1
+		var rect: Rect2 = button.get_global_rect()
+		assert_gte(rect.size.x, 44.0, button.name)
+		assert_gte(rect.size.y, 44.0, button.name)
+		assert_gte(rect.position.x, row_rect.position.x - 0.5, button.name)
+		assert_lte(rect.end.x, row_rect.end.x + 0.5, button.name)
+		assert_lte(rect.end.x, 624.0 + 0.5, button.name)
+	assert_gte(visible_count, 2)
