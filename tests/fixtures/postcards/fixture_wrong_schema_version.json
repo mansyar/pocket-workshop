@@ -1,0 +1,7 @@
+{
+  "schema_version": 2,
+  "id": "fixture_wrong_schema_version",
+  "title_key": "POSTCARD_FIXTURE_WRONG_SCHEMA_VERSION_TITLE",
+  "big_idea_key": "POSTCARD_FIXTURE_WRONG_SCHEMA_VERSION_BIG_IDEA",
+  "art_key": "fixture_motif"
+}
