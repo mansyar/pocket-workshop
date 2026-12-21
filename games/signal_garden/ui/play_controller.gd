@@ -251,11 +251,14 @@ var _reduced_motion: bool = false
 var _signal_labels: bool = false
 
 
-func _init(card_paths: Array = [], validator: Callable = Callable()) -> void:
+func _init(
+	card_paths: Array = [], validator: Callable = Callable(), discover_when_empty: bool = true
+) -> void:
 	_validator = validator
 	var paths: Array[String] = []
 	if card_paths.is_empty():
-		paths = discover_dev_card_paths()
+		if discover_when_empty:
+			paths = discover_dev_card_paths()
 	else:
 		for item: Variant in card_paths:
 			paths.append(str(item))

@@ -85,3 +85,11 @@ CARD_DEV_03_HINT,The gate opens when two signals arrive together. Turn the lower
 CARD_DEV_04_TITLE,Endless loop
 CARD_DEV_04_GOAL,Let the signals circle while one reaches the flower.
 CARD_DEV_04_HINT,Turn the splitters and the delay so the loop can spin.
+SG_CONSTRAINT_KEEP_CLOSED,Sleepy stays closed
+SG_CONSTRAINT_MAX_TILES,Up to %d tiles
+SG_BLOCK_EMPTY,No path yet
+SG_BLOCK_BLOCKED_CELL,Resting stone
+SG_BLOCK_NO_PORT,No port here
+SG_BLOCK_CLOSED_VALVE,Valve is closed
+SG_BLOCK_FILTERED,Filtered here
+SG_BLOCK_GATE_CLOSED,Gate is waiting
