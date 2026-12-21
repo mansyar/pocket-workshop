@@ -164,4 +164,4 @@ Properly deferred to subsequent roadmap tracks (honestly noted in `README.md`, `
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | PASS WITH FINDINGS | 0 | 0 | 3 | 4 | 0 |
+| 1 | PASS WITH FINDINGS | 0 | 0 | 3 | 4 | 6 (F1-F6 fixed in R1; F7 deferred) |

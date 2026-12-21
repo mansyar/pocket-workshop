@@ -137,19 +137,22 @@
 - **Covers:** FR-1, FR-2, FR-4, FR-6, FR-7, NFR-2, NFR-3, NFR-4, NFR-5, AC-1, AC-2, AC-3, AC-4, AC-7
 - **Touches:** `games/signal_garden/ui/play_scene.gd`, `games/signal_garden/ui/board_view.gd`, `common/ui/storybook_theme.tres`, `tests/test_sg_play_scene.gd`, `tests/test_sg_board_view.gd`, `tests/test_sg_theme_contract.gd`, `conductor/tracks/20261221-signal-garden-board-ui/verification/phase-R1.md`, `conductor/tracks/20261221-signal-garden-board-ui/verification/screenshots/phase-R1/**`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`; `godot --headless --path . --quit-after 2` smoke
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified — F1–F6 fixed with regression tests and refreshed runtime screenshots; F7 intentionally deferred as RM-5/RM-7 UI maintainability debt.
+- **Checkpoint:** `e5247ed`
+- **Evidence:** `conductor/tracks/20261221-signal-garden-board-ui/verification/phase-R1.md`
 
-- [ ] **R1.T1: Block keyboard shortcuts and playback when the modal error overlay is visible (F1)** — covers: FR-1, FR-7, NFR-4, AC-1, AC-7
-  - [ ] **R1.T1.1: Guard `_unhandled_key_input`, `_dispatch_keyboard_shortcut_for_test`, and `_on_playback_timer_timeout` against a visible `_error_overlay`, and add a scene test proving `Space`, `Ctrl+Z`, and `H` cause no playback, undo, or hint mutation while `ErrorOverlay` is open.**
-- [ ] **R1.T2: Fix Gate active-state visuals per tick (F2)** — covers: FR-2, FR-4, AC-2, AC-4
-  - [ ] **R1.T2.1: Clear `_active_gates` at the start of `apply_tick_events` and make `_update_gate_from_emission` only set active on a control-side arrival; add board-view tests for same-tick control-then-signal ordering staying active and a following tick resetting inactive.**
-- [ ] **R1.T3: Scope keyboard focus to the visible active layer (F3)** — covers: FR-7, NFR-3, AC-3, AC-7
-  - [ ] **R1.T3.1: Build `_focus_chain()` dynamically from visible, enabled controls in the active top layer (error overlay, seed-note overlay, sandbox, or cards content + tabs/nav), and add scene tests asserting no focus neighbor points to a hidden control in Cards, Sandbox, Seed Note, and Error states.**
-- [ ] **R1.T4: Give ActionRow localization slack (F4)** — covers: NFR-2, NFR-5, AC-7
-  - [ ] **R1.T4.1: Relocate the contextual Valve/Filter control out of the Grow/Undo `ActionRow` into the board action area (keeping ≥44×44 targets and clear grouping), restore comfortable `GrowButton` right padding, update layout/scene tests, and verify worst-case labels do not clip or crowd the border.**
-- [ ] **R1.T5: Settle bloomed flowers on the terminal completion frame (F5)** — covers: FR-4, AC-4
-  - [ ] **R1.T5.1: Keep the ground-up bloom flourish during active playback but render terminal completed flowers in their settled bloomed state, add/update tests, and recapture the completion screenshot so `"In full bloom"` is never paired with a sprout.**
-- [ ] **R1.T6: Remove the occluded BoardBackdrop (F6)** — covers: FR-4, FR-6, NFR-2
-  - [ ] **R1.T6.1: Remove the redundant `BoardBackdrop` panel from `play_scene.gd`, update `REQUIRED_NODES` and any affected scene tests, and leave unused future icons/keys documented for upcoming tracks; primary will update FR-4 Grow button/status wording during post-review doc sync.**
-- [ ] **R1.T7: Verify review fixes and record evidence** — covers: AC-8
-  - [ ] **R1.T7.1: Run the exact full gate and headless smoke, refresh affected Windows runtime screenshots under `verification/screenshots/phase-R1/` (completion settled, paused/action row, error overlay, focus, sandbox), and write `verification/phase-R1.md`.**
+- [x] **R1.T1: Block keyboard shortcuts and playback when the modal error overlay is visible (F1)** — covers: FR-1, FR-7, NFR-4, AC-1, AC-7
+  - [x] **R1.T1.1: Guard `_unhandled_key_input`, `_dispatch_keyboard_shortcut_for_test`, and `_on_playback_timer_timeout` against a visible `_error_overlay`, and add a scene test proving `Space`, `Ctrl+Z`, and `H` cause no playback, undo, or hint mutation while `ErrorOverlay` is open.**
+- [x] **R1.T2: Fix Gate active-state visuals per tick (F2)** — covers: FR-2, FR-4, AC-2, AC-4
+  - [x] **R1.T2.1: Clear `_active_gates` at the start of `apply_tick_events` and make `_update_gate_from_emission` only set active on a control-side arrival; add board-view tests for same-tick control-then-signal ordering staying active and a following tick resetting inactive.**
+- [x] **R1.T3: Scope keyboard focus to the visible active layer (F3)** — covers: FR-7, NFR-3, AC-3, AC-7
+  - [x] **R1.T3.1: Build `_focus_chain()` dynamically from visible, enabled controls in the active top layer (error overlay, seed-note overlay, sandbox, or cards content + tabs/nav), and add scene tests asserting no focus neighbor points to a hidden control in Cards, Sandbox, Seed Note, and Error states.**
+- [x] **R1.T4: Give ActionRow localization slack (F4)** — covers: NFR-2, NFR-5, AC-7
+  - [x] **R1.T4.1: Relocate the contextual Valve/Filter control out of the Grow/Undo `ActionRow` into the board action area (keeping ≥44×44 targets and clear grouping), restore comfortable `GrowButton` right padding, update layout/scene tests, and verify worst-case labels do not clip or crowd the border.**
+- [x] **R1.T5: Settle bloomed flowers on the terminal completion frame (F5)** — covers: FR-4, AC-4
+  - [x] **R1.T5.1: Keep the ground-up bloom flourish during active playback but render terminal completed flowers in their settled bloomed state, add/update tests, and recapture the completion screenshot so `"In full bloom"` is never paired with a sprout.**
+- [x] **R1.T6: Remove the occluded BoardBackdrop (F6)** — covers: FR-4, FR-6, NFR-2
+  - [x] **R1.T6.1: Remove the redundant `BoardBackdrop` panel from `play_scene.gd`, update `REQUIRED_NODES` and any affected scene tests, and leave unused future icons/keys documented for upcoming tracks; primary will update FR-4 Grow button/status wording during post-review doc sync.**
+- [x] **R1.T7: Verify review fixes and record evidence** — covers: AC-8
+  - [x] **R1.T7.1: Run the exact full gate and headless smoke, refresh affected Windows runtime screenshots under `verification/screenshots/phase-R1/` (completion settled, paused/action row, error overlay, focus, sandbox), and write `verification/phase-R1.md`.**
