@@ -14,14 +14,17 @@
 - **Covers:** FR-1, FR-2, FR-3, NFR-1, NFR-2, NFR-6, AC-1, AC-2, AC-3
 - **Touches:** `common/core/profile_schema.gd`, `games/signal_garden/core/sg_profile_state.gd`, `autoload/profile_store.gd`, `project.godot`, `tests/test_profile_schema.gd`, `tests/test_sg_profile_state.gd`, `tests/test_profile_store.gd`, `tests/fixtures/profile/**`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 9a8c075
+- **Evidence:** conductor/tracks/20261222-signal-garden-profile-postcards/verification/phase-1.md
 
-- [ ] **P1.T1: Profile schema and Signal Garden state model** — covers: FR-1, FR-2
-  - [ ] **P1.T1.1: Implement pure `ProfileSchema` v1 defaults, normalization, migration, parse, and deterministic JSON serialization**
-  - [ ] **P1.T1.2: Implement pure `SgProfileState` validation for completed cards, unlocked postcards, last mode/card, and reserved `sandbox` object, with unit tests and fixtures**
-- [ ] **P1.T2: Runtime `ProfileStore` autoload** — covers: FR-3
-  - [ ] **P1.T2.1: Implement load/atomic save/backup/recovery with injectable `user://` path, typed accessors, change signals, and autosave**
-  - [ ] **P1.T2.2: Implement `record_card_complete`, `set_last_active`, and `reset_progress` (keeps settings), with round-trip, corrupt/future, idempotency, and reset tests**
+- [x] **P1.T1: Profile schema and Signal Garden state model** — covers: FR-1, FR-2
+  - [x] **P1.T1.1: Implement pure `ProfileSchema` v1 defaults, normalization, migration, parse, and deterministic JSON serialization**
+  - [x] **P1.T1.2: Implement pure `SgProfileState` validation for completed cards, unlocked postcards, last mode/card, and reserved `sandbox` object, with unit tests and fixtures**
+- [x] **P1.T2: Runtime `ProfileStore` autoload** — covers: FR-3
+  - [x] **P1.T2.1: Implement load/atomic save/backup/recovery with injectable `user://` path, typed accessors, change signals, and autosave**
+  - [x] **P1.T2.2: Implement `record_card_complete`, `set_last_active`, and `reset_progress` (keeps settings), with round-trip, corrupt/future, idempotency, and reset tests**
 
 ## Phase 2: Garden Shed settings page, audio buses, and display integration
 

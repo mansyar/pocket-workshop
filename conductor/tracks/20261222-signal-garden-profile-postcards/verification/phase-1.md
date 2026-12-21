@@ -136,3 +136,13 @@ No other files outside the phase Touches were changed. No product or design deci
 ### Verification notes
 
 - An earlier verification run exposed lint ordering/line-length issues and three test expectation/engine-error issues (JSON `"{}"` is an object with missing version, key-order list ordering, wrong fixture comparison, and `DirAccess.copy_absolute` logging an engine error when backup destination is a directory). Backup implementation switched to byte-accurate `FileAccess` copy; tests corrected. Final exact verification chain passed with exit 0.
+
+## Primary verification
+
+- **Date:** 2026-12-22
+- **Branch:** `feat/20261222-signal-garden-profile-postcards`
+- **Base:** `2f3864ace7ca83f097d5c3812f49639ef32a9c9e`
+- **Head:** `c488618574f77a5db41ac125f30ac9e4b366b04a`
+- **Command:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
+- **Exit code:** 0
+- **Result:** PASS — format and lint clean; 301/301 tests passed in 4.50s; coverage 96.8% lines (min 80%) and 91.9% branches (min 70%); headless Godot 4.8 import clean. Guard checks confirm clean working tree, no state/secret violations, all changed files within Touches except documented Godot-generated `.uid` sidecars, evidence present, and squash guard eligible. Accepted deviations: six Godot-generated `.uid` sidecars for new scripts and tests.

@@ -6,7 +6,7 @@
   "priority": "high",
   "depends_on": ["20261221-signal-garden-board-ui", "20261222-signal-garden-card-progression"],
   "created_at": "2026-12-22T02:19:48+11:00",
-  "updated_at": "2026-12-22T02:20:36+11:00",
+  "updated_at": "2026-12-22T02:43:27+11:00",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261222-signal-garden-profile-postcards",
@@ -14,11 +14,11 @@
   "base_sha": "6ef9d5b9ea17c3b139930350b7e7f409d0332632",
   "progress": {
     "phases_total": 4,
-    "phases_verified": 0,
+    "phases_verified": 1,
     "tasks_total": 24,
-    "tasks_done": 0
+    "tasks_done": 6
   },
-  "last_checkpoint": null,
+  "last_checkpoint": "9a8c075",
   "review_verdict": null,
   "review_rounds": 0,
   "doc_sync": "pending",
