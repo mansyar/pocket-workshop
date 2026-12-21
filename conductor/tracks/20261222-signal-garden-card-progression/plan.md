@@ -34,17 +34,21 @@
 - **Covers:** FR-1, FR-2, FR-3, FR-4, FR-5 (content), FR-6, FR-7, NFR-1, NFR-2, NFR-3, NFR-4, NFR-5, AC-1, AC-2, AC-3, AC-4, AC-5, AC-7
 - **Touches:** `games/signal_garden/data/cards/**`, `games/signal_garden/data/postcards/**`, `common/i18n/sg_strings.csv`, `common/i18n/sg_strings.en.translation`, `games/signal_garden/ui/play_controller.gd`, `games/signal_garden/ui/play_scene.gd`, `tests/test_sg_cards.gd`, `tests/test_sg_dev_cards.gd`, `tests/test_sg_play_controller.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Write content contract tests first** — covers: FR-7
-  - [ ] **P2.T1.1: Replace `tests/test_sg_dev_cards.gd` with `tests/test_sg_cards.gd`** covering the 20-card inventory/order, schema v1/board creation, progression baseline order/slugs/titles, tile/channel/constraint coverage, non-trivial starting boards, legal-edit solvability for every card, copy length/sentence/banned-word/jargon checks, translation keys and compiled translation, and postcard one-to-one links/uniqueness.
-  - [ ] **P2.T1.2: Update `tests/test_sg_play_controller.gd`** for the renamed discovery helper and real-card expectations while keeping controller behavior tests intact.
-- [ ] **P2.T2: Author the 20 cards and 20 postcard metadata files** — covers: FR-1, FR-2, FR-3, FR-5
-  - [ ] **P2.T2.1: Create `card_01_<slug>.json` … `card_20_<slug>.json`** following the baseline progression, within 7×7, each with a test-verified legal solution and unsolved start; delete all four `dev_*.json` files.
-  - [ ] **P2.T2.2: Create `postcard_01_<slug>.json` … `postcard_20_<slug>.json`** with matching IDs, unique `art_key` slugs, and one-to-one card links.
-- [ ] **P2.T3: Write final copy and retire dev naming** — covers: FR-4, FR-6
-  - [ ] **P2.T3.1: Replace `CARD_DEV_*` rows in `sg_strings.csv`** with `CARD_NN_TITLE`, `CARD_NN_GOAL`, `CARD_NN_HINT`, `POSTCARD_NN_TITLE`, `POSTCARD_NN_BIG_IDEA` following the approved baseline copy and NFR-3 rules; regenerate the compiled translation through headless import.
-  - [ ] **P2.T3.2: Rename `DEV_CARDS_DIR` → `CARDS_DIR` and `discover_dev_card_paths()` → `discover_card_paths()`** in `play_controller.gd`, `play_scene.gd`, and tests; confirm no `dev_` card identifiers remain and controller loads 20 cards in order.
+- [x] **P2.T1: Write content contract tests first** — covers: FR-7
+  - [x] **P2.T1.1: Replace `tests/test_sg_dev_cards.gd` with `tests/test_sg_cards.gd`** covering the 20-card inventory/order, schema v1/board creation, progression baseline order/slugs/titles, tile/channel/constraint coverage, non-trivial starting boards, legal-edit solvability for every card, copy length/sentence/banned-word/jargon checks, translation keys and compiled translation, and postcard one-to-one links/uniqueness.
+  - [x] **P2.T1.2: Update `tests/test_sg_play_controller.gd`** for the renamed discovery helper and real-card expectations while keeping controller behavior tests intact.
+- [x] **P2.T2: Author the 20 cards and 20 postcard metadata files** — covers: FR-1, FR-2, FR-3, FR-5
+  - [x] **P2.T2.1: Create `card_01_<slug>.json` … `card_20_<slug>.json`** following the baseline progression, within 7×7, each with a test-verified legal solution and unsolved start; delete all four `dev_*.json` files.
+  - [x] **P2.T2.2: Create `postcard_01_<slug>.json` … `postcard_20_<slug>.json`** with matching IDs, unique `art_key` slugs, and one-to-one card links.
+- [x] **P2.T3: Write final copy and retire dev naming** — covers: FR-4, FR-6
+  - [x] **P2.T3.1: Replace `CARD_DEV_*` rows in `sg_strings.csv`** with `CARD_NN_TITLE`, `CARD_NN_GOAL`, `CARD_NN_HINT`, `POSTCARD_NN_TITLE`, `POSTCARD_NN_BIG_IDEA` following the approved baseline copy and NFR-3 rules; regenerate the compiled translation through headless import.
+  - [x] **P2.T3.2: Rename `DEV_CARDS_DIR` → `CARDS_DIR` and `discover_dev_card_paths()` → `discover_card_paths()`** in `play_controller.gd`, `play_scene.gd`, and tests; confirm no `dev_` card identifiers remain and controller loads 20 cards in order.
+
+- **Result:** verified
+- **Checkpoint:** ce45e9f
+- **Evidence:** conductor/tracks/20261222-signal-garden-card-progression/verification/phase-2.md
 
 ## Phase 3: Documentation sync and final verification
 
