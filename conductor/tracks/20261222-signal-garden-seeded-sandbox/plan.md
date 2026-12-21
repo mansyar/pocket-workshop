@@ -14,14 +14,17 @@
 - **Covers:** FR-1, FR-5, FR-6, NFR-1, NFR-2, AC-1, AC-5, AC-6
 - **Touches:** `games/signal_garden/core/sg_sandbox_presets.gd`, `games/signal_garden/core/sg_sandbox_state.gd`, `games/signal_garden/core/sg_profile_state.gd`, `autoload/profile_store.gd`, `tests/test_sg_sandbox_presets.gd`, `tests/test_sg_sandbox_state.gd`, `tests/test_sg_profile_state.gd`, `tests/test_profile_schema.gd`, `tests/test_profile_store.gd`, `tests/fixtures/profile/**`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 4f0795f
+- **Evidence:** conductor/tracks/20261222-signal-garden-seeded-sandbox/verification/phase-1.md
 
-- [ ] **P1.T1: Built-in Sandbox presets module** — covers: FR-1, NFR-1
-  - [ ] **P1.T1.1: Implement pure typed `SgSandboxPresets` with `blank`, `two_brooks`, `quiet_corner`, and `crossroads` presets, copy keys, and lookup/order/next/previous helpers**
-  - [ ] **P1.T1.2: Add preset tests validating each preset through `BoardState.create`, 7×7 dimensions, all eight allowed tiles, fixed fixtures, starter tiles, and wrapped order helpers**
-- [ ] **P1.T2: Sandbox profile state and `ProfileStore` API** — covers: FR-5, FR-6
-  - [ ] **P1.T2.1: Implement pure `SgSandboxState` encode/decode/default/normalization for seed and tiles, integrate it into `SgProfileState` defaults/normalize (legacy `{}` and invalid data fall back to Blank), and keep profile `schema_version` 1**
-  - [ ] **P1.T2.2: Add typed `ProfileStore` sandbox accessors/autosave/reset coverage, update existing profile tests and fixtures for the normalized sandbox schema, and verify reset preserves settings**
+- [x] **P1.T1: Built-in Sandbox presets module** — covers: FR-1, NFR-1
+  - [x] **P1.T1.1: Implement pure typed `SgSandboxPresets` with `blank`, `two_brooks`, `quiet_corner`, and `crossroads` presets, copy keys, and lookup/order/next/previous helpers**
+  - [x] **P1.T1.2: Add preset tests validating each preset through `BoardState.create`, 7×7 dimensions, all eight allowed tiles, fixed fixtures, starter tiles, and wrapped order helpers**
+- [x] **P1.T2: Sandbox profile state and `ProfileStore` API** — covers: FR-5, FR-6
+  - [x] **P1.T2.1: Implement pure `SgSandboxState` encode/decode/default/normalization for seed and tiles, integrate it into `SgProfileState` defaults/normalize (legacy `{}` and invalid data fall back to Blank), and keep profile `schema_version` 1**
+  - [x] **P1.T2.2: Add typed `ProfileStore` sandbox accessors/autosave/reset coverage, update existing profile tests and fixtures for the normalized sandbox schema, and verify reset preserves settings**
 
 ## Phase 2: Sandbox session logic and playback in `SgPlayController`
 
