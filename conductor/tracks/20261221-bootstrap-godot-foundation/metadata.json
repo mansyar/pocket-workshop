@@ -1,0 +1,31 @@
+{
+  "id": "20261221-bootstrap-godot-foundation",
+  "title": "Bootstrap the Godot 4.8 project, gd-tools harness, export presets, and CI",
+  "type": "chore",
+  "status": "new",
+  "priority": "high",
+  "depends_on": [],
+  "created_at": "2026-12-21T14:36:18+11:00",
+  "updated_at": "2026-12-21T14:36:18+11:00",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "chore/20261221-bootstrap-godot-foundation",
+  "base_branch": "main",
+  "base_sha": "3e38bf122b085a25a4a1dc234b50f76580eb84a1",
+  "progress": {
+    "phases_total": 5,
+    "phases_verified": 0,
+    "tasks_total": 39,
+    "tasks_done": 0
+  },
+  "last_checkpoint": null,
+  "review_verdict": null,
+  "review_rounds": 0,
+  "doc_sync": "pending",
+  "pr_url": null,
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": null,
+  "archive_path": null
+}
