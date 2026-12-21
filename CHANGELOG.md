@@ -46,8 +46,8 @@ for a later track.
   layout match), simulation result and unlocked tile count, and integrated
   loader → board → simulation → validation tests.
 - `gd-tools` 1.0.0 harness (native test runner, coverage, lint, format) with
-  149 tests and an 80% line / 70% branch coverage gate; the current suite
-  passes at 98.6% lines and 96.7% branches.
+  152 tests and an 80% line / 70% branch coverage gate; the current suite
+  passes at 98.7% lines and 96.8% branches.
 - Windows Desktop release and Android debug export presets and locally
   verified builds: `build/windows/PocketWorkshop.exe` and
   `build/android/PocketWorkshop-debug.apk`, with Android application ID
@@ -62,5 +62,19 @@ for a later track.
   `CREDITS.md`, MIT `LICENSE`, CC BY 4.0 `LICENSE-ASSETS`, `.gitignore` rules
   for `.conductor/`, `.godot/`, `build/`, and `.gd-tools/`, and `.gitattributes`
   LF rules for GDScript and rc files.
+
+### Fixed
+
+- Unreadable card files are now reported as structured `FILE_ERROR` instead of
+  `MALFORMED_JSON`, and JSON number normalization behavior is documented and
+  covered by direct `parse_json` tests.
+- Trace event ordering now compares fields directly instead of through a
+  delimited string sort key, preserving deterministic ordering without
+  delimiter or prefix edge cases.
+- Validator documentation now clarifies that validation runs a clean tick-1
+  simulation against the supplied board without resetting or mutating it, and
+  the planned `games/signal_garden/data/` directory is marked as future RM-4
+  work. Delay-aligned Gate opening and Filter pass immutability are covered by
+  tests.
 
 [Unreleased]: https://github.com/mansyar/pocket-workshop/commits/main

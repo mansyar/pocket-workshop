@@ -10,8 +10,9 @@ Build the pure headless Signal Garden simulation core under
 `games/signal_garden/core/`: typed GDScript models for tile geometry and board
 state, a deterministic two-channel tick simulation covering all eight tile
 types, a structured run trace, a versioned card schema and loader, and a
-constraint validator that simulates a card from reset. No scenes, UI, save
-system, or real cards are included.
+constraint validator that runs a clean tick-1 simulation against the supplied
+card board without resetting or mutating it. No scenes, UI, save system, or
+real cards are included.
 
 ## Problem / Motivation
 
@@ -65,7 +66,7 @@ hint behavior unreliable.
 | FR-3 | Simulation is deterministic and synchronous. Each source emits one pulse per configured output side on tick 1; pulses carry channel masks. Tiles process arrivals and emit to neighbours on the next tick: Straight/Elbow route to the other port; Splitter duplicates to all other open ports; Bridge routes straight through to the opposite side without mixing channels; Valve passes when open and blocks when closed; Delay emits one tick later; Filter passes only its chosen channel; Gate passes signal only in a tick when its control port receives any channel (control pulse consumed). Flowers accumulate channels and bloom at the tick their required mask is met. Pulses hitting an empty or blocked cell or a non-matching port are lost and recorded. Runs stop early when no pulses are in flight or at `max_ticks` (default 64, card-overridable), and never mutate board state. | must |
 | FR-4 | The run trace records per-tick emissions, blocked/failed deliveries with reasons (`empty`, `blocked cell`, `no port`, `closed valve`, `filtered`, `gate closed`), flower receptions and blooms, and a summary containing `ticks_run`, `stop_reason`, and flower states with bloom tick. Ordering is stable across runs and platforms and sufficient for RM-3 animation and blocked-pulse feedback. | must |
 | FR-5 | Card schema v1 requires `schema_version: 1`, `id`, `title_key`, `goal_key`, `hint` (`text_key`, `icon`), `postcard_id`, `board` (`width`, `height`, `blocked`, `sources` with channel and output sides, `flowers` with required channels, `initial_tiles` with type/rotation/locked/state), `allowed_tiles`, and `bloom_targets`, with optional `keep_closed`, `max_tiles`, and `max_ticks`. The loader parses JSON into typed definitions and returns structured errors for malformed JSON, missing/wrong/unknown keys, bad values, duplicate IDs, overlapping cells, out-of-bounds entries, source sides leaving the board, missing/overlapping constraint IDs, and initial tiles not in `allowed_tiles`; it never crashes. Real cards stay in RM-4; RM-2 adds test fixture cards only. | must |
-| FR-6 | The validator simulates the card board from reset and returns passed/failed status, structured failures, the simulation result, and the unlocked tile count. It checks that every `bloom_targets` flower bloomed, every `keep_closed` flower did not bloom, the unlocked tile count does not exceed `max_tiles` when present (locked tiles excluded), every board tile type is in `allowed_tiles`, and the board matches the card's dimensions, fixtures, and locked layout. Passing requires all checks to pass. | must |
+| FR-6 | The validator runs a clean tick-1 simulation against the supplied card board without resetting or mutating it and returns passed/failed status, structured failures, the simulation result, and the unlocked tile count. It checks that every `bloom_targets` flower bloomed, every `keep_closed` flower did not bloom, the unlocked tile count does not exceed `max_tiles` when present (locked tiles excluded), every board tile type is in `allowed_tiles`, and the board matches the card's dimensions, fixtures, and locked layout. Passing requires all checks to pass. | must |
 
 ## Non-Functional Requirements
 

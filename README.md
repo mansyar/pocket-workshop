@@ -28,9 +28,9 @@ flowers bloom.
 - Bundled Pixelify Sans Regular (SIL OFL 1.1) and original `px` art: the
   seed/sprout boot motif, placeholder application icon, boot splash, and
   20-colour warm garden morning palette.
-- A `gd-tools` 1.0.0 harness with 149 unit and contract tests and an 80% line
-  / 70% branch coverage gate; the current suite passes at 98.6% lines and
-  96.7% branches.
+- A `gd-tools` 1.0.0 harness with 152 unit and contract tests and an 80% line
+  / 70% branch coverage gate; the current suite passes at 98.7% lines and
+  96.8% branches.
 - Windows Desktop release and Android debug export presets, verified locally;
   exports exclude development-only addons, `tests/` (including
   `tests/fixtures/cards/`), art recipes, and Conductor files.

@@ -167,7 +167,10 @@ was clean after review.
 
 ## Doc sync
 
-`pending`
+`updated` — post-review sync refreshed README/CHANGELOG test counts and
+coverage to 152 tests / 98.7% lines / 96.8% branches, added CHANGELOG `Fixed`
+entries for the review fixes, and clarified the spec overview and FR-6 wording
+to match the validator's non-reset, non-mutating tick-1 simulation behavior.
 
 ## History
 
