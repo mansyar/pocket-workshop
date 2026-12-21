@@ -1,0 +1,155 @@
+# Pocket Workshop
+
+Pocket Workshop is a cozy, all-ages pixel-art anthology of open-ended
+tinkering toys built in Godot 4.8. Its MVP bench is **Signal Garden**: a
+tile-based logic garden where players route Water and Light channels to make
+flowers bloom.
+
+> **Status: foundation preview.** The project currently boots to a static
+> Storybook boot title card. There is no gameplay, simulation, cards, saving,
+> or audio yet; see [Not yet implemented](#not-yet-implemented).
+
+## Foundation preview
+
+What exists today:
+
+- A Godot 4.8 project with a 640×360 landscape viewport, Compatibility
+  renderer, nearest-neighbour integer scaling, and aspect-preserving
+  letterboxing.
+- A static, custom-drawn Storybook-garden boot title card showing the
+  Pixelify Sans title `Pocket Workshop`, the `Signal Garden` subtitle, and a
+  small "Foundation preview" note, with all player-facing strings
+  externalized through Godot translation keys.
+- A small display-preferences core and runtime adapter: desktop starts in
+  borderless fullscreen and `F11` / `Alt+Enter` toggles to a resizable
+  1280×720 window on Windows; the shortcuts are safe no-ops on Android and
+  headless runs.
+- Bundled Pixelify Sans Regular (SIL OFL 1.1) and original `px` art: the
+  seed/sprout boot motif, placeholder application icon, boot splash, and
+  20-colour warm garden morning palette.
+- A `gd-tools` 1.0.0 harness with 36 unit and contract tests and an 80% line
+  / 70% branch coverage gate.
+- Windows Desktop release and Android debug export presets, verified locally.
+
+## Requirements
+
+- **Godot 4.8 stable** (standard build, no .NET required) with `godot` on
+  your `PATH`.
+- **`gd-tools` 1.0.0** for tests, coverage, lint, and formatting, running on
+  **Python 3.13**. Install the pinned dev harness from PyPI:
+
+  ```bash
+  python -m pip install gd-tools-cli==1.0.0
+  ```
+
+  The `gd-tools-cli` 1.0.0 distribution provides the `gd-tools` command and
+  pulls in `gdtoolkit` 4.8.0 for `gdlint` and `gdformat`.
+- **Windows export:** standard Godot 4.8 export templates installed under
+  `%APPDATA%\Godot\export_templates\4.8.stable`.
+- **Android export:** JDK 21, Android SDK with platform 36, build-tools
+  36.1.0, and NDK 29.0.14206865 (as used by the Godot 4.8 Gradle template),
+  plus a local debug keystore configured in Godot's editor settings. No
+  release signing keys are needed.
+
+## Setup and commands
+
+Run `gd-tools doctor --fix` after cloning to restore the committed gd-tools
+scaffolding and managed addons. Run all commands from the repository root.
+
+| Task | Command |
+| --- | --- |
+| Setup (fresh clone) | `gd-tools doctor --fix` |
+| Run the game | `godot --path .` |
+| Run tests | `gd-tools test` |
+| Coverage gate | `gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered` |
+| Lint | `gd-tools lint` |
+| Format | `gd-tools format` |
+| Check formatting | `gd-tools format --check` |
+| Typecheck / import | `godot --headless --path . --import` |
+| Windows release build | `godot --headless --path . --export-release "Windows Desktop" build/windows/PocketWorkshop.exe` |
+| Android debug build | `godot --headless --path . --export-debug "Android" build/android/PocketWorkshop-debug.apk` |
+
+Open the editor with `godot -e --path .`. Before committing, run the combined
+gate:
+
+```bash
+gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import
+```
+
+## Platform notes
+
+- **Display:** the game renders to a 640×360 internal viewport with
+  nearest-neighbour integer scaling and aspect-preserving letterboxing.
+- **Windows:** starts in borderless fullscreen (`WINDOW_MODE_FULLSCREEN`,
+  `display/window/size/mode=3`). `F11` or `Alt+Enter` toggles between
+  borderless fullscreen and a resizable 1280×720 window. The chosen mode is
+  not saved yet; preference persistence arrives with the profile and settings
+  work (RM-5).
+- **Android:** Android 10+ (API 29), `arm64-v8a`, landscape, immersive mode.
+  The fullscreen shortcuts are not handled on Android (safe no-op), as on
+  headless runs. Application ID: `com.mansyar.pocketworkshop`.
+- **Build outputs:** exports are written under `build/`, which is gitignored.
+  The Android debug APK is signed with the local debug keystore; keystore
+  paths and passwords are never committed.
+- **Runtime:** fully offline. The game makes no network calls and has no
+  accounts, analytics, ads, or telemetry.
+
+## Project layout
+
+Top-level files and directories in this foundation phase:
+
+```
+.gitignore              # ignores .conductor/, .godot/, build/, .gd-tools/
+AGENTS.md               # agent instructions and Conductor entry point
+CHANGELOG.md            # notable changes (Keep a Changelog style)
+CREDITS.md              # asset, font, and tool attribution
+LICENSE                 # MIT License (source code)
+LICENSE-ASSETS          # CC BY 4.0 (original project assets)
+README.md               # this file
+addons/                 # managed gd-tools Godot addons
+art/recipes/            # px source recipes (source of truth for art)
+assets/                 # bundled font, OFL text, and rendered px art
+autoload/               # runtime autoloads (DisplayAdapter)
+build/                  # local export outputs (ignored, created on export)
+common/                 # shared core logic, UI boot card, palette, i18n
+conductor/              # project context, specs, plans, workflow, evidence
+export_presets.cfg      # Windows Desktop release and Android debug presets
+gd-tools.toml           # gd-tools test, coverage, lint, and format config
+gdformatrc, gdlintrc    # formatter and linter configuration
+project.godot           # Godot 4.8 project settings and main scene
+tests/                  # gd-tools native test suites
+```
+
+`build/` exists only after a local export and is never committed. There is no
+`.github/` workflow yet; CI is planned for a later phase of this track.
+
+## Credits and licensing
+
+- **Source code:** MIT License; see [LICENSE](LICENSE).
+- **Original assets** (px recipes, rendered PNG art, translation strings, and
+  original audio when added): Creative Commons Attribution 4.0 International
+  (CC BY 4.0); see [LICENSE-ASSETS](LICENSE-ASSETS).
+- **Pixelify Sans Regular:** third-party font under the SIL Open Font License
+  1.1; license text at [assets/fonts/OFL.txt](assets/fonts/OFL.txt).
+- **Attribution and provenance:** see [CREDITS.md](CREDITS.md) and
+  [CHANGELOG.md](CHANGELOG.md).
+
+## Not yet implemented
+
+The foundation preview is intentionally limited. The following are planned
+for later tracks and are not present yet:
+
+- Signal Garden simulation, board, tile set, challenge cards, and card
+  validators
+- Progression, hints, and postcards
+- Saves, settings, and display-preference persistence (RM-5)
+- Sandbox mode
+- Final `px` gameplay art kit and Storybook UI/theme beyond the boot card
+- Audio kit, SFX and ambient buses, and settings controls
+- Workshop shell (bench registry, pause/settings page, shared shell)
+- GitHub Actions CI (added in the next phase of this track) and the `v*`
+  tag release workflow (RM-8)
+
+Development process and quality gates are described in
+[conductor/workflow.md](conductor/workflow.md); product scope is in
+[conductor/product.md](conductor/product.md).

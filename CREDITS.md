@@ -1,6 +1,9 @@
 # Credits
 
-Pocket Workshop is built with original code and art unless listed below.
+Pocket Workshop is built with original code and art unless listed below. All
+current art is original `px` output rendered from the committed recipes under
+`art/recipes/`; no third-party or stock art is bundled. No audio assets have
+been added yet.
 
 ## Fonts
 
@@ -22,16 +25,38 @@ Pocket Workshop is built with original code and art unless listed below.
 ## Art
 
 All pixel art in `assets/art/` is original to Pocket Workshop. The committed
-recipes in `art/recipes/` are the source of truth and are rendered with `px`:
+recipes in `art/recipes/` are the source of truth and are validated and
+rendered with the `px` MCP pixel-art pipeline:
 
-- `art/recipes/boot/seed_sprout_motif.px.json` →
-  `assets/art/boot/seed_sprout_motif.png` (boot title card motif).
-- `art/recipes/brand/app_icon.px.json` →
-  `assets/art/brand/app_icon.png` (placeholder application icon).
-- `art/recipes/brand/boot_splash.px.json` →
-  `assets/art/brand/boot_splash.png` (engine boot splash replacement).
-- `art/recipes/warm_garden_morning.px.json` →
-  `assets/art/palette/warm_garden_morning.png` (20-color warm garden morning
-  palette swatch, shared by the recipes and the boot card).
+| Recipe (source of truth) | Rendered output | Purpose |
+| --- | --- | --- |
+| `art/recipes/boot/seed_sprout_motif.px.json` | `assets/art/boot/seed_sprout_motif.png` | Boot title-card seed/sprout motif |
+| `art/recipes/brand/app_icon.px.json` | `assets/art/brand/app_icon.png` | Placeholder application icon (project icon, Windows executable icon source, Android launcher and splash icon source) |
+| `art/recipes/brand/boot_splash.px.json` | `assets/art/brand/boot_splash.png` | Engine boot splash replacement |
+| `art/recipes/warm_garden_morning.px.json` | `assets/art/palette/warm_garden_morning.png` | 20-colour warm garden morning palette swatch, shared by the recipes and the boot card |
 
-No third-party or stock art is used.
+No third-party or stock art is used, and no engine-default Godot icon or
+splash is used in the foundation build.
+
+Player-facing boot strings are original to Pocket Workshop and live in
+`common/i18n/boot_strings.csv` (imported to
+`common/i18n/boot_strings.en.translation`).
+
+## Audio
+
+No audio assets have been added yet. Audio is planned as original synthesized
+SFX plus an optional CC0 or generated ambient loop, and will be recorded here
+when added.
+
+## Tools
+
+- **Godot Engine 4.8** (stable) — game engine and exporter; MIT License
+  (https://godotengine.org).
+- **gd-tools 1.0.0** (`gd-tools-cli`, MIT) — test runner, coverage, lint, and
+  format harness for this project, including the committed managed
+  `addons/gd-tools-*` scaffolding and `gd-tools.toml`.
+- **gdtoolkit 4.8.0** (MIT) — provides `gdlint` and `gdformat` underneath
+  `gd-tools`.
+- **px MCP** — pixel-art recipe validation and rendering pipeline used to
+  author the original art listed above.
+- **Python 3.13** — runtime for the `gd-tools` development harness.
