@@ -1,0 +1,6 @@
+excluded_directories: !!set
+  .gd-tools: null
+  .git: null
+  .godot: null
+  addons: null
+line_length: 100
