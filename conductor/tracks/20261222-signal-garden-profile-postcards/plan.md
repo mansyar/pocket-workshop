@@ -74,8 +74,11 @@
 - **Covers:** FR-11, NFR-8, AC-10
 - **Touches:** `README.md`, `CHANGELOG.md`, `conductor/tracks/20261222-signal-garden-profile-postcards/verification/phase-4.md`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 7fbfc0b
+- **Evidence:** conductor/tracks/20261222-signal-garden-profile-postcards/verification/phase-4.md
 
-- [ ] **P4.T1: Documentation and final verification** — covers: FR-11
-  - [ ] **P4.T1.1: Update `README.md` and `CHANGELOG.md` for versioned profile/save, Garden Shed settings, Postcards collection, and deferred RM-6/RM-7 follow-ups**
-  - [ ] **P4.T1.2: Run copy audit and full verification gate with smoke boot; record final evidence summary (leave `conductor/tech-stack.md` sync to primary doc-sync)**
+- [x] **P4.T1: Documentation and final verification** - covers: FR-11
+  - [x] **P4.T1.1: Update `README.md` and `CHANGELOG.md` for versioned profile/save, Garden Shed settings, Postcards collection, and deferred RM-6/RM-7 follow-ups**
+  - [x] **P4.T1.2: Run copy audit and full verification gate with smoke boot; record final evidence summary (leave `conductor/tech-stack.md` sync to primary doc-sync)**

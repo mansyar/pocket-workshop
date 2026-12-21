@@ -62,3 +62,13 @@ Gitignored audit artifacts written under `.conductor/evidence/`: `phase-4-copy-a
 - `README.md` and `CHANGELOG.md` were the only product/docs files changed; no product code, tests, or translation files changed in Phase 4.
 - Smoke boot (`godot --headless --path . --quit-after 2`) produced no script or layout warnings; import produced no errors.
 - Windows/Android export builds were not rerun in Phase 4; they remain covered by primary integrated verification (AC-11).
+
+## Primary verification
+
+- **Date:** 2026-12-22
+- **Branch:** `feat/20261222-signal-garden-profile-postcards`
+- **Base:** `fe7aefc60694b039da912c18e2085b2ac096cc04`
+- **Head:** `ec08733509604faf2b249d65d9bcd2c611800c9f`
+- **Command:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
+- **Exit code:** 0
+- **Result:** PASS — format and lint clean; 335/335 tests passed in 6.60s; coverage 96.1% lines (min 80%) and 89.0% branches (min 70%); headless Godot 4.8 import and smoke boot clean. Guard checks confirm clean working tree, no state/secret violations, only `README.md`, `CHANGELOG.md`, and evidence changed, evidence present, and squash guard eligible for commits `360e017`, `ec08733`.
