@@ -129,3 +129,13 @@ No other files outside the phase Touches were changed. No new binary art was add
 ### Verification notes
 
 - First full exact verification run passed without needing retries after two implementation adjustments made before the final run: custom dialog body label given an explicit minimum width so autowrap does not inflate the PanelContainer, dialog focus capture allows page descendants so cancel/escape restores the trigger control, and `_store_node()` guards out-of-tree calls. Earlier targeted page run failures were corrected in tests (hidden display toggle focus expectation and button focus setup) before the final exact verification chain.
+
+## Primary verification
+
+- **Date:** 2026-12-22
+- **Branch:** `feat/20261222-signal-garden-profile-postcards`
+- **Base:** `dc963617fc6d17f79a8f3cfd98becb503d164c8f`
+- **Head:** `c70ed14a49684919cfec4abda55e0978a27eab69`
+- **Command:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
+- **Exit code:** 0
+- **Result:** PASS — format and lint clean; 318/318 tests passed in 4.97s; coverage 96.9% lines (min 80%) and 91.2% branches (min 70%); headless Godot 4.8 import clean. Guard checks confirm clean working tree, no state/secret violations, all changed files within Touches except four documented Godot-generated `.uid` sidecars, evidence present, and squash guard eligible for commits `ce40ae0`, `87a4886`, `c70ed14`.

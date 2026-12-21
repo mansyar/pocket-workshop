@@ -33,14 +33,17 @@
 - **Covers:** FR-4, FR-5, NFR-3, NFR-4, AC-5
 - **Touches:** `default_bus_layout.tres`, `autoload/audio_director.gd`, `autoload/display_adapter.gd`, `games/signal_garden/ui/garden_shed_page.gd`, `project.godot`, `common/i18n/sg_strings.csv`, `common/i18n/sg_strings.en.translation`, `tests/test_audio_director.gd`, `tests/test_display_shortcuts.gd`, `tests/test_garden_shed_page.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** d7a88c3
+- **Evidence:** conductor/tracks/20261222-signal-garden-profile-postcards/verification/phase-2.md
 
-- [ ] **P2.T1: Audio buses and display persistence** — covers: FR-5
-  - [ ] **P2.T1.1: Create `SFX`/`Ambient` buses and `AudioDirector` autoload applying profile master/SFX/Ambient volume and mute safely**
-  - [ ] **P2.T1.2: Persist display mode through `DisplayAdapter` (startup apply and `F11`/`Alt+Enter` toggle writes profile), with headless/Android no-op tests**
-- [ ] **P2.T2: Garden Shed page component** — covers: FR-4, FR-5
-  - [ ] **P2.T2.1: Build custom storybook-themed page with audio sliders/mute, accessibility toggles, Windows display toggle, reset confirmation dialog, Resume/Back, focus traversal, and 44×44 targets**
-  - [ ] **P2.T2.2: Wire page changes to `ProfileStore`/services, define resume/back/reset signals, add copy keys, regenerate translation, and add headless tests**
+- [x] **P2.T1: Audio buses and display persistence** — covers: FR-5
+  - [x] **P2.T1.1: Create `SFX`/`Ambient` buses and `AudioDirector` autoload applying profile master/SFX/Ambient volume and mute safely**
+  - [x] **P2.T1.2: Persist display mode through `DisplayAdapter` (startup apply and `F11`/`Alt+Enter` toggle writes profile), with headless/Android no-op tests**
+- [x] **P2.T2: Garden Shed page component** — covers: FR-4, FR-5
+  - [x] **P2.T2.1: Build custom storybook-themed page with audio sliders/mute, accessibility toggles, Windows display toggle, reset confirmation dialog, Resume/Back, focus traversal, and 44×44 targets**
+  - [x] **P2.T2.2: Wire page changes to `ProfileStore`/services, define resume/back/reset signals, add copy keys, regenerate translation, and add headless tests**
 
 ## Phase 3: Gameplay integration, Postcards scrapbook, and focused UI debt
 
