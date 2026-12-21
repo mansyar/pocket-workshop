@@ -5,11 +5,12 @@ tinkering toys built in Godot 4.8. Its MVP bench is **Signal Garden**: a
 tile-based logic garden where players route Water and Light channels to make
 flowers bloom.
 
-> **Status: playable Signal Garden dev-card preview.** The project boots
-> directly into `res://games/signal_garden/ui/play_scene.tscn` with four
-> temporary development cards, and the foundation boot title card is retired.
-> Real 20-card progression, saves/settings, Sandbox gameplay, audio, and final
-> art are not implemented yet; see [Not yet implemented](#not-yet-implemented).
+> **Status: playable Signal Garden with the 20-card progression.** The project
+> boots directly into `res://games/signal_garden/ui/play_scene.tscn` with the
+> shipped 20-card progression, final hints, and postcard metadata; the
+> foundation boot title card is retired. Saves/settings, the Postcards
+> collection UI, Sandbox gameplay, audio, and final art are not implemented
+> yet; see [Not yet implemented](#not-yet-implemented).
 
 ## What exists today
 
@@ -19,9 +20,11 @@ flowers bloom.
 - A playable Signal Garden screen with a custom-drawn board, tile tray, HUD
   shell, tick-by-tick Grow playback, Seed Note hint overlay, Cards | Sandbox
   tabs, and a pure typed `SgPlayController` that owns the gameplay UI logic.
-- Four temporary schema-v1 development cards under
-  `games/signal_garden/data/cards/`, plus the pure Signal Garden core, card
-  loader, and validator from RM-2.
+- The shipped 20-card schema-v1 progression under
+  `games/signal_garden/data/cards/` with final externalized titles, goals, and
+  one Seed Note hint per card, plus 20 matching postcard metadata files under
+  `games/signal_garden/data/postcards/`, the pure Signal Garden core,
+  card loader/validator, and the `SgPostcardDefinition` metadata loader.
 - A small display-preferences core and runtime adapter: desktop starts in
   borderless fullscreen and `F11` / `Alt+Enter` toggles to a resizable
   1280×720 window on Windows; the shortcuts are safe no-ops on Android and
@@ -29,12 +32,12 @@ flowers bloom.
 - Bundled Pixelify Sans Regular (SIL OFL 1.1) and original `px` art: brand
   seed/sprout motif, application icon, boot splash, 20-colour warm garden
   morning palette, and the initial Signal Garden gameplay/UI art set.
-- A `gd-tools` 1.0.0 harness with 255 unit, scene, and contract tests and an
-  80% line / 70% branch coverage gate; the current suite passes at 96.4% lines
-  and 91.2% branches.
+- A `gd-tools` 1.0.0 harness with 266 unit, scene, and contract tests and an
+  80% line / 70% branch coverage gate; the current suite passes at 96.7% lines
+  and 91.7% branches.
 - Windows Desktop release and Android debug export presets, verified locally;
-  exports exclude development-only addons, `tests/` (including
-  `tests/fixtures/cards/`), art recipes, and Conductor files.
+  exports exclude development-only addons, `tests/` (including card and
+  postcard fixtures), art recipes, and Conductor files.
 - A GitHub Actions CI workflow (`.github/workflows/ci.yml`) with `checks`,
   `windows-export`, and `android-export` jobs on pull requests and pushes to
   `main`; CI uploads the Windows executable and Android debug APK as build
@@ -43,7 +46,8 @@ flowers bloom.
 ### Signal Garden playable preview
 
 The play scene at `games/signal_garden/ui/play_scene.tscn` is the project's
-main scene and boots directly into the first dev card:
+main scene and boots directly into the first card, First sprout
+(`card_01_first_sprout`):
 
 - **Board and HUD:** a 640×360 single-screen Storybook layout with a card
   header (title, one-line goal, constraints, progress, previous/next card), a
@@ -63,7 +67,7 @@ main scene and boots directly into the first dev card:
   trace tick by tick with emissions, blocks, receptions, and blooms. Grow
   toggles Pause/Resume; after completion it replays from tick 1. Passing
   validation shows an inline completion note with a Next card action that
-  wraps through the dev cards; unmet targets, `keep_closed`, and `max_tiles`
+  wraps through the 20 cards; unmet targets, `keep_closed`, and `max_tiles`
   use gentle non-shaming copy.
 - **Shell:** always-visible Cards | Sandbox tabs stop playback when switching;
   Sandbox opens a designed future-track page with a large return control and
@@ -75,22 +79,59 @@ main scene and boots directly into the first dev card:
   (both default off; no settings UI or persistence yet). All feedback is
   visual; there is no audio or save/settings data yet.
 
-### Dev cards
+### 20-card progression
 
-`games/signal_garden/data/cards/` holds four temporary development cards with
-draft copy, loaded in deterministic filename order through
-`SgCardDefinition.load_file`:
+`games/signal_garden/data/cards/` holds the shipped 20-card progression as
+schema-v1 JSON files `card_01_first_sprout.json` … `card_20_grand_bloom.json`.
+The play scene loads them through `SgPlayController.CARDS_DIR` and the
+`discover_card_paths()` helper, which orders the zero-padded filenames
+deterministically from card 1 to card 20 with zero load errors. Every card
+starts unsolved and has a test-verified legal solution.
 
-| File | ID | Board | Focus |
-| --- | --- | --- | --- |
-| `dev_01_first_sprout.json` | `dev_01_first_sprout` | 4×3 | Water and opening a closed valve |
-| `dev_02_rainbow_mix.json` | `dev_02_rainbow_mix` | 5×3 | Water + Light, filter switch, delay, rotation |
-| `dev_03_quiet_companion.json` | `dev_03_quiet_companion` | 5×4 | `keep_closed`, splitter/gate, `max_tiles` |
-| `dev_04_endless_loop.json` | `dev_04_endless_loop` | 5×4 | Loop ending at `max_ticks` with splitter, delay, bridge |
+| # | Card file/id stem and title | Board | Focus / tiles | Constraints | Postcard Big Idea |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `card_01_first_sprout` — First sprout | 4×3 | Straight; Water; place and turn one tile | — | A signal needs a clear path to reach its flower. |
+| 2 | `card_02_little_turn` — Little turn | 3×2 | Elbow; Water; one corner | — | A turn can point a signal in a new direction. |
+| 3 | `card_03_open_valve` — Open valve | 4×3 | Valve; open a closed valve | — | A valve holds a signal back until you open it. |
+| 4 | `card_04_sunbeam_path` — Sunbeam path | 3×3 | Light channel; Straight/Elbow | — | Light travels its own path, just like water. |
+| 5 | `card_05_share_the_water` — Share the water | 4×2 | Splitter; Water to two flowers | — | A splitter shares one signal between two paths. |
+| 6 | `card_06_sun_and_rain` — Sun and rain | 5×2 | Water + Light into one flower | — | Some flowers need both water and light to bloom. |
+| 7 | `card_07_pick_a_channel` — Pick a channel | 4×2 | Filter; pass one channel | — | A filter lets one kind of signal through. |
+| 8 | `card_08_short_rest` — Short rest | 4×2 | Delay; pulse waits one tick | — | A delay gives a pulse a short rest before it moves on. |
+| 9 | `card_09_overpass` — Overpass | 3×3 | Bridge; Water and Light paths cross | — | A bridge lets two paths cross without mixing. |
+| 10 | `card_10_gate_and_key` — Gate and key | 4×3 | Gate; control pulse opens the way | — | A gate opens only while a pulse reaches its side. |
+| 11 | `card_11_just_in_time` — Just in time | 6×4 | Delay + Gate timing | — | Timing matters: a delay can line up two pulses. |
+| 12 | `card_12_quiet_companion` — Quiet companion | 5×3 | `keep_closed` flower | `keep_closed` | A gentle path can leave a sleepy flower undisturbed. |
+| 13 | `card_13_sorted_stream` — Sorted stream | 5×2 | Filter + Bridge/Splitter; channels to different flowers | — | Filters sort signals so each flower gets what it needs. |
+| 14 | `card_14_tidy_trail` — Tidy trail | 5×4 | Compact routing | `max_tiles` | A short path can be just as clever as a long one. |
+| 15 | `card_15_color_guard` — Color guard | 5×2 | Filter protects a sleepy flower | `keep_closed` | Holding a signal back can protect a sleeping flower. |
+| 16 | `card_16_round_and_round` — Round and round | 5×4 | Splitter + Delay + Bridge loop | — | A loop keeps a pulse moving round and round. |
+| 17 | `card_17_double_duty` — Double duty | 5×4 | Splitter + Gate + sleepy flower | `keep_closed` | One signal can do two jobs on the way. |
+| 18 | `card_18_crossed_wires` — Crossed wires | 6×5 | Bridge + Filter + Splitter; both channels crossing | — | Clean crossings keep two channels from mixing. |
+| 19 | `card_19_clockwork_garden` — Clockwork garden | 6×5 | Delay + Gate + Splitter timed puzzle | `max_tiles` | Careful timing can open the way for a whole garden. |
+| 20 | `card_20_grand_bloom` — Grand bloom | 7×7 | Capstone using all eight tile types | `keep_closed` | Small pieces, well arranged, can make a whole garden bloom. |
 
-Together they temporarily exercise all eight tile types, both channels,
-`keep_closed`, and `max_tiles`. They are preview content for RM-3 only; the
-real 20-card progression, final hint copy, and postcard metadata remain RM-4.
+Together the set covers all eight tile types in both allowed and starting
+tiles, both Water and Light channels, flowers needing Water, Light, or both,
+`keep_closed` on cards 12, 15, 17, and 20, and `max_tiles` on cards 14 and 19.
+Every card also has a `max_ticks` bound within 1–64.
+
+Each card carries exactly one final, action-oriented Seed Note hint (`hint` in
+the card JSON with a `text_key` such as `CARD_NN_HINT` and a valid
+`SgPlayController.KNOWN_HINT_ICONS` icon). Hints are always available at no
+cost, never affect completion, and pause active playback while the overlay is
+open.
+
+`games/signal_garden/data/postcards/` holds 20 matching schema-v1 postcard
+metadata files (`postcard_01_first_sprout.json` …
+`postcard_20_grand_bloom.json`). Each contains only `schema_version: 1`, `id`,
+`title_key` (`POSTCARD_NN_TITLE`), `big_idea_key` (`POSTCARD_NN_BIG_IDEA`), and
+`art_key` (a unique lowercase slug reserved for later illustration
+composition). Postcard IDs map one-to-one to card `postcard_id`s, with unique
+titles and Big Ideas externalized in `common/i18n/sg_strings.csv`. The pure
+typed `SgPostcardDefinition` loader parses dictionary, JSON, and file input
+with structured errors. Postcard collection UI, unlocking, and illustration
+rendering are not implemented yet (RM-5/RM-7).
 
 ### Custom Theme and initial px art
 
@@ -111,18 +152,19 @@ recipes and rendered PNGs live under `art/recipes/{sg,ui}/` and
   (Water, Light, Grow, Undo, Reset, Rotate, Remove, Hint, lock, previous/next,
   Cards, Sandbox).
 
-The initial art set is temporary preview content for this track and will be
-polished and expanded with the full art kit in RM-7. All art uses the central
-warm-garden-morning palette and is rendered nearest-neighbour; essential text
-is never baked into art.
+The initial art set is preview content and will be polished and expanded with
+the full art kit in RM-7. All art uses the central warm-garden-morning palette
+and is rendered nearest-neighbour; essential text is never baked into art.
 
 ### Localization and copy
 
 All player-facing text — UI labels, status/completion copy, error/result
-copy, block reasons, constraint labels, and dev-card title/goal/hint copy —
-resolves from Godot translation keys in `common/i18n/sg_strings.csv`
-compiled to `common/i18n/sg_strings.en.translation` (the only registered
-translation resource). No visible string is hardcoded in scenes or scripts.
+copy, block reasons, constraint labels, and the 20 cards' title/goal/hint copy
+plus postcard title/Big Idea copy (`CARD_NN_TITLE`, `CARD_NN_GOAL`,
+`CARD_NN_HINT`, `POSTCARD_NN_TITLE`, `POSTCARD_NN_BIG_IDEA`) — resolves from
+Godot translation keys in `common/i18n/sg_strings.csv` compiled to
+`common/i18n/sg_strings.en.translation` (the only registered translation
+resource). No visible string is hardcoded in scenes, scripts, or data files.
 
 ### Signal Garden headless core
 
@@ -146,25 +188,35 @@ randomness:
   (default 64, card-overridable), quiescent early stop, and no mutation of
   board state. Runs return a structured trace and summary of ticks, events,
   stop reason, and flower states.
-- **Card schema v1 and loader (`SgCardDefinition`):** local JSON card files
-  designed to live under `games/signal_garden/data/` use schema version 1
-  with fields `schema_version`, `id`, `title_key`, `goal_key`, `hint`
-  (`text_key`, `icon`), `postcard_id`, `board` (`width`, `height`, `blocked`,
-  `sources`, `flowers`, `initial_tiles`), `allowed_tiles`, and
-  `bloom_targets`, plus optional `keep_closed`, `max_tiles`, and `max_ticks`.
-  Coordinates are 0-based `{ "x", "y" }` objects; channel, direction, and tile
-  type values are lower-case strings. The loader parses JSON into typed
-  definitions with strict typed structured errors and a board factory.
+- **Card schema v1 and loader (`SgCardDefinition`):** JSON card files live
+  under `games/signal_garden/data/cards/` and use schema version 1 with fields
+  `schema_version`, `id`, `title_key`, `goal_key`, `hint` (`text_key`, `icon`),
+  `postcard_id`, `board` (`width`, `height`, `blocked`, `sources`, `flowers`,
+  `initial_tiles`), `allowed_tiles`, and `bloom_targets`, plus optional
+  `keep_closed`, `max_tiles`, and `max_ticks`. Coordinates are 0-based
+  `{ "x", "y" }` objects; channel, direction, and tile type values are
+  lower-case strings. The loader parses JSON into typed definitions with strict
+  typed structured errors and a board factory.
 - **Card validator (`CardValidator`):** runs a clean tick-1 simulation against
   the supplied card board without mutating or resetting it (preserving player
   edits) and returns structured failures for missing blooms, `keep_closed`
   flowers that bloomed, `max_tiles` exceeded (counting unlocked tiles only,
   excluding locked tiles), disallowed tile types, and board/card layout
   mismatches, together with the simulation result and unlocked tile count.
-- **Test-only fixture cards:** `tests/fixtures/cards/` holds schema version 1
-  fixture cards for development and tests only, including integrated
-  loader → board → simulation → validation tests. They are excluded from
-  Windows and Android exports by the `tests/*` export filter.
+- **Postcard metadata schema v1 and loader (`SgPostcardDefinition`):** JSON
+  postcard files under `games/signal_garden/data/postcards/` use
+  `schema_version` 1 with exactly `id`, `title_key`, `big_idea_key`, and
+  `art_key` (a lowercase slug matching `^[a-z0-9_]+$`). The pure typed loader
+  provides `parse_dictionary`, `parse_json`, and `load_file` entry points and
+  returns structured errors (`MALFORMED_JSON`, `NON_OBJECT_ROOT`, `FILE_ERROR`,
+  `WRONG_SCHEMA_VERSION`, `MISSING_KEY`, `UNKNOWN_KEY`, `WRONG_TYPE`,
+  `INVALID_VALUE`) without crashing; JSON integer-valued numbers are normalized
+  like the card loader.
+- **Test-only fixture cards and postcards:** `tests/fixtures/cards/` and
+  `tests/fixtures/postcards/` hold schema version 1 fixtures for development
+  and tests only, including integrated loader → board → simulation → validation
+  tests and one postcard fixture per loader error class. They are excluded
+  from Windows and Android exports by the `tests/*` export filter.
 
 ## Requirements
 
@@ -226,11 +278,15 @@ gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 
 ## Verification
 
 - **Automated gate:** the combined command above passes with format and lint
-  clean, 255 tests passing, and 96.4% line coverage / 91.2% branch coverage
-  against the 80% / 70% gate. The presentation glue scripts
-  `games/signal_garden/ui/play_scene.gd` and `board_view.gd` are excluded
-  from coverage, while `games/signal_garden/ui/play_controller.gd` and the
-  pure `games/signal_garden/core/` rules remain measured.
+  clean, 266 tests passing, and 96.7% line coverage / 91.7% branch coverage
+  against the 80% / 70% gate. `tests/test_sg_cards.gd` is the content contract
+  suite for the 20-card inventory/order, schema, progression coverage,
+  legal-edit solvability, copy rules, and postcard links, while
+  `tests/test_sg_postcard_definition.gd` covers the postcard loader and its
+  fixtures. The presentation glue scripts `games/signal_garden/ui/play_scene.gd`
+  and `board_view.gd` are excluded from coverage, while
+  `games/signal_garden/ui/play_controller.gd` and the pure
+  `games/signal_garden/core/` rules remain measured.
 - **Headless smoke:** `godot --headless --path . --quit-after 2` boots the
   main play scene and exits 0 with no script, import, or layout warnings.
 - **Exports:** both the Windows Desktop release and Android debug presets
@@ -294,14 +350,16 @@ common/ui/              # storybook_theme.tres and warm garden palette
 common/core/            # shared display-preferences logic
 conductor/              # project context, specs, plans, workflow, evidence
 export_presets.cfg      # Windows Desktop release and Android debug presets
-games/signal_garden/core/ # pure headless typed GDScript core
+games/signal_garden/core/ # pure headless GDScript core, card + postcard loaders
 games/signal_garden/ui/ # play controller, board view, and play scene
-games/signal_garden/data/cards/ # 4 temporary dev cards (replaced in RM-4)
+games/signal_garden/data/cards/ # 20 schema-v1 card definitions
+games/signal_garden/data/postcards/ # 20 schema-v1 postcard metadata files
 gd-tools.toml           # gd-tools test, coverage, lint, and format config
 gdformatrc, gdlintrc    # formatter and linter configuration
 project.godot           # Godot 4.8 project settings and main scene
 tests/                  # gd-tools native test suites
-tests/fixtures/cards/   # test-only fixture cards (excluded from exports)
+tests/fixtures/cards/   # test-only card fixtures (excluded from exports)
+tests/fixtures/postcards/ # test-only postcard loader fixtures (excluded from exports)
 ```
 
 `build/` is never committed. On a fresh clone, create the `build/windows` and
@@ -324,19 +382,20 @@ as workflow artifacts.
 
 ## Not yet implemented
 
-The current preview is intentionally limited to four temporary dev cards and
-a single playable screen:
+The current build ships the 20-card progression, its final hints, and
+postcard metadata, but remains limited to a single playable screen. Remaining
+roadmap work (RM-5 through RM-8):
 
-- The real 20 challenge cards with final titles, goals, hints, difficulty
-  curve, and postcard metadata/progression (RM-4)
-- Saves and resume, settings UI, display-preference persistence, and
-  in-game controls/persistence for Reduced Motion and Signal Labels (RM-5)
-- Postcards collection screen and unlocking (RM-5)
-- Sandbox gameplay, seeded presets, and free-play persistence (RM-6)
-- The final full `px` art kit, audio/SFX/ambient kit, audio buses, and final
-  garden presentation polish (RM-7)
+- Versioned profile save and resume, settings UI, display-preference
+  persistence, and in-game controls/persistence for Reduced Motion and Signal
+  Labels (RM-5)
+- Postcards collection screen, unlocking, and illustration rendering for the
+  reserved `art_key` motifs (RM-5/RM-7)
+- Seeded free-play Sandbox with presets and persistence (RM-6)
+- The final full `px` art kit, synthesized audio/SFX/ambient kit, audio buses,
+  and final garden presentation polish (RM-7)
 - Workshop shell (bench registry, pause/settings page, shared shell) (RM-8)
-- Cross-platform playtest QA, the `v*` tag release workflow, and GitHub
+- Cross-platform QA, playtest fixes, the `v*` tag release workflow, and GitHub
   Release artifacts for v0.1.0 (RM-8)
 
 Development process and quality gates are described in
