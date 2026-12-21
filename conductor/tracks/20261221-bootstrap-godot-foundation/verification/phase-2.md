@@ -73,3 +73,25 @@
 - **Boot splash:** The custom 256×144 garden splash and cream background color are configured in `project.godot` with `fullsize=true` and `use_filter=false`, replacing the engine default. Because the splash is transient before the main scene loads, it was validated by recipe/settings tests and render preview rather than a dedicated runtime screenshot.
 - **Android / NFR-4 / NFR-5:** Runtime Android verification (boot in landscape immersive mode and ignored shortcuts) requires an Android export preset and build, which are out of Phase 2 scope and deferred to Phase 5 export as a documented manual exception; the pure platform/headless guards are unit-tested for `"Android"` and headless and return false. Shortcut documentation is recorded here and in the adapter docstring (player-facing README docs are planned in the docs phase). The project makes no runtime network calls; all Phase 2 assets are local and committed.
 - **Repo hygiene:** Working tree is clean after committing this report; `.conductor/`, `.godot/`, `.gd-tools/`, and `build/` remain ignored. No Conductor state files, plan/spec/metadata, `.github/**`, or `export_presets.cfg` were modified.
+
+## Primary verification
+
+- **Date:** 2026-12-21
+- **Code head checked:** `4ccad2b220f918b86d14684582576a7c2d332305` (before squash; evidence report committed separately as `59893da`)
+- **Result:** verified
+
+| Layer | Command | Exit | Result |
+| --- | --- | --- | --- |
+| guard | `python -X utf8 "C:\Users\Ansyar\.config\opencode\skills\conductor-implement\scripts\phase_guard.py" --track 20261221-bootstrap-godot-foundation --phase 2 --phase-base 2e90a021eea2de2f9840b238cf227be3c8ca45e7 --reported-commits 43032d49…,25590cb3…,800d9e9c…,4ccad2b2…,59893da9…` | 0 | `ok: true`; working tree clean; all changed files within phase `Touches`; no state/secret violations; `can_squash: true` |
+| static (format + lint) | `gd-tools check --skip-test` | 0 | Format passed, lint passed |
+| unit + coverage | `gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered` | 0 | 29/29 tests passed; 100.0% lines / 100.0% branches on `common/core/display_preferences.gd` |
+| typecheck / import | `cmd /d /c "godot --headless --path . --import"` | 0 | Imported cleanly with standard Godot `4.8.stable.official.6b1d9928d` |
+| smoke | `cmd /d /c "godot --headless --path . --quit-after 2"` | 0 | Main scene and `DisplayAdapter` boot and quit cleanly |
+| tooling health | `gd-tools doctor` | 0 | 9/9 checks passed |
+| px recipe validation | `tools.px.px_validate` on `warm_garden_morning`, `seed_sprout_motif`, `app_icon`, `boot_splash` | tools `ok: true` | All four valid with zero error findings; only two non-blocking `LOW_CONTRAST` warnings (palette swatch 14/52 edge px, splash 10/796 edge px) plus info-level findings |
+| font/license audit | SHA-256 + `OFL.txt` header + `CREDITS.md` | 0 | Font hash `5436D485D1713AFA376E1744911CBBCC0849EAE1EB55EC9BC34C0753993FFEF9` matches `CREDITS.md`; bundled `OFL.txt` is SIL Open Font License 1.1; `CREDITS.md` records upstream commit and all four px recipes |
+| visual audit | Viewed `preview_03_fullscreen_after_f11_again.png`, `preview_02_windowed_after_f11.png`, `boot_card_640x360.png`, and `interaction_log.json` | 0 | Clean storybook card with Pixelify Sans, seed/sprout motif, `Pocket Workshop`, `Signal Garden`, `Foundation preview`, warm palette; no stock Controls or Godot branding. Real Windows log shows F11 and Alt+Enter each toggling fullscreen ↔ resizable 1280×720-physical window (client `853×480` logical at 150% DPI); Godot runtime output clean, exit 0 |
+| Android/headless scope | Unit tests for Android and headless guards; `common/core/display_preferences.gd` and `tests/test_display_preferences.gd` diff against base | 0 | Empty diff vs `2e90a02`; shortcut mapping lives in `autoload/display_adapter.gd`; Android/headless no-op paths are unit-tested |
+
+- **Acceptance criteria checked independently:** AC-1, AC-5 and the Windows/desktop portion of AC-4 are verified. Android runtime boot/landscape/immersive verification belongs to **Phase 3 (P3.T2.2)** and is not claimed by Phase 2; the phase-2 note that mentions "Phase 5" for that deferred runtime check is superseded by this note.
+- **Squash decision:** `can_squash: true`, so the subagent commits `43032d4..59893da` are squashed into one phase commit before this verification record is committed.

@@ -39,20 +39,23 @@
 - **Covers:** FR-2, FR-3, FR-5, NFR-4, NFR-5, AC-1, AC-4, AC-5
 - **Touches:** `art/recipes/**`, `assets/art/**`, `assets/fonts/**`, `common/ui/**`, `common/i18n/**`, `autoload/**`, `project.godot`, `CREDITS.md`, `tests/**`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
+- **Result:** Storybook boot title card renders with verified Pixelify Sans, four original px recipes, externalized translation strings, and real Windows F11/Alt+Enter fullscreen↔windowed captures; 29/29 tests at 100% lines / 100% branches and full gate green.
+- **Checkpoint:** `97a38f5` — `chore(foundation): draw storybook boot card with Pixelify Sans, px art, and display shortcuts`
+- **Evidence:** `verification/phase-2.md`
 
-- [ ] **P2.T1: Verify and bundle Pixelify Sans** — covers: FR-5
-  - [ ] **P2.T1.1: Verify the SIL OFL license** at the source, add the font and `OFL.txt` under `assets/fonts/`, and record the entry in `CREDITS.md`.
-  - [ ] **P2.T1.2: Wire Pixelify Sans as the UI font** in the boot presentation/theme stub.
-- [ ] **P2.T2: Author the px boot motif and placeholder icon** — covers: FR-5
-  - [ ] **P2.T2.1: Write and inspect px recipes** for the seed/sprout boot motif and placeholder app icon; pass `px_validate` and render.
-  - [ ] **P2.T2.2: Commit rendered PNGs**, configure project icon/boot splash so no engine-default branding appears, and record provenance.
-- [ ] **P2.T3: Build the custom-drawn boot title card** — covers: FR-2, FR-5, NFR-4
-  - [ ] **P2.T3.1: Implement the custom-drawn scene** with warm garden palette, motif, `Pocket Workshop`, `Signal Garden`, and “Foundation preview” note; 16px+ text, AA contrast, no stock controls or gameplay buttons.
-  - [ ] **P2.T3.2: Externalize player-facing boot strings** through Godot translation keys/resources from day one.
-- [ ] **P2.T4: Wire fullscreen shortcuts and capture visual evidence** — covers: FR-3, AC-4
-  - [ ] **P2.T4.1: Add F11 and Alt+Enter handling** to the runtime adapter; unit-test shortcut mapping and platform guard.
-  - [ ] **P2.T4.2: Capture Windows evidence** of the boot card and fullscreen↔windowed toggle; run the Phase 2 gate and smoke check.
+- [x] **P2.T1: Verify and bundle Pixelify Sans** — covers: FR-5
+  - [x] **P2.T1.1: Verify the SIL OFL license** at the source, add the font and `OFL.txt` under `assets/fonts/`, and record the entry in `CREDITS.md`.
+  - [x] **P2.T1.2: Wire Pixelify Sans as the UI font** in the boot presentation/theme stub.
+- [x] **P2.T2: Author the px boot motif and placeholder icon** — covers: FR-5
+  - [x] **P2.T2.1: Write and inspect px recipes** for the seed/sprout boot motif and placeholder app icon; pass `px_validate` and render.
+  - [x] **P2.T2.2: Commit rendered PNGs**, configure project icon/boot splash so no engine-default branding appears, and record provenance.
+- [x] **P2.T3: Build the custom-drawn boot title card** — covers: FR-2, FR-5, NFR-4
+  - [x] **P2.T3.1: Implement the custom-drawn scene** with warm garden palette, motif, `Pocket Workshop`, `Signal Garden`, and “Foundation preview” note; 16px+ text, AA contrast, no stock controls or gameplay buttons.
+  - [x] **P2.T3.2: Externalize player-facing boot strings** through Godot translation keys/resources from day one.
+- [x] **P2.T4: Wire fullscreen shortcuts and capture visual evidence** — covers: FR-3, AC-4
+  - [x] **P2.T4.1: Add F11 and Alt+Enter handling** to the runtime adapter; unit-test shortcut mapping and platform guard.
+  - [x] **P2.T4.2: Capture Windows evidence** of the boot card and fullscreen↔windowed toggle; run the Phase 2 gate and smoke check.
 
 ## Phase 3: Export presets and local platform builds
 
