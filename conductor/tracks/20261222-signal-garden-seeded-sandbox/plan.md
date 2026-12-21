@@ -33,14 +33,17 @@
 - **Covers:** FR-2, FR-3, FR-4, FR-8, AC-2, AC-3, AC-4, AC-8
 - **Touches:** `games/signal_garden/ui/play_controller.gd`, `tests/test_sg_play_controller.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** dcb79e8
+- **Evidence:** conductor/tracks/20261222-signal-garden-seeded-sandbox/verification/phase-2.md
 
-- [ ] **P2.T1: Sandbox session, editing, and seed switching in the controller** — covers: FR-2, FR-3, FR-4
-  - [ ] **P2.T1.1: Add isolated Sandbox board/undo state, preset load and wrapped seed switching, all-eight tile tray support, editing/valve/filter operations, Undo, and Clear that removes all placed tiles while keeping fixtures and blocked cells**
-  - [ ] **P2.T1.2: Add controller tests for card/Sandbox tab isolation, tile editing, Clear and Undo, seed wrap/fresh layout, empty Clear no-op, and playback locking**
-- [ ] **P2.T2: Sandbox playback and snapshot round-trip** — covers: FR-8, FR-3
-  - [ ] **P2.T2.1: Implement Sandbox Grow/Pause/Resume tick playback without validator goals, completion panel, postcard events, or `card_completed`, with a fixed tick cap and gentle Sandbox status keys; expose deterministic sandbox snapshot export/restore**
-  - [ ] **P2.T2.2: Add controller tests for Sandbox playback ticks/pause/resume/max-ticks, absence of card completion/status semantics, and snapshot export/restore round-trip with invalid-tile normalization**
+- [x] **P2.T1: Sandbox session, editing, and seed switching in the controller** — covers: FR-2, FR-3, FR-4
+  - [x] **P2.T1.1: Add isolated Sandbox board/undo state, preset load and wrapped seed switching, all-eight tile tray support, editing/valve/filter operations, Undo, and Clear that removes all placed tiles while keeping fixtures and blocked cells**
+  - [x] **P2.T1.2: Add controller tests for card/Sandbox tab isolation, tile editing, Clear and Undo, seed wrap/fresh layout, empty Clear no-op, and playback locking**
+- [x] **P2.T2: Sandbox playback and snapshot round-trip** — covers: FR-8, FR-3
+  - [x] **P2.T2.1: Implement Sandbox Grow/Pause/Resume tick playback without validator goals, completion panel, postcard events, or `card_completed`, with a fixed tick cap and gentle Sandbox status keys; expose deterministic sandbox snapshot export/restore**
+  - [x] **P2.T2.2: Add controller tests for Sandbox playback ticks/pause/resume/max-ticks, absence of card completion/status semantics, and snapshot export/restore round-trip with invalid-tile normalization**
 
 ## Phase 3: Sandbox scene integration, persistence, resume, and copy
 
