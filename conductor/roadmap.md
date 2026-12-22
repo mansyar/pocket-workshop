@@ -16,7 +16,7 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-9 | Rework Signal Garden pixel-art recipes for readability, seam-free 9-slices, and animation | bug | high | — | — | user |
+| RM-9 | Rework Signal Garden pixel-art recipes for readability, seam-free 9-slices, and animation | bug | high | — | 20261222-signal-garden-pixel-art-rework | user |
 | RM-10 | Redesign the 640x360 play UI around a hero garden board and compact storybook workbench | feature | high | RM-9 | — | user |
 | RM-11 | Upgrade the synthesized audio kit and runtime cue behavior for balanced, mobile-audible, seamless sound | bug | high | — | — | user |
 
