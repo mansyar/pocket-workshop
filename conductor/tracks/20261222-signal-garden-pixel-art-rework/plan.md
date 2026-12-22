@@ -54,9 +54,12 @@
 - **Covers:** FR-5, FR-6, FR-7, FR-8, FR-9, NFR-1, NFR-2, NFR-3, NFR-4, NFR-5, NFR-6, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10
 - **Touches:** `art/recipes/ui/ui_panel_storybook.px.json`, `art/recipes/ui/ui_tray_frame.px.json`, `art/recipes/ui/ui_card_header.px.json`, `art/recipes/ui/ui_seed_note.px.json`, `art/recipes/ui/ui_frame_completion.px.json`, `art/recipes/ui/ui_frame_error.px.json`, `art/recipes/ui/ui_sandbox_frame.px.json`, `art/recipes/ui/ui_btn_*.px.json`, `art/recipes/ui/ui_tab_*.px.json`, `art/recipes/ui/ui_slot_*.px.json`, `assets/art/ui/ui_panel_storybook.png`, `assets/art/ui/ui_tray_frame.png`, `assets/art/ui/ui_card_header.png`, `assets/art/ui/ui_seed_note.png`, `assets/art/ui/ui_frame_completion.png`, `assets/art/ui/ui_frame_error.png`, `assets/art/ui/ui_sandbox_frame.png`, `assets/art/ui/ui_btn_*.png`, `assets/art/ui/ui_tab_*.png`, `assets/art/ui/ui_slot_*.png`, `common/ui/storybook_theme.tres`, `tests/test_sg_theme_contract.gd`, `tests/test_sg_ui_9slice_contract.gd`, `CHANGELOG.md`, `CREDITS.md`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** d3cd844
+- **Evidence:** conductor/tracks/20261222-signal-garden-pixel-art-rework/verification/phase-3.md
 
-- [ ] **P3.T1: Add failing `tests/test_sg_ui_9slice_contract.gd` baseline checks for stretch-zone uniformity, corner-only ornaments, and preserved state counts/sizes** - covers: FR-8, AC-8
-- [ ] **P3.T2: Rework all in-scope UI 9-slice recipes to soft storybook corners with uniform stretch bands, render PNGs, and inspect stretched seam examples** - covers: FR-5, FR-7, FR-9, AC-5, AC-7, AC-9
-- [ ] **P3.T3: Align `storybook_theme.tres` `texture_margin_*` values (including 12px `ui_panel_storybook` margins), update theme/9-slice contracts, and keep all other theme properties unchanged** - covers: FR-6, FR-8, AC-6, AC-8
-- [ ] **P3.T4: Update `CHANGELOG.md`/`CREDITS.md` if affected and record final visual evidence plus scope/diff audit for the complete track** - covers: FR-9, NFR-5, NFR-6, AC-9, AC-10
+- [x] **P3.T1: Add failing `tests/test_sg_ui_9slice_contract.gd` baseline checks for stretch-zone uniformity, corner-only ornaments, and preserved state counts/sizes** - covers: FR-8, AC-8
+- [x] **P3.T2: Rework all in-scope UI 9-slice recipes to soft storybook corners with uniform stretch bands, render PNGs, and inspect stretched seam examples** - covers: FR-5, FR-7, FR-9, AC-5, AC-7, AC-9
+- [x] **P3.T3: Align `storybook_theme.tres` `texture_margin_*` values (including 12px `ui_panel_storybook` margins), update theme/9-slice contracts, and keep all other theme properties unchanged** - covers: FR-6, FR-8, AC-6, AC-8
+- [x] **P3.T4: Update `CHANGELOG.md`/`CREDITS.md` if affected and record final visual evidence plus scope/diff audit for the complete track** - covers: FR-9, NFR-5, NFR-6, AC-9, AC-10
