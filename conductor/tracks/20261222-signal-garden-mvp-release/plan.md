@@ -129,12 +129,17 @@
 - **Covers:** F1, F2, F3, F4 (F5 handled in primary post-review doc sync)
 - **Touches:** `.github/workflows/release.yml`, `docs/RELEASE.md`, `docs/releases/v0.1.0.md`, `tests/test_release_workflow.gd`, `games/signal_garden/ui/postcards_page.gd`, `tests/test_sg_postcards_page.gd`, `README.md`, `conductor/tracks/20261222-signal-garden-mvp-release/verification/phase-R1.md`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **R1.T1: Harden release workflow and archive packaging** — covers: F1, F2
-  - [ ] **R1.T1.1: Enforce tag-to-`project.godot` version parity in the release workflow and include `LICENSE`, `LICENSE-ASSETS`, and `assets/fonts/OFL.txt` in the Windows release zip; update release docs/notes and workflow contract tests**
-- [ ] **R1.T2: Align single-error queue controls and README smoke wording** — covers: F3, F4
-  - [ ] **R1.T2.1: Hide Postcards error Previous/Next for a single issue to match Play Scene, add a single-error test, and qualify the README headless smoke wording with forced-quit cleanup messages**
+- [x] **R1.T1: Harden release workflow and archive packaging** — covers: F1, F2
+  - [x] **R1.T1.1: Enforce tag-to-`project.godot` version parity in the release workflow and include `LICENSE`, `LICENSE-ASSETS`, and `assets/fonts/OFL.txt` in the Windows release zip; update release docs/notes and workflow contract tests**
+- [x] **R1.T2: Align single-error queue controls and README smoke wording** — covers: F3, F4
+  - [x] **R1.T2.1: Hide Postcards error Previous/Next for a single issue to match Play Scene, add a single-error test, and qualify the README headless smoke wording with forced-quit cleanup messages**
+
+**Result:** verified
+**Checkpoint:** 7254c57
+**Evidence:** conductor/tracks/20261222-signal-garden-mvp-release/verification/phase-R1.md
+**Note:** F1–F4 resolved and independently verified (438/438 tests, 92.4% lines / 83.1% branches, YAML valid, guard clean). F5 and the 437→438 test-count refresh remain for primary post-review doc sync.
 
 <!--
 The primary appends after acceptance:
