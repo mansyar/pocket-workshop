@@ -372,6 +372,52 @@ func test_postcard_load_error_queue_navigates_in_order_and_preserves_reload() ->
 	DirAccess.remove_absolute(absolute_dir)
 
 
+func test_postcard_single_load_error_hides_navigation_and_dismisses_to_empty_state() -> void:
+	var temp_dir: String = "user://postcards_page_single_error_dir"
+	var absolute_dir: String = ProjectSettings.globalize_path(temp_dir)
+	DirAccess.make_dir_recursive_absolute(absolute_dir)
+	var invalid_path: String = temp_dir.path_join("only_invalid.json")
+	_cleanup_path(invalid_path)
+	var invalid_file: FileAccess = FileAccess.open(invalid_path, FileAccess.WRITE)
+	assert_not_null(invalid_file)
+	invalid_file.store_string("{ definitely not json")
+	invalid_file.close()
+	var page: SgPostcardsPage = _make_page()
+	await wait_process_frame()
+	page.open_page()
+	await wait_process_frame()
+	page.reload_postcards(temp_dir)
+	await wait_process_frame()
+	assert_eq(page.load_error_count(), 1)
+	assert_eq(page.active_load_error_position(), 1)
+	assert_eq(page.active_load_error().path, invalid_path)
+	var status: Label = _node(page, "PostcardsErrorStatusLabel") as Label
+	var detail: Label = _node(page, "PostcardsErrorDetailLabel") as Label
+	var previous_button: Button = _node(page, "PostcardsErrorPreviousButton") as Button
+	var next_button: Button = _node(page, "PostcardsErrorNextButton") as Button
+	var dismiss_button: Button = _node(page, "PostcardsErrorDismissButton") as Button
+	assert_eq(status.text, tr("SG_LOAD_ERROR_QUEUE_POSITION") % [1, 1])
+	assert_string_contains(detail.text, "only_invalid.json")
+	assert_string_contains(detail.text, tr("SG_LOAD_ERROR_POSTCARD"))
+	assert_false(previous_button.visible)
+	assert_false(next_button.visible)
+	assert_true(previous_button.disabled)
+	assert_true(next_button.disabled)
+	assert_true(dismiss_button.visible)
+	assert_false(dismiss_button.disabled)
+	dismiss_button.pressed.emit()
+	await wait_process_frame()
+	assert_eq(page.load_error_count(), 0)
+	assert_null(page.active_load_error())
+	assert_eq(status.text, tr(page.load_error_queue_empty_key()))
+	assert_eq(detail.text, "")
+	assert_false(dismiss_button.visible)
+	page.close_page()
+	await wait_process_frame()
+	_cleanup_path(invalid_path)
+	DirAccess.remove_absolute(absolute_dir)
+
+
 func test_copy_rows_for_new_postcards_strings_are_valid() -> void:
 	var file: FileAccess = FileAccess.open(CSV_PATH, FileAccess.READ)
 	assert_not_null(file)

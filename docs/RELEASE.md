@@ -44,8 +44,8 @@ Local preset outputs:
 Release attachments are named with the product, version, and platform:
 `PocketWorkshop-v0.1.0-windows-x86_64.zip` and
 `PocketWorkshop-v0.1.0-android-arm64-debug.apk`. The Windows zip contains
-`PocketWorkshop.exe`, `README.md`, `CHANGELOG.md`, `CREDITS.md`, and
-`RELEASE_NOTES.md`. Check the names in the published GitHub Release against the
+`PocketWorkshop.exe`, `README.md`, `CHANGELOG.md`, `CREDITS.md`,
+`LICENSE`, `LICENSE-ASSETS`, `OFL.txt`, and `RELEASE_NOTES.md`. Check the names in the published GitHub Release against the
 release notes and workflow output. Local preset output names must stay in sync
 with `export_presets.cfg` and `tests/test_export_presets.gd`; do not rename
 them in one place only.

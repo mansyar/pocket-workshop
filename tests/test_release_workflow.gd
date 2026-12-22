@@ -125,6 +125,16 @@ func test_release_workflow_jobs_run_checks_before_export_and_publish() -> void:
 	assert_string_contains(checks, "godot --headless --path . --import")
 	assert_string_contains(checks, "godot --headless --path . --quit-after 2")
 
+	assert_string_contains(checks, "Verify tag matches project version")
+	assert_string_contains(checks, "project.godot")
+	assert_string_contains(checks, "config/version")
+	assert_string_contains(checks, "${GITHUB_REF_NAME#v}")
+	assert_lt(
+		checks.find("Verify tag matches project version"),
+		checks.find("Run tests with coverage gate"),
+		"tag parity check must run before tests"
+	)
+
 	assert_string_contains(windows, "needs: checks")
 	assert_string_contains(windows, "runs-on: windows-latest")
 	assert_string_contains(
@@ -178,7 +188,16 @@ func test_release_workflow_names_packages_and_publishes_both_assets() -> void:
 
 	assert_string_contains(windows, "PocketWorkshop-$tag-windows-x86_64.zip")
 	assert_string_contains(windows, "PocketWorkshop.exe")
-	assert_string_contains(windows, "'README.md', 'CHANGELOG.md', 'CREDITS.md'")
+	assert_string_contains(
+		windows, "'README.md', 'CHANGELOG.md', 'CREDITS.md', 'LICENSE', 'LICENSE-ASSETS'"
+	)
+	assert_string_contains(windows, "'assets/fonts/OFL.txt'")
+	for license_path: String in [
+		"res://LICENSE",
+		"res://LICENSE-ASSETS",
+		"res://assets/fonts/OFL.txt",
+	]:
+		assert_true(FileAccess.file_exists(license_path), "missing license file: " + license_path)
 	assert_string_contains(windows, "docs/releases/$tag.md")
 	assert_string_contains(windows, "RELEASE_NOTES.md")
 	assert_string_contains(windows, "Compress-Archive")

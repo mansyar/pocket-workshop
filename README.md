@@ -458,7 +458,8 @@ gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 
   coverage, while `games/signal_garden/ui/play_controller.gd` and the pure
   `games/signal_garden/core/` rules remain measured.
 - **Headless smoke:** `godot --headless --path . --quit-after 2` boots the
-  main play scene and exits 0 with no script, import, or layout warnings.
+  main play scene and exits 0 with no script, import, or layout warnings (only
+  Godot's forced-quit cleanup messages appear).
 - **Exports:** both the Windows Desktop release and Android debug presets
   include runtime cards, theme, art (including the final wordmark, application
   icon, and boot splash), translations, and all nine audio assets, and exclude

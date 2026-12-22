@@ -55,6 +55,21 @@ jobs:
           set -euo pipefail
           test -s "docs/releases/${GITHUB_REF_NAME}.md"
 
+      - name: Verify tag matches project version
+        run: |
+          set -euo pipefail
+          project_version="$(sed -n 's/^config\/version="\([^"]*\)"$/\1/p' project.godot)"
+          tag_version="${GITHUB_REF_NAME#v}"
+          if [ -z "$project_version" ]; then
+            echo "Missing config/version in project.godot" >&2
+            exit 1
+          fi
+          if [ "$project_version" != "$tag_version" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match project.godot config/version ${project_version}" >&2
+            exit 1
+          fi
+          echo "Tag ${GITHUB_REF_NAME} matches project version ${project_version}"
+
       - name: Restore gd-tools scaffolding
         run: gd-tools doctor --fix
 
@@ -154,7 +169,8 @@ jobs:
           if (Test-Path -Path $stage) { Remove-Item -Recurse -Force $stage }
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item -Path 'build/windows/PocketWorkshop.exe' -Destination $stage
-          Copy-Item -Path 'README.md', 'CHANGELOG.md', 'CREDITS.md' -Destination $stage
+          Copy-Item -Path 'README.md', 'CHANGELOG.md', 'CREDITS.md', 'LICENSE', 'LICENSE-ASSETS' -Destination $stage
+          Copy-Item -Path 'assets/fonts/OFL.txt' -Destination $stage
           Copy-Item -Path "docs/releases/$tag.md" -Destination (Join-Path $stage 'RELEASE_NOTES.md')
           $zipName = "PocketWorkshop-$tag-windows-x86_64.zip"
           $zipPath = Join-Path 'build/release' $zipName

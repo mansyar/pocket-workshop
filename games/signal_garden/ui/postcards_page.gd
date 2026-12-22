@@ -324,8 +324,8 @@ func _refresh_error_queue() -> void:
 	)
 	_error_detail_label.tooltip_text = _error_detail_label.text
 	var has_multiple: bool = count > 1
-	_error_previous_button.visible = true
-	_error_next_button.visible = true
+	_error_previous_button.visible = has_multiple
+	_error_next_button.visible = has_multiple
 	_error_dismiss_button.visible = true
 	_error_previous_button.disabled = not has_multiple
 	_error_next_button.disabled = not has_multiple
