@@ -32,8 +32,9 @@ rendered with the `px` MCP pixel-art pipeline:
 | Recipe (source of truth) | Rendered output | Purpose |
 | --- | --- | --- |
 | `art/recipes/boot/seed_sprout_motif.px.json` | `assets/art/boot/seed_sprout_motif.png` | Reusable seed/sprout brand motif |
-| `art/recipes/brand/app_icon.px.json` | `assets/art/brand/app_icon.png` | Placeholder application icon (project icon, Windows executable icon source, Android launcher and splash icon source) |
-| `art/recipes/brand/boot_splash.px.json` | `assets/art/brand/boot_splash.png` | Engine boot splash replacement |
+| `art/recipes/brand/app_icon.px.json` | `assets/art/brand/app_icon.png` | Final application icon (project icon, Windows executable icon source, Android launcher and splash icon source): seed-and-sprout brand tile with gold sparkle and garden hills |
+| `art/recipes/brand/boot_splash.px.json` | `assets/art/brand/boot_splash.png` | Final boot splash: Pocket Workshop wordmark above the seed/sprout morning garden scene, rendered at 256x144 with nearest-neighbour filtering |
+| `art/recipes/ui/ui_wordmark_pocket_workshop.px.json` | `assets/art/ui/ui_wordmark_pocket_workshop.png` | Pocket Workshop wordmark lockup (208x32 pixel lettering with seed/sprout emblem and gold sparkle); the only baked-text brand asset, for the Garden Shed and pause header |
 | `art/recipes/warm_garden_morning.px.json` | `assets/art/palette/warm_garden_morning.png` | 20-colour warm garden morning palette swatch, shared by the recipes and the runtime palette |
 | `art/recipes/sg/*.px.json` | `assets/art/sg/*.png` | Signal Garden gameplay px art (tiles, sources, flowers, pulses, block and bloom effects) |
 | `art/recipes/ui/*.px.json` | `assets/art/ui/*.png` | Storybook Garden UI px art (panels, buttons, tabs, tray, seed note, icons) |
