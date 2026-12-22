@@ -21,7 +21,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-8 | Stabilize the MVP with cross-platform QA, playtest fixes, and the v0.1.0 release | chore | high | RM-4, RM-5, RM-6, RM-7 | 20261222-signal-garden-mvp-release | user |
 
 ## Later
 
