@@ -44,6 +44,7 @@ enum ResultCode {
 }
 
 const Sg := preload("res://games/signal_garden/core/sg_types.gd")
+const BenchRegistryCore := preload("res://common/core/bench_registry.gd")
 
 const CARDS_DIR: String = "res://games/signal_garden/data/cards"
 const CARD_FILE_SUFFIX: String = ".json"
@@ -261,6 +262,7 @@ var _hint_open: bool = false
 var _reduced_motion: bool = false
 var _signal_labels: bool = false
 var _completion_emitted: bool = false
+var _completion_hook: PostcardCompletionHook = null
 var _sandbox_seed: String = SgSandboxPresets.default_seed()
 var _sandbox_board: BoardState = null
 var _sandbox_undo_stack: Array[BoardState] = []
@@ -1280,6 +1282,16 @@ func _maybe_emit_card_completed() -> void:
 		return
 	_completion_emitted = true
 	card_completed.emit(card.id, card.postcard_id)
+	if _completion_hook != null:
+		_completion_hook.complete(BenchRegistryCore.SIGNAL_GARDEN_ID, card.id, card.postcard_id)
+
+
+func set_completion_hook(hook: PostcardCompletionHook) -> void:
+	_completion_hook = hook
+
+
+func completion_hook() -> PostcardCompletionHook:
+	return _completion_hook
 
 
 func current_tick() -> int:

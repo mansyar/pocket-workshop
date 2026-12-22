@@ -5,6 +5,8 @@ extends GdToolsTest
 
 const Sg := preload("res://games/signal_garden/core/sg_types.gd")
 const ControllerScript := preload("res://games/signal_garden/ui/play_controller.gd")
+const PostcardCompletionHookCore := preload("res://common/core/postcard_completion_hook.gd")
+const BenchRegistryCore := preload("res://common/core/bench_registry.gd")
 
 const FIXTURE_BASIC: String = "res://tests/fixtures/cards/fixture_basic.json"
 const FIXTURE_CHANNELS: String = "res://tests/fixtures/cards/fixture_channels.json"
@@ -564,6 +566,85 @@ func test_card_index_by_id_and_completion_signal_once_per_transition() -> void:
 	assert_eq(instant_events[0], "fixture_basic:postcard_fixture_basic")
 	assert_true(instant.grow().ok)
 	assert_eq(instant_events.size(), 2)
+
+
+func test_postcard_completion_hook_fires_once_for_new_solve_only() -> void:
+	var hook: PostcardCompletionHook = PostcardCompletionHookCore.new()
+	var events: Array = []
+	hook.postcard_completed.connect(
+		func(bench_id: String, card_id: String, postcard_id: String) -> void:
+			events.append([bench_id, card_id, postcard_id])
+	)
+	var controller: SgPlayController = _controller([FIXTURE_BASIC, FIXTURE_CHANNELS])
+	assert_null(controller.completion_hook())
+	controller.set_completion_hook(hook)
+	assert_eq(controller.completion_hook(), hook)
+	# Loading cards and selecting the active card do not fire the hook.
+	assert_eq(events.size(), 0)
+	_solve_fixture_basic(controller)
+	assert_true(controller.grow().ok)
+	_advance_until_completed(controller)
+	assert_eq(events.size(), 1)
+	assert_eq(
+		events[0], [BenchRegistryCore.SIGNAL_GARDEN_ID, "fixture_basic", "postcard_fixture_basic"]
+	)
+	# Replaying an already-completed card emits card_completed again, but not the hook.
+	var card_signals: Array = []
+	controller.card_completed.connect(
+		func(card_id: String, postcard_id: String) -> void:
+			card_signals.append([card_id, postcard_id])
+	)
+	assert_true(controller.grow().ok)
+	_advance_until_completed(controller)
+	assert_eq(card_signals.size(), 1)
+	assert_eq(events.size(), 1)
+	# Duplicate completion events for the same card cannot fire the hook again.
+	assert_false(hook.complete("signal_garden", "fixture_basic", "postcard_fixture_basic"))
+	assert_eq(events.size(), 1)
+
+
+func test_postcard_completion_hook_does_not_fire_on_restore_or_load() -> void:
+	var hook: PostcardCompletionHook = PostcardCompletionHookCore.new(["fixture_basic"])
+	var events: Array = []
+	hook.postcard_completed.connect(
+		func(bench_id: String, card_id: String, postcard_id: String) -> void:
+			events.append([bench_id, card_id, postcard_id])
+	)
+	assert_true(hook.is_completed(" fixture_basic "))
+	var restored_controller: SgPlayController = _controller([FIXTURE_BASIC, FIXTURE_CHANNELS])
+	restored_controller.set_completion_hook(hook)
+	_solve_fixture_basic(restored_controller)
+	assert_true(restored_controller.grow().ok)
+	_advance_until_completed(restored_controller)
+	assert_eq(events.size(), 0)
+	var loaded_controller: SgPlayController = _controller([FIXTURE_BASIC, FIXTURE_CHANNELS])
+	loaded_controller.set_completion_hook(hook)
+	assert_true(loaded_controller.select_card(1).ok)
+	assert_true(loaded_controller.select_card(0).ok)
+	assert_eq(events.size(), 0)
+	assert_eq(hook.completed_count(), 1)
+
+
+func test_postcard_completion_hook_contract_ignores_invalid_ids() -> void:
+	var hook: PostcardCompletionHook = PostcardCompletionHookCore.new()
+	var events: Array = []
+	hook.postcard_completed.connect(
+		func(bench_id: String, card_id: String, postcard_id: String) -> void:
+			events.append([bench_id, card_id, postcard_id])
+	)
+	hook.restore_completed(["", "   ", "card_restored"])
+	assert_true(hook.is_completed("card_restored"))
+	assert_eq(hook.completed_count(), 1)
+	assert_false(hook.complete("", "card_x", "postcard_x"))
+	assert_false(hook.complete("   ", "card_x", "postcard_x"))
+	assert_false(hook.complete("signal_garden", "   ", "postcard_x"))
+	assert_eq(events.size(), 0)
+	assert_true(hook.complete(" signal_garden ", " card_x ", " postcard_x "))
+	assert_eq(events.size(), 1)
+	assert_eq(events[0], ["signal_garden", "card_x", "postcard_x"])
+	assert_false(hook.complete("signal_garden", "card_x", "postcard_x"))
+	assert_eq(events.size(), 1)
+	assert_eq(hook.completed_count(), 2)
 
 
 func test_select_first_and_next_valid_card_recover_from_load_issues() -> void:

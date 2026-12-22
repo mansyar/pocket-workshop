@@ -381,6 +381,48 @@ func test_signals_and_autosave_on_every_mutation() -> void:
 	assert_eq(saved["settings"]["display"]["mode"], "windowed")
 
 
+func test_noop_commits_skip_disk_writes_and_explicit_save_still_writes() -> void:
+	var store: Variant = _new_store(TEST_PATH, false)
+	_connect_counts(store)
+	_profile_signals = 0
+	_settings_signals = 0
+	_progress_signals = 0
+	assert_false(store.load_profile())
+	# A no-op commit on a missing file must not create the profile or emit signals.
+	store.set_master_volume(1.0)
+	assert_false(FileAccess.file_exists(TEST_PATH))
+	assert_eq(_profile_signals, 0)
+	assert_eq(_settings_signals, 0)
+	assert_eq(_progress_signals, 0)
+	store.set_master_volume(0.4)
+	store.record_card_complete("card_a", "postcard_a")
+	store.set_last_active("cards", "card_a")
+	store.set_sandbox({"seed": "two_brooks"})
+	assert_eq(_profile_signals, 4)
+	assert_eq(_settings_signals, 1)
+	assert_eq(_progress_signals, 3)
+	assert_true(store.save_profile())
+	var canonical: String = _read_text(TEST_PATH)
+	assert_eq(canonical, ProfileSchemaCore.serialize(store.get_profile()))
+	var sentinel: String = '{"schema_version":1,"sentinel":"do-not-overwrite"}\n'
+	_write_text(TEST_PATH, sentinel)
+	# Byte-identical no-op commits across settings, progress, and sandbox skip the write.
+	store.set_master_volume(0.4)
+	store.record_card_complete("card_a", "postcard_a")
+	store.set_last_active("cards", "card_a")
+	store.set_sandbox(store.get_sandbox())
+	assert_eq(_read_text(TEST_PATH), sentinel, "no-op commits must not rewrite disk")
+	assert_false(FileAccess.file_exists(TEST_PATH + ".tmp"))
+	assert_false(FileAccess.file_exists(TEST_PATH + ".bak"))
+	assert_eq(_profile_signals, 4)
+	assert_eq(_settings_signals, 1)
+	assert_eq(_progress_signals, 3)
+	# Explicit save always writes, even when the in-memory profile is unchanged.
+	assert_true(store.save_profile())
+	assert_eq(_read_text(TEST_PATH), canonical, "explicit save must rewrite canonical profile")
+	assert_eq(_profile_signals, 4)
+
+
 func test_setter_normalization_and_invalid_inputs() -> void:
 	var store: Variant = _new_store()
 	store.set_master_volume(0.4)
