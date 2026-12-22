@@ -26,9 +26,9 @@ record.
 
 | Layer | Command | Result | Evidence |
 | --- | --- | --- | --- |
-| test + coverage + lint + import + smoke | `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2` | pass (409/409 tests, 95.8% lines / 88.7% branches, 52 files linted/formatted, import/smoke exit 0) | `verification/phase-R1.md` (fresh primary run on `aa21515`; Round 2 delta review reused this run for the fix delta) |
-| build (Windows release) | `godot --headless --path . --export-release "Windows Desktop" build/windows/PocketWorkshop.exe` | pass (exit 0) | `.conductor/evidence/phase-4/exports/windows_release.log` |
-| build (Android debug) | `godot --headless --path . --export-debug "Android" build/android/PocketWorkshop-debug.apk` | pass (exit 0) | `.conductor/evidence/phase-4/exports/android_debug.log` |
+| test + coverage + lint + import + smoke | `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2` | pass (409/409 tests, 95.8% lines / 88.7% branches, 52 files linted/formatted, import/smoke exit 0) | `verification/phase-R1.md` (on `aa21515`) and `verification/phase-R2.md` (fresh primary run on `21065c1`) |
+| build (Windows release) | `godot --headless --path . --export-release "Windows Desktop" build/windows/PocketWorkshop.exe` | pass (exit 0) | `.conductor/evidence/phase-R2/windows_release.log` (re-run after R2-F1) |
+| build (Android debug) | `godot --headless --path . --export-debug "Android" build/android/PocketWorkshop-debug.apk` | pass (exit 0) | `.conductor/evidence/phase-R2/android_debug.log` (re-run after R2-F1) |
 | packaging | Windows savepack log + Android APK archive inspection | pass (9 audio payloads + imports, wordmark/icon/splash packaged, 0 forbidden entries) | `.conductor/evidence/phase-4/exports/packaging-check.txt` |
 
 ## Requirements
@@ -110,7 +110,7 @@ record.
   - **Resolution (Round 2):** resolved at `aa21515` — `CHANGELOG.md` now states `conductor/tech-stack.md` documents the Python/numpy/scipy + ffmpeg pipeline added in `e5173ac`.
 
 - **F3 - `README.md` mentions a non-existent "gate toggle" trigger for `valve_toggle`**
-  - **File:** `README.md:116-117` (also `verification/phase-4.md:77`)
+  - **File:** `README.md:116-117` (also `verification/phase-4.md:75`)
   - **What:** Lists `valve_toggle` on valve open/close, filter switch, or gate toggle.
   - **Why:** No gate-toggle action exists in controller, board state, or UI; gates are driven passively by side pulses.
   - **Fix:** Change to "valve open/close or filter switch" and optionally note gates are pulse-driven rather than player-toggled.
@@ -125,7 +125,7 @@ record.
   - **Fix:** Add an end-to-end assertion against a fixture/card where two flowers bloom on the same tick and verify `bloom` fires once for that tick.
   - **Requirement:** FR-8, AC-7
   - **Test gap:** End-to-end multi-bloom-same-tick cue assertion.
-  - **Resolution (Round 2):** resolved at `aa21515` — `fixture_05_twin_bloom` + `test_audio_same_tick_multi_bloom_plays_bloom_cue_once` drive a real scene tick, assert ≥2 `EVENT_FLOWER_BLOOM` events in one tick, and assert `spy.count("bloom") == 1` for that tick and across the run.
+  - **Resolution (Round 2):** resolved at `aa21515` — `fixture_05_twin_bloom` + `test_audio_same_tick_multi_bloom_plays_bloom_cue_once` drive a real scene tick, assert at least 2 `EVENT_FLOWER_BLOOM` events in one tick, and assert `spy.count("bloom") == 1` for that tick and across the run.
 
 - **R2-F1 - Two unused `StyleBoxTexture` entries on `ui_panel_storybook.png` still use 14.0 margins**
   - **File:** `common/ui/storybook_theme.tres:642-651` (`StyleBoxTexture_g7ya3`, `TabContainer/styles/panel`) and `common/ui/storybook_theme.tres:708-717` (`StyleBoxTexture_gg08m`, `TooltipPanel/styles/panel`)
@@ -134,7 +134,7 @@ record.
   - **Fix:** Set both styleboxes' four texture margins to 17.0 and extend the theme regression assertion to cover `TabContainer` and `TooltipPanel`.
   - **Requirement:** FR-13
   - **Test gap:** Theme contract regression test should assert these stylebox margins too.
-  - **Resolution (Round 2 trivial-fix fast path):** pending — to be applied directly by the primary after recording this round.
+  - **Resolution (Round 2 trivial-fix fast path):** resolved at `21065c1` - both unused styleboxes set to 17.0 margins and the theme regression test extended to `TabContainer` and `TooltipPanel`; full gate passed (409/409 tests, clean lint/import/smoke) and exports succeeded. See `verification/phase-R2.md`.
 
 ## Overrides
 
@@ -148,8 +148,9 @@ implemented. Non-conductor changes are within the union of plan Touches or the
 Phase R1 fix touches, with documented deviations: Godot 4.8 generated
 `tests/test_audio_kit.gd.uid` companion UID, the Phase 1
 `conductor/tech-stack.md` update deferred to primary doc sync and completed in
-`e5173ac`, and Phase R1 residual `verification/phase-4.md:75` wording to be
-corrected in post-review doc sync.
+`e5173ac`, and Phase R1 residual `verification/phase-4.md:75` wording
+corrected in post-review doc sync. Round 2 trivial-fix fast path resolved
+`R2-F1` at `21065c1` with a theme regression test and full gate/export re-runs.
 
 ## Out of scope
 
@@ -170,12 +171,16 @@ corrected in post-review doc sync.
 
 ## Doc sync
 
-`pending` - Pre-review `conductor/tech-stack.md` sync committed at `e5173ac`;
-post-review documentation changes after the review fix phase remain pending.
+`updated` - Pre-review `conductor/tech-stack.md` sync committed at `e5173ac`.
+Post-review doc sync corrected the residual `gate toggle` wording in
+`verification/phase-4.md:75`, refreshed `verification/integrated.md` for the
+final checkpoints and 409-test gate, and recorded the R2-F1 trivial-fix
+resolution and export re-run in this review record. `conductor/product.md` and
+`conductor/product-guidelines.md` required no changes.
 
 ## History
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | PASS WITH FINDINGS | 0 | 0 | 1 | 3 | 0 |
-| 2 | PASS WITH FINDINGS | 0 | 0 | 0 | 1 | 4 |
+| 1 | PASS WITH FINDINGS | 0 | 0 | 1 | 3 | 4 |
+| 2 | PASS WITH FINDINGS | 0 | 0 | 0 | 1 | 1 |
