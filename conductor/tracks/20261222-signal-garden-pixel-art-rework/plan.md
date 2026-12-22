@@ -35,11 +35,14 @@
 - **Covers:** FR-2, FR-4, FR-7, FR-8, FR-9, NFR-1, NFR-2, NFR-3, NFR-4, NFR-6, AC-2, AC-4, AC-7, AC-8, AC-9
 - **Touches:** `art/recipes/sg/sg_tile_straight.px.json`, `art/recipes/sg/sg_tile_elbow.px.json`, `art/recipes/sg/sg_tile_splitter.px.json`, `art/recipes/sg/sg_tile_bridge.px.json`, `art/recipes/sg/sg_tile_delay.px.json`, `art/recipes/sg/sg_tile_valve.px.json`, `art/recipes/sg/sg_pulse_light.px.json`, `art/recipes/sg/sg_bloom_glow.px.json`, `art/recipes/sg/sg_blocked_puff.px.json`, `art/recipes/sg/sg_locked_marker.px.json`, `art/recipes/sg/sg_blocked_cell.px.json`, `assets/art/sg/sg_tile_straight.*`, `assets/art/sg/sg_tile_elbow.*`, `assets/art/sg/sg_tile_splitter.*`, `assets/art/sg/sg_tile_bridge.*`, `assets/art/sg/sg_tile_delay.*`, `assets/art/sg/sg_tile_valve.*`, `assets/art/sg/sg_pulse_light.*`, `assets/art/sg/sg_bloom_glow.*`, `assets/art/sg/sg_blocked_puff.*`, `assets/art/sg/sg_locked_marker.png`, `assets/art/sg/sg_blocked_cell.png`, `tests/test_sg_art_hygiene.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** e9468ec
+- **Evidence:** conductor/tracks/20261222-signal-garden-pixel-art-rework/verification/phase-2.md
 
-- [ ] **P2.T1: Add `tests/test_sg_art_hygiene.gd` baseline contracts for tile port bands/distinctness, VFX contrast, frame counts, and isolated-pixel noise** - covers: FR-8, AC-8
-- [ ] **P2.T2: Rework passive/stateful tile recipes onto wood/stone-rimmed plates with aligned ports and render/inspect updated PNG/sheets** - covers: FR-2, FR-7, FR-9, AC-2, AC-7, AC-9
-- [ ] **P2.T3: Rework VFX/marker recipes with dark contrast anchors and faceted marker shading, complete hygiene contracts, and render/inspect updated PNG/sheets** - covers: FR-4, FR-7, FR-8, FR-9, AC-4, AC-7, AC-8, AC-9
+- [x] **P2.T1: Add `tests/test_sg_art_hygiene.gd` baseline contracts for tile port bands/distinctness, VFX contrast, frame counts, and isolated-pixel noise** - covers: FR-8, AC-8
+- [x] **P2.T2: Rework passive/stateful tile recipes onto wood/stone-rimmed plates with aligned ports and render/inspect updated PNG/sheets** - covers: FR-2, FR-7, FR-9, AC-2, AC-7, AC-9
+- [x] **P2.T3: Rework VFX/marker recipes with dark contrast anchors and faceted marker shading, complete hygiene contracts, and render/inspect updated PNG/sheets** - covers: FR-4, FR-7, FR-8, FR-9, AC-4, AC-7, AC-8, AC-9
 
 ## Phase 3: UI 9-slice surfaces, theme margins, and docs
 
