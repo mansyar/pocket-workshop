@@ -45,7 +45,7 @@ coverage:
 verification:
   layers: ["static", "typecheck", "unit", "contract", "smoke", "build", "visual"]
   retry: 2
-  manual_exceptions: ["Audio listening and feel", "Physical Android device check when emulator is unavailable"]
+  manual_exceptions: ["Audio listening and feel", "Physical Android device check when emulator is unavailable", "External five-tester playtest", "Android release signing", "Release-owner approval to tag and publish"]
 git:
   base_branch: "main"
   fetch: true

@@ -74,7 +74,7 @@ flowers bloom.
   (256x144), final 208x32 Pocket Workshop wordmark lockup, distinct 24x24
   Garden Shed and Postcards navigation icons, 20-colour warm garden morning
   palette, and the audited Signal Garden gameplay/UI art set.
-- A `gd-tools` 1.0.0 harness with 437 unit, scene, audio, brand, and contract
+- A `gd-tools` 1.0.0 harness with 438 unit, scene, audio, brand, and contract
   tests and an 80% line / 70% branch coverage gate; the current suite passes
   at 92.4% lines and 83.1% branches.
 - Windows Desktop release and Android debug export presets, verified locally;
@@ -444,7 +444,7 @@ gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 
 ## Verification
 
 - **Automated gate:** the combined command above passes with format and lint
-  clean, 437 tests passing, and 92.4% line coverage / 83.1% branch coverage
+  clean, 438 tests passing, and 92.4% line coverage / 83.1% branch coverage
   against the 80% / 70% gate. `tests/test_sg_cards.gd` is the content contract
   suite for the 20-card inventory/order, schema, progression coverage,
   legal-edit solvability, copy rules, and postcard links, while

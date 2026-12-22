@@ -40,7 +40,7 @@ Round 2 delta evidence: Phase R1 fix commit `7254c57` (squashed task commits `4a
 | FR-8 | P4.T1 | `tests/test_mvp_qa_sweep.gd`, `verification/phase-4.md` QA matrix | covered |
 | FR-9 | P4.T2 | `docs/PLAYTEST.md`, `docs/RELEASE.md` | covered |
 | FR-10 | P5.T1 | `.github/workflows/release.yml`, `tests/test_release_workflow.gd` | fully covered (F1, F2 resolved) |
-| FR-11 | P5.T2 | `project.godot`, `CHANGELOG.md`, `README.md`, `docs/releases/v0.1.0.md`, `conductor/{workflow,tech-stack}.md` | covered; F5 and R2-F1 queued for post-review doc sync |
+| FR-11 | P5.T2 | `project.godot`, `CHANGELOG.md`, `README.md`, `docs/releases/v0.1.0.md`, `conductor/{workflow,tech-stack}.md` | fully covered (F4, F5, R2-F1 resolved) |
 | FR-12 | P5.T3 | `tools/audio/synth_audio.py`, `LICENSE-ASSETS`, `CREDITS.md`, `README.md` | covered |
 | FR-13 | Primary setup + completion | `conductor/roadmap.md`, `.conductor/runs/` | covered |
 | FR-14 | Post-merge primary | `verification/integrated.md` pending-manual notes | pending by design |
@@ -108,7 +108,7 @@ Round 2 delta evidence: Phase R1 fix commit `7254c57` (squashed task commits `4a
   - **Fix:** Add external five-tester playtest, Android release signing, and release-owner tag approval to `verification.manual_exceptions`.
   - **Requirement:** FR-11, NFR-6
   - **Test gap:** None (workflow config consistency).
-  - **Resolution:** Deferred to primary post-review doc sync per Phase R1 plan note.
+  - **Resolution:** Resolved in post-review doc sync — added external five-tester playtest, Android release signing, and release-owner tag/publish approval to `verification.manual_exceptions`.
 
 - **R2-F1 — Stale `437` test count in live docs after Phase R1 raised suite to `438`**
   - **File:** `README.md:77`, `README.md:447`, `docs/releases/v0.1.0.md:85`, `docs/releases/v0.1.0.md:88`
@@ -117,7 +117,7 @@ Round 2 delta evidence: Phase R1 fix commit `7254c57` (squashed task commits `4a
   - **Fix:** Refresh those four live citations from `437` to `438` during primary post-review doc sync; keep historical phase snapshots unchanged.
   - **Requirement:** FR-11, AC-11
   - **Test gap:** None (prose accuracy).
-  - **Resolution:** Pending post-review doc sync.
+  - **Resolution:** Resolved in post-review doc sync — refreshed live README and v0.1.0 release-note test counts from `437` to `438`.
 
 ## Overrides
 
@@ -137,11 +137,11 @@ All 5 phases and Phase R1 are marked `verified` with checkpoints `83e8bc8`, `345
 
 ## Doc sync
 
-`pending` — post-review sync will apply F5 (`conductor/workflow.md` YAML manual exceptions) and R2-F1 (`437` → `438` live test counts), refresh integrated verification, and record completion.
+`updated` — post-review sync applied F5 (`conductor/workflow.md` YAML manual exceptions) and R2-F1 (`437` → `438` live test counts), refreshed integrated verification, and confirmed `conductor/product.md` and `conductor/product-guidelines.md` unchanged.
 
 ## History
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | PASS WITH FINDINGS | 0 | 0 | 0 | 5 | 0 |
-| 2 | PASS WITH FINDINGS | 0 | 0 | 0 | 1 open + 1 new | 4 |
+| 1 | PASS WITH FINDINGS | 0 | 0 | 0 | 5 | 4 |
+| 2 | PASS WITH FINDINGS | 0 | 0 | 0 | 1 open + 1 new | 2 |
