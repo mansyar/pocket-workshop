@@ -1,4 +1,5 @@
-# gdlint: disable=max-public-methods,max-file-lines
+# gdlint: disable=max-public-methods
+# Public page facade: lifecycle, entry accessors, and load-error APIs are consumed by scene/tests.
 class_name SgPostcardsPage
 extends Control
 
@@ -22,6 +23,7 @@ const IllustrationScript: Script = preload("res://games/signal_garden/ui/postcar
 const LockIconTexture: Texture2D = preload("res://assets/art/ui/ui_icon_lock.png")
 const PrevIconTexture: Texture2D = preload("res://assets/art/ui/ui_icon_prev.png")
 const NextIconTexture: Texture2D = preload("res://assets/art/ui/ui_icon_next.png")
+const Widgets := preload("res://games/signal_garden/ui/postcards_page_widgets.gd")
 
 const KEY_TITLE: String = "SG_POSTCARDS_TITLE"
 const KEY_SUBTITLE: String = "SG_POSTCARDS_SUBTITLE"
@@ -35,80 +37,13 @@ const KEY_ACTION_PREVIOUS_LOAD_ISSUE: String = "SG_ACTION_PREVIOUS_LOAD_ISSUE"
 const KEY_ACTION_NEXT_LOAD_ISSUE: String = "SG_ACTION_NEXT_LOAD_ISSUE"
 const KEY_ACTION_DISMISS_LOAD_ISSUES: String = "SG_ACTION_DISMISS_LOAD_ISSUES"
 
-
-class PostcardLoadError:
-	extends RefCounted
-
-	var path: String = ""
-	var error_key: String = KEY_LOAD_ERROR_POSTCARD
-	var errors: Array[Dictionary] = []
-
-
-class EntryRow:
-	extends Control
-
-	var unlocked: bool = false
-
-	func _init() -> void:
-		custom_minimum_size = Vector2(0, ENTRY_HEIGHT)
-		size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		focus_mode = Control.FOCUS_ALL
-		mouse_filter = Control.MOUSE_FILTER_STOP
-		focus_entered.connect(_on_focus_changed)
-		focus_exited.connect(_on_focus_changed)
-
-	func _on_focus_changed() -> void:
-		queue_redraw()
-
-	func _draw() -> void:
-		var rect := Rect2(Vector2.ZERO, size)
-		var paper: Color = (
-			WarmGardenPalette.CREAM_LIGHT if unlocked else WarmGardenPalette.CREAM_SHADOW
-		)
-		draw_rect(rect, paper, true)
-		draw_rect(rect.grow(-1.0), WarmGardenPalette.BARK, false, 2.0)
-		if not unlocked:
-			var right: float = size.x - 18.0
-			draw_line(
-				Vector2(right - 26.0, 14.0), Vector2(right, 14.0), WarmGardenPalette.SOIL, 2.0
-			)
-			draw_line(
-				Vector2(right - 26.0, 22.0),
-				Vector2(right - 10.0, 22.0),
-				WarmGardenPalette.SOIL,
-				2.0
-			)
-		if has_focus():
-			draw_rect(rect.grow(-4.0), WarmGardenPalette.GOLD_DEEP, false, 3.0)
-
-
-class LockedStamp:
-	extends Control
-
-	func _init() -> void:
-		custom_minimum_size = Vector2(64, 64)
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _draw() -> void:
-		var page := Rect2(Vector2(8.0, 2.0), Vector2(48.0, 60.0))
-		draw_rect(page, WarmGardenPalette.CREAM_SHADOW, true)
-		draw_rect(page, WarmGardenPalette.SOIL, false, 2.0)
-		draw_line(Vector2(44.0, 2.0), Vector2(56.0, 14.0), WarmGardenPalette.SOIL, 2.0)
-		draw_line(Vector2(44.0, 2.0), Vector2(44.0, 14.0), WarmGardenPalette.SOIL, 2.0)
-		draw_line(Vector2(44.0, 14.0), Vector2(56.0, 14.0), WarmGardenPalette.SOIL, 2.0)
-		draw_arc(Vector2(32.0, 36.0), 17.0, 0.0, TAU, 24, WarmGardenPalette.SOIL, 2.0, true)
-		draw_texture_rect(
-			LockIconTexture, Rect2(20.0, 24.0, 24.0, 24.0), false, Color(1, 1, 1, 0.78)
-		)
-
-
 var _back_button: Button = null
 var _scroll: ScrollContainer = null
 var _entries_list: VBoxContainer = null
 var _title_label: Label = null
 var _subtitle_label: Label = null
 var _entries: Array[Dictionary] = []
-var _load_errors: Array[PostcardLoadError] = []
+var _load_errors: Array[Widgets.PostcardLoadError] = []
 var _active_load_error_index: int = -1
 var _error_status_label: Label = null
 var _error_detail_label: Label = null
@@ -166,8 +101,8 @@ func _load_postcards(dir_path: String = POSTCARDS_DIR) -> void:
 		_active_load_error_index = 0
 
 
-func _make_load_error(path: String, result: Variant) -> PostcardLoadError:
-	var load_error: PostcardLoadError = PostcardLoadError.new()
+func _make_load_error(path: String, result: Variant) -> Widgets.PostcardLoadError:
+	var load_error: Widgets.PostcardLoadError = Widgets.PostcardLoadError.new()
 	load_error.path = path
 	if result == null:
 		load_error.errors.append({"code": 0, "field": "", "message": "postcard could not be read"})
@@ -362,7 +297,7 @@ func _refresh_error_queue() -> void:
 	):
 		return
 	var count: int = _load_errors.size()
-	var active_error: PostcardLoadError = active_load_error()
+	var active_error: Widgets.PostcardLoadError = active_load_error()
 	if count <= 0 or active_error == null:
 		_error_status_label.text = tr(KEY_LOAD_ERROR_QUEUE_EMPTY)
 		_error_status_label.tooltip_text = _error_status_label.text
@@ -397,7 +332,7 @@ func _refresh_error_queue() -> void:
 	_error_dismiss_button.disabled = false
 
 
-func load_errors() -> Array[PostcardLoadError]:
+func load_errors() -> Array[Widgets.PostcardLoadError]:
 	return _load_errors.duplicate()
 
 
@@ -415,7 +350,7 @@ func active_load_error_position() -> int:
 	return _active_load_error_index + 1
 
 
-func active_load_error() -> PostcardLoadError:
+func active_load_error() -> Widgets.PostcardLoadError:
 	if _active_load_error_index < 0 or _active_load_error_index >= _load_errors.size():
 		return null
 	return _load_errors[_active_load_error_index]
@@ -486,7 +421,7 @@ func _queue_controls() -> Array[Control]:
 
 func _build_entry_row(index: int, entry: Dictionary) -> void:
 	var postcard: Variant = entry["postcard"]
-	var row := EntryRow.new()
+	var row := Widgets.EntryRow.new()
 	row.name = "PostcardEntry_%02d" % (index + 1)
 	row.set_meta("postcard_id", postcard.id)
 	_entries_list.add_child(row)
@@ -507,7 +442,7 @@ func _build_entry_row(index: int, entry: Dictionary) -> void:
 	illustration.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	inner.add_child(illustration)
 
-	var locked_stamp := LockedStamp.new()
+	var locked_stamp := Widgets.LockedStamp.new()
 	locked_stamp.name = "EntryLockedStamp"
 	locked_stamp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	inner.add_child(locked_stamp)
@@ -584,9 +519,9 @@ func _refresh_from_profile() -> void:
 	for entry: Dictionary in _entries:
 		var postcard: Variant = entry["postcard"]
 		var unlocked: bool = unlocked_postcards.has(postcard.id)
-		var row: EntryRow = entry["row"]
+		var row: Widgets.EntryRow = entry["row"]
 		var illustration: Variant = entry["illustration"]
-		var locked_stamp: LockedStamp = entry["locked_stamp"]
+		var locked_stamp: Widgets.LockedStamp = entry["locked_stamp"]
 		var title_label: Label = entry["title_label"]
 		var big_idea_label: Label = entry["big_idea_label"]
 		var locked_label: Label = entry["locked_label"]
@@ -725,7 +660,7 @@ func focus_controls() -> Array[Control]:
 		if _is_focusable(control):
 			chain.append(control)
 	for entry: Dictionary in _entries:
-		var row: EntryRow = entry["row"]
+		var row: Widgets.EntryRow = entry["row"]
 		chain.append(row)
 	return chain
 
@@ -832,7 +767,7 @@ func _clear_all_focus_neighbors() -> void:
 		controls.append(_back_button)
 	controls.append_array(_queue_controls())
 	for entry: Dictionary in _entries:
-		var row: EntryRow = entry["row"]
+		var row: Widgets.EntryRow = entry["row"]
 		controls.append(row)
 	for control: Control in controls:
 		control.focus_neighbor_top = NodePath("")
