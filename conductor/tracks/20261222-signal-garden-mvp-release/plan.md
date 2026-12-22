@@ -85,14 +85,19 @@
 - **Covers:** FR-8, FR-9, NFR-2, NFR-6, AC-8, AC-9, AC-16
 - **Touches:** `docs/PLAYTEST.md`, `docs/RELEASE.md`, `games/signal_garden/**`, `common/**`, `autoload/**`, `tests/**`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P4.T1: Complete MVP QA sweep and objective defect fixes** — covers: FR-8
-  - [ ] **P4.T1.1: Automate QA checks for all 20 card solutions, postcard unlocks, four Sandbox seeds, profile recovery, copy/accessibility, and export contract**
-  - [ ] **P4.T1.2: Run Windows/Android QA captures and record the matrix; fix objective bugs only without speculative balance tuning**
-- [ ] **P4.T2: Add committed playtest kit and release checklist** — covers: FR-9
-  - [ ] **P4.T2.1: Write `docs/PLAYTEST.md` with the 15-minute five-tester protocol, prompts, success criteria, and privacy-safe notes**
-  - [ ] **P4.T2.2: Write `docs/RELEASE.md` with automated gates, artifact checks, pending manual signoffs, save compatibility, and rollback guidance**
+- [x] **P4.T1: Complete MVP QA sweep and objective defect fixes** — covers: FR-8
+  - [x] **P4.T1.1: Automate QA checks for all 20 card solutions, postcard unlocks, four Sandbox seeds, profile recovery, copy/accessibility, and export contract**
+  - [x] **P4.T1.2: Run Windows/Android QA captures and record the matrix; fix objective bugs only without speculative balance tuning**
+- [x] **P4.T2: Add committed playtest kit and release checklist** — covers: FR-9
+  - [x] **P4.T2.1: Write `docs/PLAYTEST.md` with the 15-minute five-tester protocol, prompts, success criteria, and privacy-safe notes**
+  - [x] **P4.T2.2: Write `docs/RELEASE.md` with automated gates, artifact checks, pending manual signoffs, save compatibility, and rollback guidance**
+
+**Result:** verified
+**Checkpoint:** fbb72b7
+**Evidence:** conductor/tracks/20261222-signal-garden-mvp-release/verification/phase-4.md
+**Note:** Added `tests/test_mvp_qa_sweep.gd` (3 end-to-end QA tests) and committed `docs/PLAYTEST.md`/`docs/RELEASE.md`. No product defects were found and no speculative tuning was made; pending human-only checks remain clearly marked as not performed. Windows/Android export artifacts and QA captures stayed uncommitted under `.conductor/evidence/phase-4/qa/` and `build/`.
 
 ## Phase 5: v0.1.0 release automation, metadata, and docs
 
