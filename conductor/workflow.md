@@ -226,10 +226,13 @@ is reviewed so gameplay rules cannot be excluded to pass the gate.
 - **Required checks:** the three CI jobs are required gates before merging.
   Enable GitHub branch protection on `main` requiring them once the workflow is
   live; until then this policy is enforced by the workflow.
-- **Release trigger:** the future manual version-tag (`v*`) release workflow
-  (RM-8) will build the Windows release zip and Android debug APK and attach
-  them to a GitHub Release. It is not part of the foundation track and no tag
-  trigger exists yet.
+- **Release trigger:** the tag-only release workflow in
+  `.github/workflows/release.yml` triggers on pushed `v*` tags. It runs `checks`
+  first, builds the Windows release zip and Android debug APK, and a
+  least-privilege `publish` job attaches both to a GitHub Release using
+  `docs/releases/<tag>.md` as release notes. Uploads are rerun-safe; no signing
+  keys are committed. Local verification and the human-only checklist live in
+  `docs/RELEASE.md`.
 
 ### Pass Criteria
 
@@ -287,6 +290,13 @@ include screenshots or a GIF/short video of the new behavior.
 - **Release signing credentials (post-MVP):** any Play Store upload keystore or
   store credentials are human-only, never committed, and not needed for the
   MVP's debug APK.
+- **External playtest:** the five-tester, 15-minute unaided playtest in
+  `docs/PLAYTEST.md` is human-only and must be recorded as pending until
+  performed.
+- **Pending manual checks:** release notes, README, and release checklists must
+  explicitly list every unperformed human-only check and must never claim an
+  agent completed it. Pushing a release tag and publishing the GitHub Release
+  require explicit release-owner approval.
 
 ## Quality Gates
 
@@ -418,26 +428,35 @@ A track is complete when:
 
 ## Release Flow
 
-MVP releases are manual; there is no store publishing or auto-deploy during the
-MVP. Pushing a version tag `vX.Y.Z` triggers CI to create a GitHub Release with
-the Windows release zip and Android debug APK attached.
+MVP releases are manual and tag-driven; there is no store publishing or
+auto-deploy during the MVP. Pushing an approved version tag `vX.Y.Z` on `main`
+triggers `.github/workflows/release.yml` to run checks, build the Windows release
+zip and Android debug APK, and publish them to a GitHub Release with
+`docs/releases/<tag>.md` as the release notes. Use `docs/RELEASE.md` for the
+detailed checklist and rollback guidance.
 
 ### Pre-Release Checklist
 
 - [ ] All required checks pass on `main`
 - [ ] Coverage gate met
 - [ ] Windows and Android exports built and launched once
-- [ ] Player instructions and `CHANGELOG.md` updated
+- [ ] Player instructions, `CHANGELOG.md`, `project.godot` version, and
+      `docs/releases/<tag>.md` updated
 - [ ] Human audio listening check recorded
+- [ ] External five-tester playtest status recorded
+- [ ] Physical Android device QA status recorded
 - [ ] Save compatibility checked for the version
+- [ ] Pending human-only checks explicitly listed in release notes; never marked
+      as performed by an agent
 
 ### Release Steps
 
 1. Merge the approved track PRs into `main`.
-2. Update `CHANGELOG.md` and bump the version.
-3. Push the version tag.
-4. Wait for the release workflow and verify the attached Windows and Android
-   artifacts.
+2. Confirm `CHANGELOG.md`, release notes, and version metadata on the tagged
+   commit, and confirm automated checks are green.
+3. Push the approved version tag.
+4. Wait for the release workflow and verify the attached Windows zip and Android
+   debug APK plus the pending-manual-check notes.
 5. Announce the GitHub Release with player notes.
 
 ### Post-Release

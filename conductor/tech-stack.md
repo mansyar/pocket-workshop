@@ -48,15 +48,17 @@ autoload/                     # runtime autoloads: ProfileStore, DisplayAdapter,
 common/                       # shared UI theme, helpers, tests
 games/signal_garden/
   core/                       # simulation, tile rules, card validators, postcard loader, Signal Garden profile state, Sandbox presets and layout schema
-  ui/                         # scenes, HUD, visual feedback, Garden Shed settings page, Postcards scrapbook and composed illustrations
+  ui/                         # scenes, HUD, visual feedback, Garden Shed settings page, Postcards scrapbook and composed illustrations, extracted typed UI helpers
   data/cards/                 # JSON card definitions
   data/postcards/             # JSON postcard metadata
+common/core/                  # shared pure contracts: bench registry, postcard completion hook, display/profile schema helpers
+docs/                         # playtest protocol, release checklist, versioned release notes
 art/recipes/                  # px source recipes
 assets/art/                   # imported PNGs / spritesheets
 assets/audio/                 # SFX and ambient files
 tests/                        # gd-tools native test suites
 tools/audio/                  # development-only deterministic audio synthesis and measurements (excluded from exports)
-.github/workflows/            # CI
+.github/workflows/            # CI and tag-triggered release workflow
 conductor/                    # project context and standards
 build/                        # local export artifacts (ignored)
 ```
@@ -77,8 +79,10 @@ build/                        # local export artifacts (ignored)
 - **PR flow:** feature/track branch → PR to `main`; required CI check; no direct pushes to `main`; `main` protected after the first push and first CI run.
 - **CI:** `.github/workflows/ci.yml` on `pull_request` and `push` to `main`, with three independent jobs pinned to Python 3.13, `gd-tools-cli==1.0.0`, `gdtoolkit==4.8.0`, Godot `4.8-stable` / templates `4.8.stable`, and Temurin Java 21: `checks` on `ubuntu-latest` (`gd-tools doctor --fix`, format check, lint, coverage-gated tests, headless import and smoke); `windows-export` on `windows-latest` (Windows release export, artifact `pocket-workshop-windows-x86_64`); `android-export` on `ubuntu-latest` (Android SDK packages `platform-tools`, `platforms;android-36`, `build-tools;36.1.0`, `ndk;29.0.14206865`, `cmake;3.22.1`, generated debug keystore and `editor_settings-4.8.tres`, Gradle debug APK, artifact `pocket-workshop-android-debug`). **2026-12-21:** workflow implemented and validated locally; first hosted run is on the foundation PR.
 - **Builds:** Windows release and Android debug APK are built both in GitHub Actions and locally; release Android signing stays local/human-only. **2026-12-21:** both export presets exclude development-only paths (`addons/gd-tools-*`, `tests/*`, `art/recipes/*`, `conductor/*`); package inspection confirms shipped builds contain only runtime assets. **2026-12-22 (RM-7):** exports also exclude `tools/*`, and package inspection confirms all nine audio assets plus the final wordmark/icon/splash are included while tools, recipes, tests, addons, and Conductor files are excluded.
-- **Hosting:** no runtime server, database, or external service. Distribution artifacts are CI/local build files for now.
-- **Secrets:** only standard `GITHUB_TOKEN` in CI; no runtime secrets.
+- **Hosting:** no runtime server, database, or external service. Distribution artifacts are versioned GitHub Releases published by `.github/workflows/release.yml` from approved `v*` tags (Windows release zip and Android debug APK), plus local/CI workflow artifacts for development.
+- **Secrets:** only the standard `GITHUB_TOKEN`; `.github/workflows/release.yml` keeps top-level `contents: read` and grants `contents: write` only to the `publish` job after checks and exports. No runtime secrets or signing keystores are committed.
+- **Version:** `project.godot` `application/config/version` is `0.1.0`; release notes live under `docs/releases/` and are validated against the pushed tag before publishing.
+- **2026-12-22 (RM-8):** added the tag-only release workflow, v0.1.0 metadata/release notes, `docs/PLAYTEST.md` and `docs/RELEASE.md`; human-only checks (audio listening/feel, five-tester playtest, physical Android device QA, release signing, release-owner tag approval) remain pending and are explicitly listed in release docs.
 
 ## Local Development Environment
 - **Host:** Windows, native (no containers).
