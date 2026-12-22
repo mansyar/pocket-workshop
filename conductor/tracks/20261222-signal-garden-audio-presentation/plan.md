@@ -77,12 +77,17 @@
 - **Covers:** FR-14, FR-15, FR-16, FR-17, FR-18, FR-19, NFR-4, NFR-6, AC-10, AC-11, AC-12, AC-13, AC-14, AC-15
 - **Touches:** `games/signal_garden/ui/garden_shed_page.gd`, `games/signal_garden/ui/play_scene.gd`, `games/signal_garden/ui/play_controller.gd`, `common/i18n/sg_strings.csv`, `common/i18n/sg_strings.en.translation`, `README.md`, `CHANGELOG.md`, `CREDITS.md`, `conductor/tech-stack.md`, `tests/test_garden_shed_page.gd`, `tests/test_sg_play_scene.gd`, `tests/test_sg_play_controller.gd`, `tests/test_brand_presentation.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P4.T1: Show the wordmark in the Garden Shed/pause header alongside readable page text, add tests and capture visual evidence** — covers: FR-14, NFR-4, AC-10
-- [ ] **P4.T2: Fix the 8-tile tray overflow while preserving 44x44 targets, add layout/focus regression tests and capture visual evidence** — covers: FR-15, NFR-4, AC-11
-- [ ] **P4.T3: Clear hint-open state centrally when switching Cards -> Sandbox, remove redundant scene-only handling, and add controller/scene regression tests** — covers: FR-16, AC-12
-- [ ] **P4.T4: Remove unused `SG_LABEL_SANDBOX_TITLE`/`SG_LABEL_SANDBOX_BODY` keys/constants/translation entries and add clear-specific empty-Clear Sandbox result copy with tests** — covers: FR-17, FR-18, NFR-4, AC-13, AC-14
-- [ ] **P4.T5: Update `README.md`, `CHANGELOG.md`, `tech-stack.md` and `CREDITS.md` for final audio/art/presentation and note the deferred profile-write debt** — covers: FR-19, AC-15
-- [ ] **P4.T6: Capture visual evidence for Cards 8-tile tray, Sandbox, Garden Shed wordmark, Postcards and icon/splash; collect audio measurements and record the human listening exception** — covers: FR-19, NFR-2, NFR-4, AC-15
-- [ ] **P4.T7: Run Windows release and Android debug exports; verify audio/art assets are packaged and `tools/`/recipes are excluded** — covers: NFR-6, AC-15
+- [x] **P4.T1: Show the wordmark in the Garden Shed/pause header alongside readable page text, add tests and capture visual evidence** - covers: FR-14, NFR-4, AC-10
+- [x] **P4.T2: Fix the 8-tile tray overflow while preserving 44x44 targets, add layout/focus regression tests and capture visual evidence** - covers: FR-15, NFR-4, AC-11
+- [x] **P4.T3: Clear hint-open state centrally when switching Cards -> Sandbox, remove redundant scene-only handling, and add controller/scene regression tests** - covers: FR-16, AC-12
+- [x] **P4.T4: Remove unused `SG_LABEL_SANDBOX_TITLE`/`SG_LABEL_SANDBOX_BODY` keys/constants/translation entries and add clear-specific empty-Clear Sandbox result copy with tests** - covers: FR-17, FR-18, NFR-4, AC-13, AC-14
+- [x] **P4.T5: Update `README.md`, `CHANGELOG.md`, `tech-stack.md` and `CREDITS.md` for final audio/art/presentation and note the deferred profile-write debt** - covers: FR-19, AC-15
+- [x] **P4.T6: Capture visual evidence for Cards 8-tile tray, Sandbox, Garden Shed wordmark, Postcards and icon/splash; collect audio measurements and record the human listening exception** - covers: FR-19, NFR-2, NFR-4, AC-15
+- [x] **P4.T7: Run Windows release and Android debug exports; verify audio/art assets are packaged and `tools/`/recipes are excluded** - covers: NFR-6, AC-15
+
+**Result:** verified
+**Checkpoint:** bba685b
+**Evidence:** conductor/tracks/20261222-signal-garden-audio-presentation/verification/phase-4.md
+**Note:** Wordmark in Garden Shed header, 8-tile tray fits 376x56 panel with 44x44 slots, hint clears centrally, legacy Sandbox keys removed, clear-specific empty-Clear copy added, visual/audio evidence and exports recorded; tech-stack update deferred to primary doc sync; human listening remains manual exception.
