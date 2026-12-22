@@ -57,11 +57,16 @@
 - **Covers:** FR-11, FR-12, FR-13, FR-4, NFR-5, AC-9
 - **Touches:** `art/recipes/ui/ui_wordmark_pocket_workshop.px.json`, `art/recipes/brand/app_icon.px.json`, `art/recipes/brand/boot_splash.px.json`, `art/recipes/**`, `assets/art/ui/ui_wordmark_pocket_workshop.png`, `assets/art/brand/app_icon.png`, `assets/art/brand/boot_splash.png`, `assets/art/**`, `tests/test_brand_presentation.gd`, `tests/test_sg_art_contract.gd`, `CREDITS.md`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Author the `px` wordmark recipe, validate/render it to `assets/art/ui/ui_wordmark_pocket_workshop.png`, and add palette/asset tests** — covers: FR-11, NFR-5
-- [ ] **P3.T2: Finalize and render the app icon and boot splash recipes from the wordmark/seed-sprout motif** — covers: FR-12, NFR-5
-- [ ] **P3.T3: Audit existing `px` recipes, make targeted recipe-first polish, re-render changed pieces, and update brand tests and `CREDITS.md` art descriptions** — covers: FR-13, FR-4, AC-9
+- [x] **P3.T1: Author the `px` wordmark recipe, validate/render it to `assets/art/ui/ui_wordmark_pocket_workshop.png`, and add palette/asset tests** - covers: FR-11, NFR-5
+- [x] **P3.T2: Finalize and render the app icon and boot splash recipes from the wordmark/seed-sprout motif** - covers: FR-12, NFR-5
+- [x] **P3.T3: Audit existing `px` recipes, make targeted recipe-first polish, re-render changed pieces, and update brand tests and `CREDITS.md` art descriptions** - covers: FR-13, FR-4, AC-9
+
+**Result:** verified
+**Checkpoint:** 0fb5ea6
+**Evidence:** conductor/tracks/20261222-signal-garden-audio-presentation/verification/phase-3.md
+**Note:** Wordmark is 208x32 (11 palette colors), final app icon 64x64 (13 colors), final boot splash 256x144 (16 colors); all 71 recipes audited with px_validate and px_render_diff, 68 unchanged.
 
 ## Phase 4: Final garden presentation and RM-6 UI/UX debt fixes
 
