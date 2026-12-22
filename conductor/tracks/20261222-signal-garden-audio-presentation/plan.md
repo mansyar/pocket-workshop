@@ -99,9 +99,14 @@
 - **Covers:** F1, F2, F3, F4
 - **Touches:** `common/ui/storybook_theme.tres`, `tests/test_sg_theme_contract.gd`, `CHANGELOG.md`, `README.md`, `tests/test_sg_play_scene.gd`, `conductor/tracks/20261222-signal-garden-audio-presentation/verification/phase-R1.md`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** aa21515
+- **Evidence:** conductor/tracks/20261222-signal-garden-audio-presentation/verification/phase-R1.md
 
-- [ ] **R1.T1: Fix StorybookPanel corner-dot stretch and add theme/visual regression coverage** - covers: F1
-  - [ ] **R1.T1.1: Set `StyleBoxTexture_yi4d0` texture margins to 17.0 so gold corner dots stay unstretched, add a theme contract regression assertion, and capture updated Garden Shed/Postcards visuals**
-- [ ] **R1.T2: Correct stale documentation and add end-to-end same-tick multi-bloom cue coverage** - covers: F2, F3, F4
-  - [ ] **R1.T2.1: Fix CHANGELOG doc-sync note and README `valve_toggle` wording, add a two-flower same-tick bloom test asserting one `bloom` cue, run the full gate, and record evidence in `verification/phase-R1.md`**
+- [x] **R1.T1: Fix StorybookPanel corner-dot stretch and add theme/visual regression coverage** - covers: F1
+  - [x] **R1.T1.1: Set `StyleBoxTexture_yi4d0` texture margins to 17.0 so gold corner dots stay unstretched, add a theme contract regression assertion, and capture updated Garden Shed/Postcards visuals**
+- [x] **R1.T2: Correct stale documentation and add end-to-end same-tick multi-bloom cue coverage** - covers: F2, F3, F4
+  - [x] **R1.T2.1: Fix CHANGELOG doc-sync note and README `valve_toggle` wording, add a two-flower same-tick bloom test asserting one `bloom` cue, run the full gate, and record evidence in `verification/phase-R1.md`**
+
+**Note:** F1-F4 resolved and independently verified; `verification/phase-4.md:77` residual gate-toggle wording deferred to primary post-review doc sync.
