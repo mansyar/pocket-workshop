@@ -41,11 +41,11 @@ Local preset outputs:
 - Android: `build/android/PocketWorkshop-debug.apk`, built with Gradle for
   `arm64-v8a` only and minimum SDK 29 (Android 10).
 
-Release attachments should be clearly named with the product, version, and
-platform, for example `PocketWorkshop-v0.1.0-windows.zip` and
-`PocketWorkshop-v0.1.0-android-debug.apk`. The Windows zip should contain
-`PocketWorkshop.exe` and the release notes or license files required by the
-release workflow. Check the names in the published GitHub Release against the
+Release attachments are named with the product, version, and platform:
+`PocketWorkshop-v0.1.0-windows-x86_64.zip` and
+`PocketWorkshop-v0.1.0-android-arm64-debug.apk`. The Windows zip contains
+`PocketWorkshop.exe`, `README.md`, `CHANGELOG.md`, `CREDITS.md`, and
+`RELEASE_NOTES.md`. Check the names in the published GitHub Release against the
 release notes and workflow output. Local preset output names must stay in sync
 with `export_presets.cfg` and `tests/test_export_presets.gd`; do not rename
 them in one place only.
