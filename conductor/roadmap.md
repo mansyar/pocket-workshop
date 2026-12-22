@@ -25,7 +25,7 @@
 | RM-5 | Add versioned profile save, resume, settings, and Postcards collection | feature | high | RM-3, RM-4 | — | user |
 | RM-6 | Add the seeded free-play Sandbox with presets and persistence | feature | high | RM-3, RM-5 | — | user |
 | RM-7 | Produce the px art kit and synthesized audio kit, and apply the final garden presentation | feature | high | RM-3 | — | user |
-| RM-8 | Stabilize the MVP with cross-platform QA, playtest fixes, and the v0.1.0 release | chore | high | RM-4, RM-5, RM-6, RM-7 | — | user |
+| RM-8 | Stabilize the MVP with cross-platform QA, playtest fixes, and the v0.1.0 release | chore | high | RM-4, RM-5, RM-6, RM-7 | 20261222-signal-garden-mvp-release | user |
 
 ## Later
 
