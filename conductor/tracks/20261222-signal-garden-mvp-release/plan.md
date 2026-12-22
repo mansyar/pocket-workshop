@@ -38,17 +38,22 @@
 - **Covers:** FR-4, FR-6, FR-7, NFR-2, AC-4, AC-6, AC-7
 - **Touches:** `art/recipes/ui/ui_icon_garden_shed.px.json`, `art/recipes/ui/ui_icon_postcards.px.json`, `assets/art/ui/ui_icon_garden_shed.png`, `assets/art/ui/ui_icon_postcards.png`, `assets/art/ui/ui_icon_garden_shed.png.import`, `assets/art/ui/ui_icon_postcards.png.import`, `games/signal_garden/ui/play_scene.gd`, `games/signal_garden/ui/play_controller.gd`, `games/signal_garden/ui/garden_shed_page.gd`, `games/signal_garden/ui/postcards_page.gd`, `common/i18n/sg_strings.csv`, `common/i18n/sg_strings.en.translation`, `CREDITS.md`, `tests/test_sg_art_contract.gd`, `tests/test_sg_theme_contract.gd`, `tests/test_sg_play_scene.gd`, `tests/test_sg_play_controller.gd`, `tests/test_garden_shed_page.gd`, `tests/test_sg_postcards_page.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Add distinct 24x24 px Garden Shed and Postcards nav icons** — covers: FR-4
-  - [ ] **P2.T1.1: Author, validate, and render palette-only binary-alpha icon recipes**
-  - [ ] **P2.T1.2: Wire the icons to Garden Shed/Postcards buttons, remove destination icon reuse, and update art/theme/CREDITS contracts**
-- [ ] **P2.T2: Queue multiple card and postcard load errors** — covers: FR-6
-  - [ ] **P2.T2.1: Add ordered error queue state/controls with next/previous navigation and clear empty state**
-  - [ ] **P2.T2.2: Add tests showing all errors are inspectable in order and none are dropped across reloads**
-- [ ] **P2.T3: Fix overlay focus handoff and StatusRow safe margins** — covers: FR-7
-  - [ ] **P2.T3.1: Move focus into opened overlays and return it to the invoking control or default on close/Esc/Back**
-  - [ ] **P2.T3.2: Keep StatusRow contextual button inside 640x360 safe area for long locale text and add focus/layout tests**
+- [x] **P2.T1: Add distinct 24x24 px Garden Shed and Postcards nav icons** — covers: FR-4
+  - [x] **P2.T1.1: Author, validate, and render palette-only binary-alpha icon recipes**
+  - [x] **P2.T1.2: Wire the icons to Garden Shed/Postcards buttons, remove destination icon reuse, and update art/theme/CREDITS contracts**
+- [x] **P2.T2: Queue multiple card and postcard load errors** — covers: FR-6
+  - [x] **P2.T2.1: Add ordered error queue state/controls with next/previous navigation and clear empty state**
+  - [x] **P2.T2.2: Add tests showing all errors are inspectable in order and none are dropped across reloads**
+- [x] **P2.T3: Fix overlay focus handoff and StatusRow safe margins** — covers: FR-7
+  - [x] **P2.T3.1: Move focus into opened overlays and return it to the invoking control or default on close/Esc/Back**
+  - [x] **P2.T3.2: Keep StatusRow contextual button inside 640x360 safe area for long locale text and add focus/layout tests**
+
+**Result:** verified
+**Checkpoint:** 345148c
+**Evidence:** conductor/tracks/20261222-signal-garden-mvp-release/verification/phase-2.md
+**Note:** Godot `.import` files for the two new icon PNGs were added within Touches; `tests/test_sg_theme_contract.gd` needed no change. Windows screenshots and scratch generator stayed uncommitted under `.conductor/evidence/phase-2/`.
 
 ## Phase 3: F7 UI modularization and lint-debt retirement
 
