@@ -317,3 +317,40 @@ func test_copy_rows_for_new_postcards_strings_are_valid() -> void:
 			"wrong", "error", "fail", "boolean", "logic gate", "state machine", "tick rate"
 		]:
 			assert_false(value.to_lower().contains(banned), key + " contains " + banned)
+
+
+func test_audio_ui_click_on_back_button_but_not_escape_or_programmatic_back() -> void:
+	var page: SgPostcardsPage = _make_page()
+	await wait_process_frame()
+	var spy: AudioSpy = AudioSpy.new()
+	auto_free(spy)
+	page.set_audio_director_for_test(spy)
+	page.open_page()
+	await wait_process_frame()
+	page.back_button().pressed.emit()
+	assert_eq(spy.cues, ["ui_click"])
+	assert_false(page.is_open())
+	page.open_page()
+	await wait_process_frame()
+	spy.cues.clear()
+	var escape: InputEventKey = InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	page._unhandled_key_input(escape)
+	assert_false(page.is_open())
+	assert_empty(spy.cues)
+	page.open_page()
+	spy.cues.clear()
+	page.request_back()
+	assert_false(page.is_open())
+	assert_empty(spy.cues)
+
+
+class AudioSpy:
+	extends Node
+
+	var cues: Array[String] = []
+
+	func play_cue(cue: String) -> bool:
+		cues.append(cue)
+		return true

@@ -64,6 +64,30 @@ func test_panels_and_named_panel_variations_are_9_slice_textured() -> void:
 		assert_stylebox_texture(theme, variation, "panel", String(PANEL_VARIATIONS[variation]))
 
 
+func test_storybook_panel_texture_margins_keep_accent_dots_unstretched() -> void:
+	# The 48x48 ui_panel_storybook.png places 1x1 gold accent dots at (15, 15),
+	# (32, 15), (15, 32), and (32, 32). A 17px 9-slice margin keeps every dot
+	# inside an unstretched corner instead of stretching it behind panel text.
+	var theme: Dictionary = _theme()
+	var panel_types: Array[String] = [
+		"StorybookPanel",
+		"Panel",
+		"PanelContainer",
+		"TabContainer",
+		"TooltipPanel",
+	]
+	for type_name: String in panel_types:
+		var sb: Dictionary = _stylebox_for(theme, type_name, "panel")
+		for side: String in ["left", "top", "right", "bottom"]:
+			var margin: float = float(sb["props"]["texture_margin_" + side])
+			assert_eq(margin, 17.0, type_name + " " + side)
+	var png_size: Vector2i = _png_size(UI_ART_DIR + "ui_panel_storybook.png")
+	assert_eq(png_size, Vector2i(48, 48))
+	for dot: Vector2i in [Vector2i(15, 15), Vector2i(32, 15), Vector2i(15, 32), Vector2i(32, 32)]:
+		assert_true(dot.x < 17 or dot.x >= png_size.x - 17, str(dot))
+		assert_true(dot.y < 17 or dot.y >= png_size.y - 17, str(dot))
+
+
 func test_button_variations_define_every_state_and_44px_targets() -> void:
 	var theme: Dictionary = _theme()
 	for type_name: String in BUTTON_PREFIXES.keys():

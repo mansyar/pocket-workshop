@@ -18,6 +18,18 @@ const DEVELOPMENT_EXCLUDE_FILTERS: Array[String] = [
 	"tests/*",
 	"art/recipes/*",
 	"conductor/*",
+	"tools/*",
+]
+const AUDIO_ASSET_PATHS: Array[String] = [
+	"res://assets/audio/sfx/place.wav",
+	"res://assets/audio/sfx/rotate.wav",
+	"res://assets/audio/sfx/invalid.wav",
+	"res://assets/audio/sfx/valve_toggle.wav",
+	"res://assets/audio/sfx/pulse_hum.wav",
+	"res://assets/audio/sfx/bloom.wav",
+	"res://assets/audio/sfx/card_complete.wav",
+	"res://assets/audio/sfx/ui_click.wav",
+	"res://assets/audio/ambient/garden_ambience.ogg",
 ]
 
 
@@ -186,6 +198,8 @@ func test_export_presets_exclude_development_only_paths() -> void:
 
 
 func test_export_presets_keep_runtime_cards_assets_and_translations() -> void:
+	# Audio assets are runtime resources and must not be excluded by tools/* or
+	# any other development-only wildcard.
 	var runtime_paths: Array[String] = [
 		"res://games/signal_garden/ui/play_scene.gd",
 		"res://games/signal_garden/ui/board_view.gd",
@@ -197,6 +211,7 @@ func test_export_presets_keep_runtime_cards_assets_and_translations() -> void:
 		APP_ICON_PATH,
 		"res://assets/art/brand/boot_splash.png",
 	]
+	runtime_paths.append_array(AUDIO_ASSET_PATHS)
 	for path: String in runtime_paths:
 		assert_true(FileAccess.file_exists(path), "runtime resource missing: " + path)
 	var translations: PackedStringArray = ProjectSettings.get_setting(

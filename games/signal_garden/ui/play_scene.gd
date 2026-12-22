@@ -114,6 +114,8 @@ var _profile_restoring: bool = false
 var _store_settings_connected: bool = false
 var _seed_focus_before: Control = null
 var _error_focus_before: Control = null
+var _audio_override: Node = null
+var _pulse_hum_active: bool = false
 
 var _tray_signature: String = ""
 var _tray_buttons: Dictionary = {}
@@ -149,12 +151,14 @@ func _exit_tree() -> void:
 	_disconnect_store_settings()
 	if _playback_timer != null:
 		_playback_timer.stop()
+	_set_pulse_hum_state(false, true)
 
 
 func initialize_for_paths(card_paths: Array) -> void:
 	_ensure_interface()
 	if _playback_timer != null:
 		_playback_timer.stop()
+	_set_pulse_hum_state(false, true)
 	_disconnect_controller_signals()
 	controller = SgPlayControllerScript.new(card_paths, Callable(), not card_paths.is_empty())
 	_connect_controller_signals()
@@ -195,8 +199,13 @@ func _disconnect_controller_signals() -> void:
 
 func _on_controller_card_completed(card_id: String, postcard_id: String) -> void:
 	var store: Node = _store_node()
+	var newly_completed: bool = true
 	if store != null:
+		var completed: Array = store.get_completed_cards()
+		newly_completed = not completed.has(card_id)
 		store.record_card_complete(card_id, postcard_id)
+	if newly_completed:
+		play_audio_cue("card_complete")
 
 
 func _on_controller_card_changed(_card_id: String) -> void:
@@ -492,7 +501,8 @@ func _build_tray_panel() -> void:
 	_tray_row = HBoxContainer.new()
 	_tray_row.name = "TrayRow"
 	_tray_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_tray_row.add_theme_constant_override("separation", 4)
+	# Zero separation keeps eight 44px slots inside the 360px panel content width.
+	_tray_row.add_theme_constant_override("separation", 0)
 	_tray_panel.add_child(_tray_row)
 
 
@@ -769,7 +779,50 @@ func _make_button(
 	button.custom_minimum_size = Vector2(44, 44)
 	button.focus_mode = Control.FOCUS_ALL
 	button.tooltip_text = text
+	button.pressed.connect(_on_ui_button_pressed)
 	return button
+
+
+## Injects an AudioDirector-compatible node for tests.
+func set_audio_director_for_test(director: Node) -> void:
+	_audio_override = director
+	if _garden_shed_page != null:
+		_garden_shed_page.set_audio_director_for_test(director)
+	if _postcards_page != null:
+		_postcards_page.set_audio_director_for_test(director)
+
+
+func _audio_director_node() -> Node:
+	if _audio_override != null and is_instance_valid(_audio_override):
+		return _audio_override
+	if not is_inside_tree():
+		return null
+	return get_node_or_null("/root/AudioDirector")
+
+
+func play_audio_cue(cue: String) -> void:
+	var director: Node = _audio_director_node()
+	if director != null and director.has_method("play_cue"):
+		director.call("play_cue", cue)
+
+
+func _on_ui_button_pressed() -> void:
+	play_audio_cue("ui_click")
+
+
+func _set_pulse_hum_state(active: bool, force: bool = false) -> void:
+	if not force and active == _pulse_hum_active:
+		return
+	_pulse_hum_active = active
+	var director: Node = _audio_director_node()
+	if director == null:
+		return
+	if director.has_method("set_pulse_hum"):
+		director.call("set_pulse_hum", active)
+	elif active and director.has_method("start_pulse_hum"):
+		director.call("start_pulse_hum")
+	elif not active and director.has_method("stop_pulse_hum"):
+		director.call("stop_pulse_hum")
 
 
 func _apply_static_copy() -> void:
@@ -976,6 +1029,7 @@ func _rebuild_tray(tiles: Array[int]) -> void:
 		button.toggle_mode = true
 		button.focus_mode = Control.FOCUS_ALL
 		button.icon = _make_slot_icon(tile_type)
+		button.pressed.connect(_on_ui_button_pressed)
 		button.pressed.connect(_on_tray_tile_pressed.bind(tile_type))
 		_tray_row.add_child(button)
 		_tray_buttons[tile_type] = button
@@ -1065,7 +1119,11 @@ func _refresh_status() -> void:
 	var text: String = tr(key)
 	var result: SgPlayController.ActionResult = controller.last_result()
 	if result != null and result.message_key != "" and not controller.is_playing():
-		if not result.ok or result.code == SgPlayControllerScript.ResultCode.RESET_UNCHANGED:
+		if (
+			not result.ok
+			or result.code == SgPlayControllerScript.ResultCode.RESET_UNCHANGED
+			or result.code == SgPlayControllerScript.ResultCode.CLEAR_UNCHANGED
+		):
 			text = tr(result.message_key)
 	apply_status_text(text)
 	_tick_label.text = tr(SgPlayControllerScript.KEY_LABEL_TICK) % controller.current_tick()
@@ -1130,7 +1188,11 @@ func status_text_full() -> String:
 		return text
 	var result: SgPlayController.ActionResult = controller.last_result()
 	if result != null and result.message_key != "" and not controller.is_playing():
-		if not result.ok or result.code == SgPlayControllerScript.ResultCode.RESET_UNCHANGED:
+		if (
+			not result.ok
+			or result.code == SgPlayControllerScript.ResultCode.RESET_UNCHANGED
+			or result.code == SgPlayControllerScript.ResultCode.CLEAR_UNCHANGED
+		):
 			text = tr(result.message_key)
 	return text
 
@@ -1234,6 +1296,7 @@ func _refresh_timer(_sandbox: bool, hint_visible: bool, error_visible: bool) -> 
 		if not _playback_timer.is_stopped():
 			_playback_timer.stop()
 	_board_view.set_animation_paused(controller.is_paused())
+	_set_pulse_hum_state(should_run)
 
 
 # ---------------------------------------------------------------------------
@@ -1461,6 +1524,7 @@ func _after_grow_action(previous_status: int, result: SgPlayController.ActionRes
 	if controller == null:
 		return
 	if not result.ok:
+		play_audio_cue("invalid")
 		board_view_nudge(Vector2i(-1, -1))
 		refresh_view()
 		return
@@ -1489,6 +1553,7 @@ func _after_undo_action(result: SgPlayController.ActionResult) -> void:
 	_board_view.clear_transient()
 	_board_view.set_animation_paused(false)
 	if controller != null and not result.ok:
+		play_audio_cue("invalid")
 		board_view_nudge(Vector2i(-1, -1))
 	refresh_view()
 
@@ -1537,6 +1602,7 @@ func _on_reset_pressed() -> void:
 	_board_view.clear_transient()
 	_board_view.set_animation_paused(false)
 	if not result.ok:
+		play_audio_cue("invalid")
 		board_view_nudge(Vector2i(-1, -1))
 	refresh_view()
 
@@ -1570,6 +1636,7 @@ func _after_card_nav(result: SgPlayController.ActionResult) -> void:
 	_board_view.clear_transient()
 	_board_view.set_animation_paused(false)
 	if not result.ok:
+		play_audio_cue("invalid")
 		board_view_nudge(Vector2i(-1, -1))
 	refresh_view()
 
@@ -1580,6 +1647,7 @@ func _on_previous_seed_pressed() -> void:
 	_prepare_for_seed_switch()
 	var result: SgPlayController.ActionResult = controller.previous_sandbox_seed()
 	if not result.ok:
+		play_audio_cue("invalid")
 		board_view_nudge(Vector2i(-1, -1))
 	refresh_view()
 
@@ -1590,6 +1658,7 @@ func _on_next_seed_pressed() -> void:
 	_prepare_for_seed_switch()
 	var result: SgPlayController.ActionResult = controller.next_sandbox_seed()
 	if not result.ok:
+		play_audio_cue("invalid")
 		board_view_nudge(Vector2i(-1, -1))
 	refresh_view()
 
@@ -1622,8 +1691,6 @@ func _on_sandbox_tab_pressed() -> void:
 		return
 	if _playback_timer != null:
 		_playback_timer.stop()
-	if controller.hint_open():
-		controller.toggle_hint()
 	controller.select_tab(SgPlayControllerScript.Tab.SANDBOX)
 	_board_view.clear_transient()
 	_board_view.set_animation_paused(false)
@@ -1635,6 +1702,7 @@ func _on_tray_tile_pressed(tile_type: int) -> void:
 		return
 	var result: SgPlayController.ActionResult = controller.select_tray_tile(tile_type)
 	if not result.ok:
+		play_audio_cue("invalid")
 		board_view_nudge(Vector2i(-1, -1))
 	refresh_view()
 
@@ -1642,12 +1710,20 @@ func _on_tray_tile_pressed(tile_type: int) -> void:
 func _on_board_cell_clicked(cell: Vector2i) -> void:
 	if controller == null:
 		return
+	var board: BoardState = controller.board()
+	var placing_from_tray: bool = (
+		controller.selection_kind() == SgPlayControllerScript.SelectionKind.TRAY
+	)
+	var had_tile: bool = board != null and board.has_tile(cell)
 	var result: SgPlayController.ActionResult = controller.tap_cell(cell)
 	if result.ok:
+		if placing_from_tray and not had_tile and board != null and board.has_tile(cell):
+			play_audio_cue("place")
 		_board_view.clear_nudge()
 		if controller.playback_status() == SgPlayControllerScript.PlaybackStatus.IDLE:
 			_board_view.clear_transient()
 	else:
+		play_audio_cue("invalid")
 		_board_view.play_invalid_nudge(cell)
 	refresh_view()
 
@@ -1686,9 +1762,14 @@ func _apply_board_action(kind: String) -> void:
 		_:
 			return
 	if result.ok:
+		if kind == "rotate":
+			play_audio_cue("rotate")
+		elif kind == "valve" or kind == "filter":
+			play_audio_cue("valve_toggle")
 		_board_view.clear_transient()
 		_board_view.clear_nudge()
 	else:
+		play_audio_cue("invalid")
 		_board_view.play_invalid_nudge(cell)
 	refresh_view()
 
@@ -1706,6 +1787,8 @@ func _on_continue_pressed() -> void:
 	if result.ok:
 		_board_view.clear_transient()
 		_board_view.set_animation_paused(false)
+	else:
+		play_audio_cue("invalid")
 	refresh_view()
 
 
@@ -1853,12 +1936,22 @@ func _on_playback_timer_timeout() -> void:
 			_playback_timer.stop()
 		refresh_view()
 		return
-	_board_view.apply_tick_events(controller.current_tick_events())
+	var tick_events: Array[SgSimulation.TraceEvent] = controller.current_tick_events()
+	_board_view.apply_tick_events(tick_events)
+	if _tick_has_bloom(tick_events):
+		play_audio_cue("bloom")
 	if controller.is_completed():
 		_board_view.apply_run_result(controller.run_result())
 		if _playback_timer != null:
 			_playback_timer.stop()
 	refresh_view()
+
+
+func _tick_has_bloom(events: Array[SgSimulation.TraceEvent]) -> bool:
+	for event: SgSimulation.TraceEvent in events:
+		if event != null and event.type == SgSimulation.EVENT_FLOWER_BLOOM:
+			return true
+	return false
 
 
 # ---------------------------------------------------------------------------

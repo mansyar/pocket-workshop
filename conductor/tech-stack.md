@@ -1,7 +1,7 @@
 # Technology Stack
 
 ## Summary
-Pocket Workshop is a small, dependency-light Godot 4.8 project using typed GDScript, pixel-art assets authored through the `px` MCP pipeline, original/CC0 audio, JSON data files, `gd-tools` for testing/linting/coverage, and GitHub Actions for PR verification.
+Pocket Workshop is a small, dependency-light Godot 4.8 project using typed GDScript, pixel-art assets authored through the `px` MCP pipeline, original synthesized audio, JSON data files, `gd-tools` for testing/linting/coverage, and GitHub Actions for PR verification.
 
 ## Languages & Runtimes
 - **Language:** GDScript only, typed where practical.
@@ -23,15 +23,15 @@ Pocket Workshop is a small, dependency-light Godot 4.8 project using typed GDScr
 - **Runtime dependencies:** none beyond Godot and first-party project code.
 - **Test/coverage/lint/format:** `gd-tools` CLI `1.0.0` with its native test/coverage addon; `gdtoolkit` `4.8.0` (`gdlint`, `gdformat`) underneath.
 - **Art:** `px` MCP tools exposed to the agent host. Recipes are committed; no `px` CLI is required.
-- **Audio:** jsfxr/Bfxr for original synthesized SFX; Audacity for trimming/normalizing; optional CC0 or generated ambient loop.
+- **Audio:** **2026-12-22 (RM-7):** committed deterministic synthesis with Python 3.13 + numpy/scipy (`tools/audio/synth_audio.py`) and `ffmpeg` for OGG Vorbis encoding replaces the earlier jsfxr/Bfxr/Audacity plan because those tools were unavailable on this host. Both are development-only tools; no runtime dependency, download, or network access is added.
 - **Version control / GitHub:** Git, GitHub CLI `2.103.0`, GitHub Actions.
 - **No GUT, GdUnit4, or other third-party Godot test/e2e addons.**
 
 ## Art & Audio Pipeline
 - **Source of truth for art:** `px` recipes under `art/recipes/`; rendered PNGs/spritesheets under `assets/art/`.
 - **Visual baseline:** 32×32 tiles, 640×360 composition, 16–24 color cozy palette, nearest-neighbor.
-- **UI/HUD construction:** custom Godot `Theme` plus `px`-authored 9-slice panels, icons, and controls; open-licensed pixel font recorded in `CREDITS.md`. **No stock Godot controls or default theme in playable builds.** UI/HUD must feel like part of the garden world, not generic placeholder chrome.
-- **Audio storage:** 16-bit mono WAV for short SFX; OGG Vorbis for ambient; separate SFX and Ambient buses. **2026-12-22 (RM-5):** `default_bus_layout.tres` provides Master/SFX/Ambient buses and `AudioDirector` applies profile volume/mute immediately, while actual audio files and cue playback/ambience remain deferred to RM-7.
+- **UI/HUD construction:** custom Godot `Theme` plus `px`-authored 9-slice panels, icons, and controls; open-licensed pixel font recorded in `CREDITS.md`. **No stock Godot controls or default theme in playable builds.** UI/HUD must feel like part of the garden world, not generic placeholder chrome. **2026-12-22 (RM-7):** final 208x32 wordmark (`assets/art/ui/ui_wordmark_pocket_workshop.png`), final 64x64 app icon and 256x144 boot splash (`assets/art/brand/`) replaced the placeholder brand art; all 71 `px` recipes were audited for palette/binary alpha/dimensions/render drift, and the wordmark is shown in the Garden Shed header.
+- **Audio storage:** 16-bit mono WAV for short SFX; OGG Vorbis for ambient; separate SFX and Ambient buses. **2026-12-22 (RM-5):** `default_bus_layout.tres` provides Master/SFX/Ambient buses and `AudioDirector` applies profile volume/mute immediately. **2026-12-22 (RM-7):** eight original 16-bit mono 48 kHz SFX WAVs live under `assets/audio/sfx/` (with `pulse_hum.wav` set to forward loop on import) and the 16-second seamless-loop OGG Vorbis ambient track lives at `assets/audio/ambient/garden_ambience.ogg` (loop enabled in import settings); `AudioDirector` plays one-shot cues on SFX, loops ambient at reduced gain on Ambient, and runs a single looping pulse hum while playback is active. All nine assets regenerate offline from `tools/audio/synth_audio.py` and are recorded in `CREDITS.md`.
 - **Attribution:** `CREDITS.md` maintained from day one for every third-party asset and tool.
 
 ## Data & Schemas
@@ -44,7 +44,7 @@ Pocket Workshop is a small, dependency-light Godot 4.8 project using typed GDScr
 ## Repository Layout
 ```
 project.godot
-autoload/                     # runtime autoloads: ProfileStore, DisplayAdapter, AudioDirector (scene routing future)
+autoload/                     # runtime autoloads: ProfileStore, DisplayAdapter, AudioDirector (audio buses, cue playback, ambient, pulse hum)
 common/                       # shared UI theme, helpers, tests
 games/signal_garden/
   core/                       # simulation, tile rules, card validators, postcard loader, Signal Garden profile state, Sandbox presets and layout schema
@@ -55,6 +55,7 @@ art/recipes/                  # px source recipes
 assets/art/                   # imported PNGs / spritesheets
 assets/audio/                 # SFX and ambient files
 tests/                        # gd-tools native test suites
+tools/audio/                  # development-only deterministic audio synthesis and measurements (excluded from exports)
 .github/workflows/            # CI
 conductor/                    # project context and standards
 build/                        # local export artifacts (ignored)
@@ -75,7 +76,7 @@ build/                        # local export artifacts (ignored)
 - **Repo:** public GitHub repo `mansyar/pocket-workshop` (`https://github.com/mansyar/pocket-workshop`).
 - **PR flow:** feature/track branch → PR to `main`; required CI check; no direct pushes to `main`; `main` protected after the first push and first CI run.
 - **CI:** `.github/workflows/ci.yml` on `pull_request` and `push` to `main`, with three independent jobs pinned to Python 3.13, `gd-tools-cli==1.0.0`, `gdtoolkit==4.8.0`, Godot `4.8-stable` / templates `4.8.stable`, and Temurin Java 21: `checks` on `ubuntu-latest` (`gd-tools doctor --fix`, format check, lint, coverage-gated tests, headless import and smoke); `windows-export` on `windows-latest` (Windows release export, artifact `pocket-workshop-windows-x86_64`); `android-export` on `ubuntu-latest` (Android SDK packages `platform-tools`, `platforms;android-36`, `build-tools;36.1.0`, `ndk;29.0.14206865`, `cmake;3.22.1`, generated debug keystore and `editor_settings-4.8.tres`, Gradle debug APK, artifact `pocket-workshop-android-debug`). **2026-12-21:** workflow implemented and validated locally; first hosted run is on the foundation PR.
-- **Builds:** Windows release and Android debug APK are built both in GitHub Actions and locally; release Android signing stays local/human-only. **2026-12-21:** both export presets exclude development-only paths (`addons/gd-tools-*`, `tests/*`, `art/recipes/*`, `conductor/*`); package inspection confirms shipped builds contain only runtime assets.
+- **Builds:** Windows release and Android debug APK are built both in GitHub Actions and locally; release Android signing stays local/human-only. **2026-12-21:** both export presets exclude development-only paths (`addons/gd-tools-*`, `tests/*`, `art/recipes/*`, `conductor/*`); package inspection confirms shipped builds contain only runtime assets. **2026-12-22 (RM-7):** exports also exclude `tools/*`, and package inspection confirms all nine audio assets plus the final wordmark/icon/splash are included while tools, recipes, tests, addons, and Conductor files are excluded.
 - **Hosting:** no runtime server, database, or external service. Distribution artifacts are CI/local build files for now.
 - **Secrets:** only standard `GITHUB_TOKEN` in CI; no runtime secrets.
 
@@ -83,7 +84,7 @@ build/                        # local export artifacts (ignored)
 - **Host:** Windows, native (no containers).
 - **Godot:** standard (non-.NET) `4.8.stable.official.6b1d9928d` at `C:\Godot\godot.exe` and `C:\Godot\godot_console.exe`; standard templates installed under `%APPDATA%\Godot\export_templates\4.8.stable`; `GODOT_BIN` set. Earlier installs backed up at `C:\Godot\backup-4.7.2.stable.mono` and `C:\Godot\backup-4.8.stable.mono`. **2026-12-21:** retired the 4.8 `.mono` build for standard 4.8 because the project is GDScript-only and the `.mono` editor required an external .NET 10 runtime on this host; no `DOTNET_ROOT` override is needed.
 - **Android:** Android SDK at `C:\Users\Ansyar\AppData\Local\Android\Sdk` (platform 36, build-tools 36.1.0, NDK 29.0.14206865, CMake 3.22.1), JDK 21 at `JAVA_HOME`, debug keystore configured in Godot editor settings (`%APPDATA%\Godot\keystores\debug.keystore`). The Android export uses Godot's Gradle build (`res://build/android`) with minSdk 29; CI provisions the same packages plus JDK 21.
-- **Python:** 3.13.5 with `gd-tools 1.0.0` and `gdtoolkit 4.8.0`.
+- **Python:** 3.13.5 with `gd-tools 1.0.0` and `gdtoolkit 4.8.0`; `numpy 2.4`/`scipy 1.17` and `ffmpeg 8.1.1` are available on PATH as development-only audio tooling.
 - **Art:** `px` MCP tools available in the agent host.
 - **Notable local detail:** `adb` is not on PATH; use the SDK's `platform-tools` path or add it to PATH for device testing.
 

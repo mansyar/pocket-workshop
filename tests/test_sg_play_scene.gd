@@ -21,6 +21,7 @@ const CARD_FIXTURE_01: String = "user://sg_scene_fixture_01.json"
 const CARD_FIXTURE_02: String = "user://sg_scene_fixture_02.json"
 const CARD_FIXTURE_03: String = "user://sg_scene_fixture_03.json"
 const CARD_FIXTURE_04: String = "user://sg_scene_fixture_04.json"
+const CARD_FIXTURE_05: String = "user://sg_scene_fixture_05.json"
 const ALL_CARD_FIXTURES: Array[String] = [
 	CARD_FIXTURE_01, CARD_FIXTURE_02, CARD_FIXTURE_03, CARD_FIXTURE_04
 ]
@@ -29,6 +30,7 @@ const CARD_FIXTURE_FILES: Dictionary = {
 	"user://sg_scene_fixture_02.json": "fixture_02_channels",
 	"user://sg_scene_fixture_03.json": "fixture_03_gate",
 	"user://sg_scene_fixture_04.json": "fixture_04_loop",
+	"user://sg_scene_fixture_05.json": "fixture_05_twin_bloom",
 }
 const CARD_FIXTURE_JSON: Dictionary = {
 	"fixture_01_valve":
@@ -413,6 +415,72 @@ const CARD_FIXTURE_JSON: Dictionary = {
   ],
   "bloom_targets": [
     "flower_bloom"
+  ],
+  "max_ticks": 12
+}""",
+	"fixture_05_twin_bloom":
+	"""{
+  "schema_version": 1,
+  "id": "fixture_05_twin_bloom",
+  "title_key": "CARD_04_TITLE",
+  "goal_key": "CARD_04_GOAL",
+  "hint": {
+    "text_key": "CARD_04_HINT",
+    "icon": "hint.splitter"
+  },
+  "postcard_id": "postcard_05_fixture",
+  "board": {
+    "width": 3,
+    "height": 3,
+    "blocked": [],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 0,
+        "y": 1,
+        "channel": "water",
+        "sides": [
+          "east"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_north",
+        "x": 1,
+        "y": 0,
+        "required_channels": [
+          "water"
+        ]
+      },
+      {
+        "id": "flower_east",
+        "x": 2,
+        "y": 1,
+        "required_channels": [
+          "water"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 1,
+        "type": "splitter",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow",
+    "splitter"
+  ],
+  "bloom_targets": [
+    "flower_north",
+    "flower_east"
   ],
   "max_ticks": 12
 }""",
@@ -905,6 +973,31 @@ func test_default_scene_loads_all_twenty_cards_and_progress_labels() -> void:
 	assert_eq(_label(scene, "ProgressLabel").text, tr("SG_LABEL_CARD_PROGRESS") % [20, 20])
 
 
+func test_eight_tile_tray_fits_safe_area_on_cards_and_sandbox() -> void:
+	var scene: SgPlayScene = _new_default_scene()
+	await wait_process_frame()
+	assert_true(scene.controller.select_card(19).ok)
+	scene.refresh_view()
+	await wait_process_frame()
+	assert_eq(scene.controller.current_card().id, "card_20_grand_bloom")
+	assert_eq(scene.controller.tray_tiles().size(), 8)
+	_assert_eight_tile_tray_fits(scene)
+	for slot: Button in scene.get_tray_buttons().values():
+		assert_true(scene._focus_chain().has(slot), "cards tray focus: " + slot.name)
+	_assert_focus_neighbors_visible(scene)
+	_press(scene, "SandboxTab")
+	await wait_process_frame()
+	for seed: String in ["blank", "two_brooks", "quiet_corner", "crossroads"]:
+		assert_true(scene.controller.set_sandbox_seed(seed).ok)
+		scene.refresh_view()
+		await wait_process_frame()
+		assert_eq(scene.controller.tray_tiles().size(), 8, "sandbox worst-case tray: " + seed)
+		_assert_eight_tile_tray_fits(scene)
+	for slot: Button in scene.get_tray_buttons().values():
+		assert_true(scene._focus_chain().has(slot), "sandbox tray focus: " + slot.name)
+	_assert_focus_neighbors_visible(scene)
+
+
 func test_tray_selection_place_select_rotate_remove_and_undo_reset() -> void:
 	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
 	await wait_process_frame()
@@ -953,6 +1046,7 @@ func test_tray_selection_place_select_rotate_remove_and_undo_reset() -> void:
 	assert_false(scene.controller.board().has_tile(Vector2i(0, 0)))
 	assert_eq(scene.controller.undo_depth(), scene.controller.undo_depth())
 	_press(scene, "ResetButton")
+	assert_eq(scene.controller.last_result().code, SgPlayController.ResultCode.RESET_UNCHANGED)
 	assert_eq(_label(scene, "StatusLabel").text, tr(ControllerScript.KEY_RESULT_RESET_UNCHANGED))
 	# Locked cell selection is rejected with no mutation.
 	var locked_before: int = scene.controller.undo_depth()
@@ -1261,6 +1355,45 @@ func test_seed_note_overlay_content_icon_close_and_no_board_or_completion_mutati
 	assert_true(completed_scene.controller.completion_visible())
 	assert_true((_node(completed_scene, "CompletionPanel") as Control).visible)
 	assert_eq(completed_scene.controller.board().get_tile_cells(), tiles_before)
+
+
+func test_sandbox_tab_clears_hint_state_centrally_from_button_and_keyboard_paths() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
+	await wait_process_frame()
+	var overlay: Control = _node(scene, "SeedNoteOverlay") as Control
+	_press(scene, "HintButton")
+	assert_true(scene.controller.hint_open())
+	assert_true(overlay.visible)
+	_press(scene, "SandboxTab")
+	await wait_process_frame()
+	assert_false(scene.controller.hint_open())
+	assert_false(overlay.visible)
+	assert_false(scene._focus_chain().has(_button(scene, "SeedCloseButton")))
+	assert_false(scene._focus_chain().has(_button(scene, "HintButton")))
+	assert_true(scene._focus_chain().has(_button(scene, "GrowButton")))
+	# Open the hint from the H keyboard shortcut, then leave Cards through the tab button.
+	_press(scene, "CardsTab")
+	await wait_process_frame()
+	scene._dispatch_keyboard_shortcut_for_test(KEY_H)
+	assert_true(scene.controller.hint_open())
+	assert_true(overlay.visible)
+	_press(scene, "SandboxTab")
+	await wait_process_frame()
+	assert_false(scene.controller.hint_open())
+	assert_false(overlay.visible)
+	assert_false(scene._focus_chain().has(_button(scene, "SeedCloseButton")))
+	# A direct controller select_tab also clears the hint before the scene refreshes.
+	_press(scene, "CardsTab")
+	await wait_process_frame()
+	_press(scene, "HintButton")
+	assert_true(scene.controller.hint_open())
+	assert_true(scene.controller.select_tab(ControllerScript.Tab.SANDBOX).ok)
+	scene.refresh_view()
+	await wait_process_frame()
+	assert_false(scene.controller.hint_open())
+	assert_false(overlay.visible)
+	assert_false(scene._focus_chain().has(_button(scene, "SeedCloseButton")))
+	assert_false(scene._focus_chain().has(_button(scene, "HintButton")))
 
 
 func test_sandbox_tab_stops_playback_shows_live_board_and_return_preserves_state() -> void:
@@ -2589,7 +2722,9 @@ func test_sandbox_tray_all_tiles_edit_rotate_remove_context_undo_clear_and_autos
 	assert_eq(scene.controller.undo_depth(), undo_before)
 	assert_eq(store.get_sandbox(), saved_before)
 	assert_true(scene.controller.board().get_tile_cells().is_empty())
-	assert_eq(_label(scene, "StatusLabel").text, tr("SG_RESULT_RESET_UNCHANGED"))
+	assert_eq(scene.controller.last_result().code, SgPlayController.ResultCode.CLEAR_UNCHANGED)
+	assert_eq(_label(scene, "StatusLabel").text, tr("SG_RESULT_CLEAR_UNCHANGED"))
+	assert_ne(tr("SG_RESULT_CLEAR_UNCHANGED"), tr("SG_RESULT_RESET_UNCHANGED"))
 
 
 func test_sandbox_seed_buttons_cycle_wrap_fresh_layouts_clear_and_autosave() -> void:
@@ -3142,6 +3277,7 @@ func test_sandbox_copy_keys_resolve_one_line_and_kid_friendly() -> void:
 		"SG_ACTION_PREVIOUS_SEED",
 		"SG_ACTION_NEXT_SEED",
 		"SG_STATUS_SANDBOX_SETTLED",
+		"SG_RESULT_CLEAR_UNCHANGED",
 	]
 	var banned_terms: Array[String] = [
 		"wrong", "error", "fail", "boolean", "logic gate", "state machine", "tick rate"
@@ -3159,6 +3295,13 @@ func test_sandbox_copy_keys_resolve_one_line_and_kid_friendly() -> void:
 	assert_eq(TranslationServer.translate("SG_ACTION_PREVIOUS_SEED"), "Previous seed")
 	assert_eq(TranslationServer.translate("SG_ACTION_NEXT_SEED"), "Next seed")
 	assert_eq(TranslationServer.translate("SG_STATUS_SANDBOX_SETTLED"), "The garden is at rest.")
+	assert_eq(
+		TranslationServer.translate("SG_RESULT_CLEAR_UNCHANGED"), "There are no tiles to clear."
+	)
+	assert_ne(
+		TranslationServer.translate("SG_RESULT_CLEAR_UNCHANGED"),
+		TranslationServer.translate("SG_RESULT_RESET_UNCHANGED")
+	)
 	for seed: String in ["blank", "two_brooks", "quiet_corner", "crossroads"]:
 		var title: String = TranslationServer.translate("SG_SANDBOX_%s_TITLE" % seed.to_upper())
 		var note: String = TranslationServer.translate("SG_SANDBOX_%s_NOTE" % seed.to_upper())
@@ -3206,11 +3349,23 @@ func test_sandbox_feedback_shows_gentle_noops_without_cross_tab_stale_status() -
 	assert_eq(scene.controller.last_result().code, SgPlayController.ResultCode.NO_TRAY_SELECTION)
 	assert_eq(status.text, tr("SG_RESULT_NO_TRAY_SELECTION"))
 	assert_eq(scene.status_text_full(), tr("SG_RESULT_NO_TRAY_SELECTION"))
-	# Empty Clear is a gentle Sandbox no-op that surfaces Reset unchanged feedback.
+	# Empty Clear is a gentle Sandbox no-op with clear-specific feedback.
 	_press(scene, "ResetButton")
-	assert_eq(scene.controller.last_result().code, SgPlayController.ResultCode.RESET_UNCHANGED)
-	assert_eq(status.text, tr("SG_RESULT_RESET_UNCHANGED"))
-	assert_eq(scene.status_text_full(), tr("SG_RESULT_RESET_UNCHANGED"))
+	assert_eq(scene.controller.last_result().code, SgPlayController.ResultCode.CLEAR_UNCHANGED)
+	assert_eq(status.text, tr("SG_RESULT_CLEAR_UNCHANGED"))
+	assert_eq(scene.status_text_full(), tr("SG_RESULT_CLEAR_UNCHANGED"))
+	# A seeded plot clears its tiles first, then empty Clear gives the same specific copy.
+	assert_true(scene.controller.set_sandbox_seed("quiet_corner").ok)
+	scene.refresh_view()
+	await wait_process_frame()
+	assert_false(scene.controller.board().get_tile_cells().is_empty())
+	_press(scene, "ResetButton")
+	assert_true(scene.controller.board().get_tile_cells().is_empty())
+	assert_eq(status.text, tr("SG_STATUS_READY"))
+	_press(scene, "ResetButton")
+	assert_eq(scene.controller.last_result().code, SgPlayController.ResultCode.CLEAR_UNCHANGED)
+	assert_eq(status.text, tr("SG_RESULT_CLEAR_UNCHANGED"))
+	assert_eq(scene.status_text_full(), tr("SG_RESULT_CLEAR_UNCHANGED"))
 	# Returning to Cards does not show the Sandbox message or stale Cards rejection.
 	_press(scene, "CardsTab")
 	await wait_process_frame()
@@ -3314,6 +3469,40 @@ func _all_scene_buttons(scene: SgPlayScene) -> Array[Button]:
 	return buttons
 
 
+func _assert_eight_tile_tray_fits(scene: SgPlayScene) -> void:
+	var panel: Control = _node(scene, "TrayPanel") as Control
+	var row: Control = _node(scene, "TrayRow") as Control
+	var slots: Dictionary = scene.get_tray_buttons()
+	assert_eq(slots.size(), 8)
+	var panel_rect: Rect2 = panel.get_global_rect()
+	assert_eq(panel_rect.position, Vector2(248, 176))
+	assert_eq(panel_rect.size, Vector2(376, 56))
+	assert_gte(panel_rect.position.x, float(SceneScript.SAFE_MARGIN))
+	assert_gte(panel_rect.position.y, float(SceneScript.SAFE_MARGIN))
+	assert_lte(panel_rect.end.x, 640.0 - float(SceneScript.SAFE_MARGIN))
+	assert_lte(panel_rect.end.y, 360.0 - float(SceneScript.SAFE_MARGIN))
+	var row_rect: Rect2 = row.get_global_rect()
+	assert_gte(row_rect.position.x, panel_rect.position.x)
+	assert_lte(row_rect.end.x, panel_rect.end.x)
+	assert_gte(row_rect.position.y, panel_rect.position.y)
+	assert_lte(row_rect.end.y, panel_rect.end.y)
+	var slot_rects: Array[Rect2] = []
+	for slot: Button in slots.values():
+		var slot_rect: Rect2 = slot.get_global_rect()
+		assert_gte(slot_rect.size.x, 44.0, "slot width: " + slot.name)
+		assert_gte(slot_rect.size.y, 44.0, "slot height: " + slot.name)
+		assert_gte(slot_rect.position.x, panel_rect.position.x)
+		assert_lte(slot_rect.end.x, panel_rect.end.x)
+		assert_gte(slot_rect.position.x, float(SceneScript.SAFE_MARGIN))
+		assert_lte(slot_rect.end.x, 640.0 - float(SceneScript.SAFE_MARGIN))
+		assert_gte(slot_rect.position.y, float(SceneScript.SAFE_MARGIN))
+		assert_lte(slot_rect.end.y, 360.0 - float(SceneScript.SAFE_MARGIN))
+		slot_rects.append(slot_rect)
+	for first_index: int in range(slot_rects.size()):
+		for second_index: int in range(first_index + 1, slot_rects.size()):
+			assert_false(slot_rects[first_index].intersects(slot_rects[second_index]))
+
+
 func _assert_focus_neighbors_visible(scene: SgPlayScene) -> void:
 	var chain: Array[Control] = scene._focus_chain()
 	assert_gte(chain.size(), 1)
@@ -3377,3 +3566,271 @@ func _assert_focus_traversal_stays_visible(chain: Array[Control]) -> void:
 			assert_not_null(right_node, "right target: " + right.name)
 			right = right_node as Control
 		assert_eq(right, start, "right cycle returns to start")
+
+
+func _new_audio_spy() -> AudioSpy:
+	var spy: AudioSpy = AudioSpy.new()
+	auto_free(spy)
+	return spy
+
+
+func test_audio_cues_map_place_rotate_invalid_valve_filter_and_ui_clicks() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
+	await wait_process_frame()
+	var spy: AudioSpy = _new_audio_spy()
+	scene.set_audio_director_for_test(spy)
+	assert_empty(spy.cues)
+	var tray_buttons: Dictionary = scene.get_tray_buttons()
+	tray_buttons[Sg.TileType.ELBOW].pressed.emit()
+	assert_eq(spy.cues, ["ui_click"])
+	spy.cues.clear()
+	_click_cell(scene, Vector2i(0, 0))
+	assert_eq(spy.cues, ["place"])
+	spy.cues.clear()
+	_click_cell(scene, Vector2i(0, 0))
+	assert_empty(spy.cues)
+	_press(scene, "RotateButton")
+	assert_eq(spy.cues, ["ui_click", "rotate"])
+	spy.cues.clear()
+	_click_cell(scene, Vector2i(1, 1))
+	assert_eq(spy.cues, ["invalid"])
+	spy.cues.clear()
+	_click_cell(scene, Vector2i(2, 1))
+	_press(scene, "ContextButton")
+	assert_eq(spy.cues, ["ui_click", "valve_toggle"])
+	spy.cues.clear()
+	_press(scene, "ContextButton")
+	assert_eq(spy.cues, ["ui_click", "valve_toggle"])
+	spy.cues.clear()
+	_press(scene, "UndoButton")
+	_press(scene, "ResetButton")
+	spy.cues.clear()
+	_press(scene, "HintButton")
+	_press(scene, "SeedCloseButton")
+	assert_eq(spy.cues, ["ui_click", "ui_click"])
+	spy.cues.clear()
+	_press(scene, "SandboxTab")
+	_press(scene, "CardsTab")
+	assert_eq(spy.cues, ["ui_click", "ui_click"])
+	spy.cues.clear()
+	_press(scene, "PostcardsButton")
+	await wait_process_frame()
+	_press(scene, "PostcardsBackButton")
+	assert_eq(spy.cues, ["ui_click", "ui_click"])
+	var filter_scene: SgPlayScene = _new_scene([FIXTURE_CHANNELS])
+	await wait_process_frame()
+	var filter_spy: AudioSpy = _new_audio_spy()
+	filter_scene.set_audio_director_for_test(filter_spy)
+	_click_cell(filter_scene, Vector2i(2, 0))
+	filter_spy.cues.clear()
+	_press(filter_scene, "ContextButton")
+	assert_eq(filter_spy.cues, ["ui_click", "valve_toggle"])
+
+
+func test_audio_playback_plays_bloom_and_card_complete_once_with_pulse_lifecycle() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
+	await wait_process_frame()
+	var spy: AudioSpy = _new_audio_spy()
+	scene.set_audio_director_for_test(spy)
+	var bloom_ticks: int = 0
+	_click_cell(scene, Vector2i(2, 1))
+	_press(scene, "ContextButton")
+	spy.cues.clear()
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_playing())
+	assert_true(spy.pulse_active)
+	assert_eq(spy.pulse_states, [true])
+	scene.refresh_view()
+	scene.refresh_view()
+	assert_eq(spy.pulse_states, [true])
+	var guard: int = 0
+	while scene.controller.is_playing() and guard < 80:
+		scene._on_playback_timer_timeout()
+		var events: Array[SgSimulation.TraceEvent] = scene.controller.current_tick_events()
+		if scene._tick_has_bloom(events):
+			bloom_ticks += 1
+		assert_eq(spy.pulse_active, scene.controller.is_playing())
+		guard += 1
+	assert_true(scene.controller.is_completed())
+	assert_gte(bloom_ticks, 1)
+	assert_eq(spy.count("bloom"), bloom_ticks)
+	assert_eq(spy.count("card_complete"), 1)
+	assert_false(spy.pulse_active)
+	assert_eq(spy.pulse_states.back(), false)
+	var first_event: SgSimulation.TraceEvent = SgSimulation.TraceEvent.new()
+	first_event.type = SgSimulation.EVENT_FLOWER_BLOOM
+	var second_event: SgSimulation.TraceEvent = SgSimulation.TraceEvent.new()
+	second_event.type = SgSimulation.EVENT_FLOWER_BLOOM
+	var block_event: SgSimulation.TraceEvent = SgSimulation.TraceEvent.new()
+	block_event.type = SgSimulation.EVENT_BLOCK
+	var duplicate_events: Array[SgSimulation.TraceEvent] = [first_event, second_event]
+	assert_true(scene._tick_has_bloom(duplicate_events))
+	var block_events: Array[SgSimulation.TraceEvent] = [block_event]
+	assert_false(scene._tick_has_bloom(block_events))
+	spy.pulse_states.clear()
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_playing())
+	assert_true(spy.pulse_active)
+	guard = 0
+	while scene.controller.is_playing() and guard < 80:
+		scene._on_playback_timer_timeout()
+		guard += 1
+	assert_true(scene.controller.is_completed())
+	assert_false(spy.pulse_active)
+	assert_eq(spy.count("card_complete"), 1)
+
+
+func test_audio_same_tick_multi_bloom_plays_bloom_cue_once() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_05])
+	await wait_process_frame()
+	var spy: AudioSpy = _new_audio_spy()
+	scene.set_audio_director_for_test(spy)
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_playing())
+	var saw_multi_bloom_tick: bool = false
+	var total_bloom_cues: int = 0
+	var guard: int = 0
+	while scene.controller.is_playing() and guard < 20:
+		spy.cues.clear()
+		scene._on_playback_timer_timeout()
+		var events: Array[SgSimulation.TraceEvent] = scene.controller.current_tick_events()
+		var bloom_events: int = 0
+		for event: SgSimulation.TraceEvent in events:
+			if event != null and event.type == SgSimulation.EVENT_FLOWER_BLOOM:
+				bloom_events += 1
+		if bloom_events >= 2:
+			saw_multi_bloom_tick = true
+			assert_eq(spy.count("bloom"), 1)
+		total_bloom_cues += spy.count("bloom")
+		guard += 1
+	assert_true(saw_multi_bloom_tick)
+	assert_true(scene.controller.is_completed())
+	assert_true(scene.controller.validation_passed())
+	assert_eq(total_bloom_cues, 1)
+
+
+func test_audio_pulse_hum_stops_on_pause_stop_tab_page_and_exit() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
+	await wait_process_frame()
+	var spy: AudioSpy = _new_audio_spy()
+	scene.set_audio_director_for_test(spy)
+	_click_cell(scene, Vector2i(2, 1))
+	_press(scene, "ContextButton")
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_playing())
+	assert_true(spy.pulse_active)
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_paused())
+	assert_false(spy.pulse_active)
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_playing())
+	assert_true(spy.pulse_active)
+	_press(scene, "HintButton")
+	assert_true(scene.controller.hint_open())
+	assert_false(spy.pulse_active)
+	_press(scene, "SeedCloseButton")
+	assert_false(spy.pulse_active)
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_playing())
+	assert_true(spy.pulse_active)
+	_press(scene, "SandboxTab")
+	assert_false(scene.controller.is_playing())
+	assert_false(spy.pulse_active)
+	_press(scene, "CardsTab")
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_playing())
+	assert_true(spy.pulse_active)
+	_press(scene, "ResetButton")
+	assert_false(scene.controller.is_playing())
+	assert_false(spy.pulse_active)
+	_click_cell(scene, Vector2i(2, 1))
+	_press(scene, "ContextButton")
+	_press(scene, "GrowButton")
+	assert_true(spy.pulse_active)
+	_press(scene, "GardenShedButton")
+	await wait_process_frame()
+	assert_true(scene.controller.is_paused())
+	assert_false(spy.pulse_active)
+	_press(scene, "ResumeButton")
+	await wait_process_frame()
+	assert_true(scene.controller.is_playing())
+	assert_true(spy.pulse_active)
+	_press(scene, "PostcardsButton")
+	await wait_process_frame()
+	assert_false(spy.pulse_active)
+	_press(scene, "PostcardsBackButton")
+	await wait_process_frame()
+	assert_true(scene.controller.is_playing())
+	assert_true(spy.pulse_active)
+	remove_child(scene)
+	assert_false(spy.pulse_active)
+
+
+func test_audio_reduced_motion_keeps_cues_and_pulse_active() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
+	await wait_process_frame()
+	var spy: AudioSpy = _new_audio_spy()
+	scene.set_audio_director_for_test(spy)
+	var view: SgBoardView = _node(scene, "BoardView") as SgBoardView
+	scene.controller.set_reduced_motion(true)
+	scene.refresh_view()
+	assert_true(bool(view.get_render_snapshot()["reduced_motion"]))
+	_click_cell(scene, Vector2i(2, 1))
+	_press(scene, "ContextButton")
+	spy.cues.clear()
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_playing())
+	assert_true(spy.pulse_active)
+	var guard: int = 0
+	while scene.controller.is_playing() and guard < 80:
+		scene._on_playback_timer_timeout()
+		guard += 1
+	assert_true(scene.controller.is_completed())
+	assert_gte(spy.count("bloom"), 1)
+	assert_eq(spy.count("card_complete"), 1)
+	assert_false(spy.pulse_active)
+	var snapshot: Dictionary = view.get_render_snapshot()
+	assert_true(bool(snapshot["reduced_motion"]))
+	assert_true(bool(snapshot["flowers"][Vector2i(3, 1)]["bloomed"]))
+	assert_false(view.has_flourish(Vector2i(3, 1)))
+
+
+func test_audio_card_complete_not_fired_on_profile_restore_with_completed_cards() -> void:
+	var store: Node = _store()
+	store.record_card_complete("fixture_01_valve", "postcard_01_fixture")
+	store.set_last_active("cards", "fixture_01_valve")
+	var spy: AudioSpy = _new_audio_spy()
+	_ensure_card_fixtures()
+	var scene: SgPlayScene = SceneResource.instantiate()
+	scene.set_audio_director_for_test(spy)
+	scene.initialize_for_paths([CARD_FIXTURE_01])
+	add_child_auto_free(scene)
+	_remove_card_fixtures()
+	await wait_process_frame()
+	assert_eq(scene.controller.current_card().id, "fixture_01_valve")
+	assert_true(store.get_completed_cards().has("fixture_01_valve"))
+	assert_eq(spy.count("card_complete"), 0)
+	assert_empty(spy.cues)
+
+
+class AudioSpy:
+	extends Node
+
+	var cues: Array[String] = []
+	var pulse_states: Array[bool] = []
+	var pulse_active: bool = false
+
+	func play_cue(cue: String) -> bool:
+		cues.append(cue)
+		return true
+
+	func set_pulse_hum(active: bool) -> void:
+		pulse_active = active
+		pulse_states.append(active)
+
+	func count(cue: String) -> int:
+		var total: int = 0
+		for entry: String in cues:
+			if entry == cue:
+				total += 1
+		return total

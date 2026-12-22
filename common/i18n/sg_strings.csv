@@ -4,8 +4,6 @@ SG_TAB_SANDBOX,Sandbox
 SG_LABEL_CARD_PROGRESS,Card %d of %d
 SG_LABEL_TICK,Tick %d
 SG_LABEL_TRAY,Tiles
-SG_LABEL_SANDBOX_TITLE,Sandbox
-SG_LABEL_SANDBOX_BODY,A quiet space to play with tiles. Your cards will wait here.
 SG_SANDBOX_BLANK_TITLE,Blank plot
 SG_SANDBOX_BLANK_NOTE,An open garden with water and light and three flowers waiting for tiles.
 SG_SANDBOX_TWO_BROOKS_TITLE,Two brooks
@@ -77,6 +75,7 @@ SG_RESULT_UNKNOWN_SHORTCUT,That shortcut is not assigned to an action.
 SG_RESULT_NOT_PLAYING,The garden is not growing right now.
 SG_RESULT_BOARD_REJECTED,That change did not fit here.
 SG_RESULT_RESET_UNCHANGED,The garden is already in its starting layout.
+SG_RESULT_CLEAR_UNCHANGED,There are no tiles to clear.
 SG_TILE_STRAIGHT,Straight tile
 SG_TILE_ELBOW,Elbow tile
 SG_TILE_SPLITTER,Splitter tile

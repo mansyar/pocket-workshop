@@ -668,6 +668,13 @@ func test_result_and_failure_keys_are_mapped() -> void:
 		SgPlayController.KEY_RESULT_RESET_UNCHANGED
 	)
 	assert_eq(
+		ControllerScript.result_message_key(SgPlayController.ResultCode.CLEAR_UNCHANGED),
+		SgPlayController.KEY_RESULT_CLEAR_UNCHANGED
+	)
+	assert_ne(
+		SgPlayController.KEY_RESULT_CLEAR_UNCHANGED, SgPlayController.KEY_RESULT_RESET_UNCHANGED
+	)
+	assert_eq(
 		ControllerScript.result_message_key(SgPlayController.ResultCode.UNKNOWN_SHORTCUT),
 		SgPlayController.KEY_RESULT_UNKNOWN_SHORTCUT
 	)
@@ -2373,10 +2380,11 @@ func test_sandbox_clear_removes_all_tiles_keeps_fixtures_and_is_undoable() -> vo
 	assert_true(controller.select_tab(SgPlayController.Tab.SANDBOX).ok)
 	var empty_clear: SgPlayController.ActionResult = controller.clear_sandbox()
 	assert_true(empty_clear.ok)
-	assert_eq(empty_clear.code, SgPlayController.ResultCode.RESET_UNCHANGED)
+	assert_eq(empty_clear.code, SgPlayController.ResultCode.CLEAR_UNCHANGED)
+	assert_eq(empty_clear.message_key, SgPlayController.KEY_RESULT_CLEAR_UNCHANGED)
 	assert_eq(
 		empty_clear.message_key,
-		SgPlayController.result_message_key(SgPlayController.ResultCode.RESET_UNCHANGED)
+		SgPlayController.result_message_key(SgPlayController.ResultCode.CLEAR_UNCHANGED)
 	)
 	assert_eq(emissions.size(), 0)
 	assert_eq(controller.undo_depth(), 0)
@@ -2414,9 +2422,12 @@ func test_sandbox_clear_removes_all_tiles_keeps_fixtures_and_is_undoable() -> vo
 	assert_eq(controller.board().get_sources().size(), 2)
 	assert_eq(controller.board().get_flowers().size(), 3)
 	assert_false(controller.has_selection())
-	# Clearing an already empty Sandbox is a gentle no-op.
+	# Clearing an already empty Sandbox is a gentle, clear-specific no-op.
 	var clear_again: SgPlayController.ActionResult = controller.clear_sandbox()
 	assert_true(clear_again.ok)
+	assert_eq(clear_again.code, SgPlayController.ResultCode.CLEAR_UNCHANGED)
+	assert_eq(clear_again.message_key, SgPlayController.KEY_RESULT_CLEAR_UNCHANGED)
+	assert_ne(clear_again.message_key, SgPlayController.KEY_RESULT_RESET_UNCHANGED)
 	assert_eq(controller.undo_depth(), 2)
 	assert_eq(emissions.size(), emissions_before + 1)
 	# Undo restores the pre-clear layout including starter and placed tiles.
@@ -2456,10 +2467,11 @@ func test_sandbox_empty_clear_stops_active_and_paused_playback_gently() -> void:
 	assert_true(controller.advance_playback_tick().ok)
 	var active_clear: SgPlayController.ActionResult = controller.clear_sandbox()
 	assert_true(active_clear.ok)
-	assert_eq(active_clear.code, SgPlayController.ResultCode.RESET_UNCHANGED)
+	assert_eq(active_clear.code, SgPlayController.ResultCode.CLEAR_UNCHANGED)
+	assert_eq(active_clear.message_key, SgPlayController.KEY_RESULT_CLEAR_UNCHANGED)
 	assert_eq(
 		active_clear.message_key,
-		SgPlayController.result_message_key(SgPlayController.ResultCode.RESET_UNCHANGED)
+		SgPlayController.result_message_key(SgPlayController.ResultCode.CLEAR_UNCHANGED)
 	)
 	assert_eq(controller.playback_status(), SgPlayController.PlaybackStatus.IDLE)
 	assert_false(controller.is_playing())
@@ -2471,7 +2483,7 @@ func test_sandbox_empty_clear_stops_active_and_paused_playback_gently() -> void:
 	assert_eq(controller.status_key(), SgPlayController.KEY_STATUS_READY)
 	assert_eq(controller.undo_depth(), 0)
 	assert_eq(emissions.size(), 0)
-	assert_eq(controller.last_result().code, SgPlayController.ResultCode.RESET_UNCHANGED)
+	assert_eq(controller.last_result().code, SgPlayController.ResultCode.CLEAR_UNCHANGED)
 	# Paused playback also returns to idle gently.
 	assert_true(controller.grow().ok)
 	assert_true(controller.is_playing())
@@ -2479,7 +2491,8 @@ func test_sandbox_empty_clear_stops_active_and_paused_playback_gently() -> void:
 	assert_true(controller.is_paused())
 	var paused_clear: SgPlayController.ActionResult = controller.clear_sandbox()
 	assert_true(paused_clear.ok)
-	assert_eq(paused_clear.code, SgPlayController.ResultCode.RESET_UNCHANGED)
+	assert_eq(paused_clear.code, SgPlayController.ResultCode.CLEAR_UNCHANGED)
+	assert_eq(paused_clear.message_key, SgPlayController.KEY_RESULT_CLEAR_UNCHANGED)
 	assert_eq(controller.playback_status(), SgPlayController.PlaybackStatus.IDLE)
 	assert_false(controller.is_paused())
 	assert_eq(controller.status_key(), SgPlayController.KEY_STATUS_READY)
@@ -2502,9 +2515,13 @@ func test_last_result_routes_per_tab_without_stale_cross_tab_leakage() -> void:
 	# Sandbox no-op records gentle Sandbox feedback.
 	var sandbox_empty_clear: SgPlayController.ActionResult = controller.clear_sandbox()
 	assert_true(sandbox_empty_clear.ok)
-	assert_eq(sandbox_empty_clear.code, SgPlayController.ResultCode.RESET_UNCHANGED)
-	assert_eq(controller.last_result().code, SgPlayController.ResultCode.RESET_UNCHANGED)
+	assert_eq(sandbox_empty_clear.code, SgPlayController.ResultCode.CLEAR_UNCHANGED)
+	assert_eq(controller.last_result().code, SgPlayController.ResultCode.CLEAR_UNCHANGED)
 	assert_eq(
+		controller.last_result().message_key,
+		SgPlayController.result_message_key(SgPlayController.ResultCode.CLEAR_UNCHANGED)
+	)
+	assert_ne(
 		controller.last_result().message_key,
 		SgPlayController.result_message_key(SgPlayController.ResultCode.RESET_UNCHANGED)
 	)
@@ -2526,7 +2543,11 @@ func test_last_result_routes_per_tab_without_stale_cross_tab_leakage() -> void:
 func test_hint_api_is_unavailable_and_gentle_in_sandbox() -> void:
 	var controller: SgPlayController = _controller([FIXTURE_BASIC])
 	assert_true(controller.hint_available())
+	# Switching Cards -> Sandbox clears an open hint centrally in the controller.
+	assert_true(controller.toggle_hint().ok)
+	assert_true(controller.hint_open())
 	assert_true(controller.select_tab(SgPlayController.Tab.SANDBOX).ok)
+	assert_false(controller.hint_open())
 	assert_true(controller.has_valid_cards())
 	assert_false(controller.hint_available())
 	var sandbox_hint: SgPlayController.ActionResult = controller.toggle_hint()
@@ -2535,9 +2556,16 @@ func test_hint_api_is_unavailable_and_gentle_in_sandbox() -> void:
 	assert_eq(sandbox_hint.message_key, SgPlayController.KEY_RESULT_INVALID_TAB)
 	assert_false(controller.hint_open())
 	assert_eq(controller.last_result().code, SgPlayController.ResultCode.INVALID_TAB)
-	# Cards hint behavior stays unchanged after switching back.
+	# Returning to Cards does not resurrect the hint; reopening then switching clears again.
 	assert_true(controller.select_tab(SgPlayController.Tab.CARDS).ok)
+	assert_false(controller.hint_open())
 	assert_true(controller.hint_available())
+	assert_true(controller.toggle_hint().ok)
+	assert_true(controller.hint_open())
+	assert_true(controller.select_tab(SgPlayController.Tab.SANDBOX).ok)
+	assert_false(controller.hint_open())
+	assert_true(controller.select_tab(SgPlayController.Tab.CARDS).ok)
+	assert_false(controller.hint_open())
 	assert_true(controller.toggle_hint().ok)
 	assert_true(controller.hint_open())
 

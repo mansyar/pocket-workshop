@@ -105,6 +105,7 @@ func test_page_builds_storybook_layout_targets_and_copy() -> void:
 
 	for node_name: String in [
 		"Dim",
+		"WordmarkTexture",
 		"TitleLabel",
 		"SubtitleLabel",
 		"AudioTitle",
@@ -206,6 +207,43 @@ func test_page_builds_storybook_layout_targets_and_copy() -> void:
 	var body: Label = _node(page, "ResetBodyLabel") as Label
 	assert_eq(body.autowrap_mode, TextServer.AUTOWRAP_WORD_SMART)
 	_assert_new_copy_keys()
+
+
+func test_header_shows_wordmark_with_readable_title_and_subtitle() -> void:
+	var page: SgGardenShedPage = _page()
+	page.open_page()
+	await wait_process_frame()
+	var wordmark: TextureRect = _node(page, "WordmarkTexture") as TextureRect
+	assert_not_null(wordmark)
+	assert_true(wordmark.visible and wordmark.is_visible_in_tree())
+	assert_not_null(wordmark.texture)
+	assert_true(wordmark.texture.resource_path.ends_with("ui_wordmark_pocket_workshop.png"))
+	assert_eq(wordmark.texture.get_size(), Vector2(208.0, 32.0))
+	assert_eq(wordmark.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
+	assert_eq(wordmark.expand_mode, TextureRect.EXPAND_KEEP_SIZE)
+	assert_eq(wordmark.stretch_mode, TextureRect.STRETCH_KEEP)
+	assert_eq(wordmark.size, Vector2(208.0, 32.0), "wordmark rendered 1:1 without stretching")
+	var title_label: Label = _node(page, "TitleLabel") as Label
+	var subtitle_label: Label = _node(page, "SubtitleLabel") as Label
+	assert_true(title_label.visible and title_label.is_visible_in_tree())
+	assert_true(subtitle_label.visible and subtitle_label.is_visible_in_tree())
+	assert_eq(title_label.text, tr("SG_SHED_TITLE"))
+	assert_eq(subtitle_label.text, tr("SG_SHED_SUBTITLE"))
+	assert_gte(title_label.size.x, title_label.get_minimum_size().x)
+	assert_gte(subtitle_label.size.x, subtitle_label.get_minimum_size().x)
+	var panel: Control = _node(page, "GardenShedPanel") as Control
+	var wordmark_rect: Rect2 = wordmark.get_global_rect()
+	var title_rect: Rect2 = title_label.get_global_rect()
+	var subtitle_rect: Rect2 = subtitle_label.get_global_rect()
+	_assert_within_safe_area(panel.get_global_rect())
+	for child_rect: Rect2 in [wordmark_rect, title_rect, subtitle_rect]:
+		assert_gte(child_rect.position.x, panel.get_global_rect().position.x)
+		assert_lte(child_rect.end.x, panel.get_global_rect().end.x)
+		assert_gte(child_rect.position.y, panel.get_global_rect().position.y)
+		assert_lte(child_rect.end.y, panel.get_global_rect().end.y)
+	assert_false(wordmark_rect.intersects(title_rect), "wordmark does not overlap title")
+	assert_false(title_rect.intersects(subtitle_rect), "title does not overlap subtitle")
+	assert_false(wordmark_rect.intersects(subtitle_rect), "wordmark does not overlap subtitle")
 
 
 func test_open_close_focus_chain_and_navigation_signals() -> void:
@@ -708,3 +746,91 @@ func _cleanup_path(path: String) -> void:
 	for candidate: String in [path, path + ".bak", path + ".tmp"]:
 		if FileAccess.file_exists(candidate):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(candidate))
+
+
+func _new_audio_spy() -> AudioSpy:
+	var spy: AudioSpy = AudioSpy.new()
+	auto_free(spy)
+	return spy
+
+
+func test_audio_ui_click_on_buttons_and_toggles_but_not_sliders_or_escape() -> void:
+	var page: SgGardenShedPage = _page(1)
+	await wait_process_frame()
+	page.open_page()
+	await wait_process_frame()
+	var spy: AudioSpy = _new_audio_spy()
+	page.set_audio_director_for_test(spy)
+	_press_button(_node(page, "ResumeButton") as Button)
+	assert_eq(spy.cues, ["ui_click"])
+	spy.cues.clear()
+	_press_button(_node(page, "BackButton") as Button)
+	assert_eq(spy.cues, ["ui_click"])
+	spy.cues.clear()
+	_press_button(_node(page, "ResetProgressButton") as Button)
+	assert_eq(spy.cues, ["ui_click"])
+	assert_true(page.is_reset_confirm_visible())
+	spy.cues.clear()
+	_press_button(_node(page, "ResetCancelButton") as Button)
+	assert_eq(spy.cues, ["ui_click"])
+	assert_false(page.is_reset_confirm_visible())
+	spy.cues.clear()
+	_press_button(_node(page, "ResetProgressButton") as Button)
+	spy.cues.clear()
+	_press_button(_node(page, "ResetConfirmButton") as Button)
+	assert_eq(spy.cues, ["ui_click"])
+	assert_false(page.is_open())
+	page.open_page()
+	await wait_process_frame()
+	spy.cues.clear()
+	for toggle_name: String in [
+		"MuteToggle", "ReducedMotionToggle", "SignalLabelsToggle", "DisplayModeToggle"
+	]:
+		var toggle: Control = _node(page, toggle_name) as Control
+		var clicks_before: int = spy.count("ui_click")
+		_press_control(toggle)
+		assert_eq(spy.count("ui_click"), clicks_before + 1, toggle_name)
+		toggle.call("set_on", not bool(toggle.get("is_on")), false)
+		assert_eq(spy.count("ui_click"), clicks_before + 1, toggle_name)
+	var mute_toggle: Control = _node(page, "MuteToggle") as Control
+	var key_clicks_before: int = spy.count("ui_click")
+	_press_key(mute_toggle, KEY_SPACE)
+	assert_eq(spy.count("ui_click"), key_clicks_before + 1)
+	spy.cues.clear()
+	var master_slider: Control = _node(page, "MasterSlider") as Control
+	var sfx_slider: Control = _node(page, "SfxSlider") as Control
+	var slider_width: float = master_slider.size.x
+	var click_position := Vector2(10.0 + (slider_width - 20.0) * 0.5, master_slider.size.y * 0.5)
+	master_slider.call("_gui_input", _mouse_button(MOUSE_BUTTON_LEFT, true, click_position))
+	master_slider.call("_gui_input", _mouse_motion(click_position))
+	master_slider.call("_gui_input", _mouse_button(MOUSE_BUTTON_LEFT, false, click_position))
+	_press_key(master_slider, KEY_LEFT)
+	_press_key(sfx_slider, KEY_DOWN)
+	master_slider.call("set_value", 0.4)
+	assert_empty(spy.cues)
+	page.open_reset_confirm()
+	spy.cues.clear()
+	page._unhandled_key_input(_key_event(KEY_ESCAPE))
+	assert_false(page.is_reset_confirm_visible())
+	assert_empty(spy.cues)
+	page._unhandled_key_input(_key_event(KEY_ESCAPE))
+	assert_empty(spy.cues)
+	page.confirm_reset()
+	assert_empty(spy.cues)
+
+
+class AudioSpy:
+	extends Node
+
+	var cues: Array[String] = []
+
+	func play_cue(cue: String) -> bool:
+		cues.append(cue)
+		return true
+
+	func count(cue: String) -> int:
+		var total: int = 0
+		for entry: String in cues:
+			if entry == cue:
+				total += 1
+		return total
