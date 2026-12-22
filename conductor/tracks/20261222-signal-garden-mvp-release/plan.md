@@ -14,17 +14,22 @@
 - **Covers:** FR-1, FR-2, FR-3, NFR-7, AC-1, AC-2, AC-3
 - **Touches:** `common/core/bench_registry.gd`, `common/core/postcard_completion_hook.gd`, `common/i18n/sg_strings.csv`, `common/i18n/sg_strings.en.translation`, `autoload/profile_store.gd`, `games/signal_garden/ui/play_controller.gd`, `tests/test_bench_registry.gd`, `tests/test_profile_store.gd`, `tests/test_sg_play_controller.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Add pure Signal Garden bench registry contract** — covers: FR-1
-  - [ ] **P1.T1.1: Implement typed bench registry entry with id, title key, scene path, profile section, and package identity**
-  - [ ] **P1.T1.2: Add resolution tests and verify no new shell scene or navigation is added**
-- [ ] **P1.T2: Add postcard-completion hook wired to newly completed cards** — covers: FR-2
-  - [ ] **P1.T2.1: Implement pure completion hook contract and invoke once with bench/card/postcard ids on a new solve**
-  - [ ] **P1.T2.2: Test hook fires once and does not fire on load, restore, replay, or duplicate completion**
-- [ ] **P1.T3: Skip unchanged profile disk writes while preserving explicit saves** — covers: FR-3
-  - [ ] **P1.T3.1: Update `_commit_candidate` to skip atomic write when serialized data is unchanged**
-  - [ ] **P1.T3.2: Add regression tests for no-op commits, explicit `save_profile()`, signals, and backup/recovery behavior**
+- [x] **P1.T1: Add pure Signal Garden bench registry contract** — covers: FR-1
+  - [x] **P1.T1.1: Implement typed bench registry entry with id, title key, scene path, profile section, and package identity**
+  - [x] **P1.T1.2: Add resolution tests and verify no new shell scene or navigation is added**
+- [x] **P1.T2: Add postcard-completion hook wired to newly completed cards** — covers: FR-2
+  - [x] **P1.T2.1: Implement pure completion hook contract and invoke once with bench/card/postcard ids on a new solve**
+  - [x] **P1.T2.2: Test hook fires once and does not fire on load, restore, replay, or duplicate completion**
+- [x] **P1.T3: Skip unchanged profile disk writes while preserving explicit saves** — covers: FR-3
+  - [x] **P1.T3.1: Update `_commit_candidate` to skip atomic write when serialized data is unchanged**
+  - [x] **P1.T3.2: Add regression tests for no-op commits, explicit `save_profile()`, signals, and backup/recovery behavior**
+
+**Result:** verified
+**Checkpoint:** 83e8bc8
+**Evidence:** conductor/tracks/20261222-signal-garden-mvp-release/verification/phase-1.md
+**Note:** Godot 4.8 auto-generated `.uid` siblings for the three new scripts/tests were committed as reported smallest-necessary deviations; an ignored capture harness under `.conductor/evidence/art-polish/` was touched only to keep local repo-wide lint working and is not part of the commit.
 
 ## Phase 2: UI icon, error queue, focus, and StatusRow debt
 

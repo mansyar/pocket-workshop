@@ -64,3 +64,12 @@ Targeted regression runs also passed: `tests/test_bench_registry.gd` (5/5), `tes
 - The hook is attached to `SgPlayController` via `set_completion_hook()` and invoked from the newly completed card transition; existing `card_completed` replay signal semantics are preserved.
 - First full verification attempt failed only because the ignored capture harness referenced the renamed constant; after fixing that ignored artifact, the full gate passed on retry.
 - Working tree is clean after task commits; evidence commit follows.
+
+## Primary verification
+
+- **Command:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
+- **Exit code:** 0
+- **Result:** Format passed; lint passed (no issues); 418/418 tests passed; 93.9% line coverage (threshold 80%); 88.4% branch coverage (threshold 70%); Godot 4.8 headless import completed cleanly.
+- **Guard:** working tree clean; no state or secret violations; only reported `.uid` companions outside Touches; all reported commits present; squash eligible.
+- **Acceptance review:** AC-1 verified by typed registry/tests and absence of shell scene/navigation; AC-2 verified by hook once/no-fire restore/replay/duplicate tests; AC-3 verified by no-op disk-write regression plus existing save/signal/recovery tests.
+
