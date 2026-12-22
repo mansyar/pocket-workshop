@@ -21,7 +21,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-7 | Produce the px art kit and synthesized audio kit, and apply the final garden presentation | feature | high | RM-3 | — | user |
 | RM-8 | Stabilize the MVP with cross-platform QA, playtest fixes, and the v0.1.0 release | chore | high | RM-4, RM-5, RM-6, RM-7 | 20261222-signal-garden-mvp-release | user |
 
 ## Later
@@ -36,3 +35,4 @@
 | RM-4 | Author the 20-card progression, hints, and postcard metadata | completed in archived track 20261222-signal-garden-card-progression |
 | RM-5 | Add versioned profile save, resume, settings, and Postcards collection | completed in archived track 20261222-signal-garden-profile-postcards |
 | RM-6 | Add the seeded free-play Sandbox with presets and persistence | completed in archived track 20261222-signal-garden-seeded-sandbox |
+| RM-7 | Produce the px art kit and synthesized audio kit, and apply the final garden presentation | completed in archived track 20261222-signal-garden-audio-presentation |
