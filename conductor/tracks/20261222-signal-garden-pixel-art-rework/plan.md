@@ -17,11 +17,14 @@
 - **Covers:** FR-1, FR-2, FR-3, FR-7, FR-8, FR-9, NFR-1, NFR-2, NFR-3, NFR-4, NFR-6, AC-1, AC-2, AC-3, AC-7, AC-8, AC-9
 - **Touches:** `art/recipes/sg/sg_source_light.px.json`, `art/recipes/sg/sg_tile_gate.px.json`, `art/recipes/sg/sg_tile_filter.px.json`, `art/recipes/sg/sg_flower_base.px.json`, `art/recipes/sg/sg_flower_accumulated.px.json`, `art/recipes/sg/sg_flower_bloomed.px.json`, `art/recipes/sg/sg_flower_bloom_flourish.px.json`, `assets/art/sg/sg_source_light.png`, `assets/art/sg/sg_tile_gate.*`, `assets/art/sg/sg_tile_filter.*`, `assets/art/sg/sg_flower_base.png`, `assets/art/sg/sg_flower_accumulated.*`, `assets/art/sg/sg_flower_bloomed.png`, `assets/art/sg/sg_flower_bloom_flourish.*`, `tests/test_sg_art_contract.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** bbeb20e
+- **Evidence:** conductor/tracks/20261222-signal-garden-pixel-art-rework/verification/phase-1.md
 
-- [ ] **P1.T1: Add failing baseline contracts for light contrast, gate port alignment, filter noise, and bloom progression/timing** - covers: FR-8, AC-8
-- [ ] **P1.T2: Redesign `sg_source_light`, `sg_tile_gate`, and `sg_tile_filter` recipes and render/inspect updated PNG/sheets** - covers: FR-1, FR-2, FR-7, FR-9, AC-1, AC-2, AC-7, AC-9
-- [ ] **P1.T3: Rework the flower set and 5-frame bud-anticipation bloom sequence, update exact bloom contracts, and render/inspect updated PNG/sheets** - covers: FR-3, FR-7, FR-8, FR-9, AC-3, AC-7, AC-8, AC-9
+- [x] **P1.T1: Add failing baseline contracts for light contrast, gate port alignment, filter noise, and bloom progression/timing** - covers: FR-8, AC-8
+- [x] **P1.T2: Redesign `sg_source_light`, `sg_tile_gate`, and `sg_tile_filter` recipes and render/inspect updated PNG/sheets** - covers: FR-1, FR-2, FR-7, FR-9, AC-1, AC-2, AC-7, AC-9
+- [x] **P1.T3: Rework the flower set and 5-frame bud-anticipation bloom sequence, update exact bloom contracts, and render/inspect updated PNG/sheets** - covers: FR-3, FR-7, FR-8, FR-9, AC-3, AC-7, AC-8, AC-9
 
 ## Phase 2: Remaining tile, VFX, and marker polish
 
