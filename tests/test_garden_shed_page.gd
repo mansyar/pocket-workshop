@@ -337,6 +337,22 @@ func test_escape_cancels_dialog_or_requests_back() -> void:
 	assert_eq(_focus_owner(), _node(page, "ResetProgressButton"))
 
 
+func test_cancel_reset_falls_back_to_first_page_control_when_opener_unusable() -> void:
+	var page: SgGardenShedPage = _page()
+	await wait_process_frame()
+	page.open_page()
+	await wait_process_frame()
+	_press_button(_node(page, "ResetProgressButton") as Button)
+	assert_true(page.is_reset_confirm_visible())
+	var reset_button: Button = _node(page, "ResetProgressButton") as Button
+	reset_button.focus_mode = Control.FOCUS_NONE
+	page.cancel_reset()
+	await wait_process_frame()
+	assert_false(page.is_reset_confirm_visible())
+	assert_eq(_focus_owner(), _node(page, "MasterSlider"))
+	reset_button.focus_mode = Control.FOCUS_ALL
+
+
 func test_audio_controls_persist_and_sync_from_profile() -> void:
 	var page: SgGardenShedPage = _page()
 	await wait_process_frame()

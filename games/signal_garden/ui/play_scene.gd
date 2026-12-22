@@ -104,6 +104,10 @@ var _seed_close_button: Button
 var _error_overlay: Control
 var _error_panel: PanelContainer
 var _error_message_label: Label
+var _error_queue_status_label: Label
+var _error_detail_label: Label
+var _error_previous_button: Button
+var _error_next_button: Button
 var _error_continue_button: Button
 var _playback_timer: Timer
 var _garden_shed_page: SgGardenShedPage = null
@@ -114,6 +118,7 @@ var _profile_restoring: bool = false
 var _store_settings_connected: bool = false
 var _seed_focus_before: Control = null
 var _error_focus_before: Control = null
+var _completion_focus_before: Control = null
 var _audio_override: Node = null
 var _pulse_hum_active: bool = false
 
@@ -538,17 +543,28 @@ func _build_status_row() -> void:
 	_status_row.add_child(_status_label)
 	_context_button = _make_button("ContextButton", "IconButton", "")
 	_context_button.custom_minimum_size = Vector2(44, 44)
+	_context_button.clip_text = true
+	_context_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_context_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_status_row.add_child(_context_button)
 	_side_info = VBoxContainer.new()
 	_side_info.name = "SideInfo"
 	_side_info.add_theme_constant_override("separation", 0)
+	_side_info.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_status_row.add_child(_side_info)
 	_tick_label = _make_label("TickLabel", "SubtleLabel")
 	_tick_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_tick_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_tick_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_tick_label.clip_text = true
+	_tick_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_side_info.add_child(_tick_label)
 	_selection_label = _make_label("SelectionLabel", "SubtleLabel")
 	_selection_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_selection_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_selection_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_selection_label.clip_text = true
+	_selection_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_side_info.add_child(_selection_label)
 
 
@@ -558,6 +574,7 @@ func _build_completion_panel() -> void:
 	_completion_panel.theme_type_variation = "CompletionPanel"
 	_completion_panel.position = Vector2(232, 72)
 	_completion_panel.size = Vector2(392, 112)
+	_completion_panel.focus_mode = Control.FOCUS_ALL
 	_completion_panel.visible = false
 	_cards_content.add_child(_completion_panel)
 	var content: HBoxContainer = HBoxContainer.new()
@@ -593,7 +610,7 @@ func _build_completion_panel() -> void:
 	buttons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	content.add_child(buttons)
 	_completion_postcards_button = _make_button(
-		"CompletionPostcardsButton", "SecondaryButton", "", ART_UI + "ui_icon_cards.png"
+		"CompletionPostcardsButton", "SecondaryButton", "", ART_UI + "ui_icon_postcards.png"
 	)
 	_completion_postcards_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	buttons.add_child(_completion_postcards_button)
@@ -624,11 +641,11 @@ func _build_nav_row() -> void:
 	_nav_row.add_child(_cards_tab)
 	_nav_row.add_child(_sandbox_tab)
 	_garden_shed_button = _make_button(
-		"GardenShedButton", "IconButton", "", ART_UI + "ui_icon_grow.png"
+		"GardenShedButton", "IconButton", "", ART_UI + "ui_icon_garden_shed.png"
 	)
 	_garden_shed_button.custom_minimum_size = Vector2(44, 44)
 	_postcards_button = _make_button(
-		"PostcardsButton", "IconButton", "", ART_UI + "ui_icon_cards.png"
+		"PostcardsButton", "IconButton", "", ART_UI + "ui_icon_postcards.png"
 	)
 	_postcards_button.custom_minimum_size = Vector2(44, 44)
 	_nav_row.add_child(_garden_shed_button)
@@ -730,12 +747,13 @@ func _build_error_overlay() -> void:
 	_error_panel.name = "ErrorPanel"
 	_error_panel.theme_type_variation = "ErrorPanel"
 	_error_panel.position = Vector2(120, 104)
-	_error_panel.size = Vector2(400, 168)
+	_error_panel.size = Vector2(400, 208)
 	_error_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_error_panel.focus_mode = Control.FOCUS_ALL
 	_error_overlay.add_child(_error_panel)
 	var content: VBoxContainer = VBoxContainer.new()
 	content.name = "ErrorContent"
-	content.add_theme_constant_override("separation", 8)
+	content.add_theme_constant_override("separation", 4)
 	_error_panel.add_child(content)
 	_error_message_label = _make_label("ErrorMessageLabel", "BodyLabel")
 	_error_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -743,9 +761,40 @@ func _build_error_overlay() -> void:
 	_error_message_label.max_lines_visible = 3
 	_error_message_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(_error_message_label)
+	_error_queue_status_label = _make_label("ErrorQueueStatusLabel", "SubtleLabel")
+	_error_queue_status_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_error_queue_status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_error_queue_status_label.clip_text = true
+	_error_queue_status_label.max_lines_visible = 1
+	content.add_child(_error_queue_status_label)
+	_error_detail_label = _make_label("ErrorDetailLabel", "SubtleLabel")
+	_error_detail_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_error_detail_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_error_detail_label.clip_text = true
+	_error_detail_label.max_lines_visible = 1
+	content.add_child(_error_detail_label)
+	var queue_row: HBoxContainer = HBoxContainer.new()
+	queue_row.name = "ErrorQueueRow"
+	queue_row.add_theme_constant_override("separation", 4)
+	content.add_child(queue_row)
+	_error_previous_button = _make_button(
+		"ErrorPreviousButton", "IconButton", "", ART_UI + "ui_icon_prev.png"
+	)
+	_error_previous_button.visible = false
+	_error_next_button = _make_button(
+		"ErrorNextButton", "IconButton", "", ART_UI + "ui_icon_next.png"
+	)
+	_error_next_button.visible = false
+	queue_row.add_child(_error_previous_button)
+	queue_row.add_child(_error_next_button)
+	var spacer: Control = Control.new()
+	spacer.name = "ErrorQueueSpacer"
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	queue_row.add_child(spacer)
 	_error_continue_button = _make_button("ErrorContinueButton", "SecondaryButton", "")
 	_error_continue_button.size_flags_horizontal = Control.SIZE_SHRINK_END
-	content.add_child(_error_continue_button)
+	queue_row.add_child(_error_continue_button)
 
 
 func _make_label(node_name: String, variation: String) -> Label:
@@ -853,6 +902,11 @@ func _apply_static_copy() -> void:
 	_seed_close_button.tooltip_text = _seed_close_button.text
 	_error_continue_button.text = tr(SgPlayControllerScript.KEY_ACTION_CONTINUE)
 	_error_continue_button.tooltip_text = _error_continue_button.text
+	_error_previous_button.tooltip_text = tr(SgPlayControllerScript.KEY_ACTION_PREVIOUS_LOAD_ISSUE)
+	_error_next_button.tooltip_text = tr(SgPlayControllerScript.KEY_ACTION_NEXT_LOAD_ISSUE)
+	_error_queue_status_label.text = tr(SgPlayControllerScript.KEY_LOAD_ERROR_QUEUE_EMPTY)
+	_error_queue_status_label.tooltip_text = _error_queue_status_label.text
+	_error_detail_label.text = ""
 	_constraint_keep_label.text = tr(KEY_CONSTRAINT_KEEP_CLOSED)
 	_constraint_max_label.text = tr(KEY_CONSTRAINT_MAX_TILES) % 0
 
@@ -873,6 +927,8 @@ func _wire_button_signals() -> void:
 	_context_button.pressed.connect(_on_context_pressed)
 	_next_card_button.pressed.connect(_on_next_card_pressed)
 	_seed_close_button.pressed.connect(_on_hint_pressed)
+	_error_previous_button.pressed.connect(_on_previous_load_error_pressed)
+	_error_next_button.pressed.connect(_on_next_load_error_pressed)
 	_error_continue_button.pressed.connect(_on_continue_pressed)
 	_garden_shed_button.pressed.connect(_on_garden_shed_pressed)
 	_postcards_button.pressed.connect(_on_postcards_pressed)
@@ -1152,30 +1208,115 @@ func apply_status_text(new_text: String) -> void:
 func _layout_status_row() -> void:
 	if _status_row == null or _status_label == null:
 		return
-	var available_height: float = 64.0
+	var row_width: float = 376.0
+	var max_height: float = 64.0
 	var min_height: float = 48.0
-	var side_width: float = 0.0
+	var gap: float = 4.0
+	var context_visible: bool = _context_button != null and _context_button.visible
+	var context_min: float = 44.0 if context_visible else 0.0
+	var side_min: float = 44.0
+	var separations: float = (gap if context_visible else 0.0) + gap
+	var status_font: Font = _status_label.get_theme_font("font")
+	var status_font_size: int = _status_label.get_theme_font_size("font_size")
+	var context_min_for_width: float = context_min
+	var max_status_width: float = row_width - separations - context_min_for_width - side_min
+	var min_status_width: float = 120.0
+	var three_line_height: float = (
+		status_font
+		. get_multiline_string_size("A\nB\nC", HORIZONTAL_ALIGNMENT_LEFT, -1.0, status_font_size)
+		. y
+	)
+	var desired_status_width: float = min_status_width
+	var fits_three_lines: bool = false
+	var candidate: float = min_status_width
+	while candidate <= max_status_width:
+		var candidate_height: float = (
+			status_font
+			. get_multiline_string_size(
+				_status_label.text, HORIZONTAL_ALIGNMENT_LEFT, candidate, status_font_size
+			)
+			. y
+		)
+		if candidate_height <= three_line_height + 0.5:
+			desired_status_width = candidate
+			fits_three_lines = true
+			break
+		candidate += 4.0
+	if fits_three_lines:
+		_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_status_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		_status_label.clip_text = false
+		_status_label.max_lines_visible = 3
+	else:
+		# When full copy cannot fit in three lines beside the controls, trim the single line
+		# within the safe area; the complete status remains available via tooltip.
+		_status_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_status_label.clip_text = true
+		_status_label.max_lines_visible = 1
+	var context_desired: float = context_min
+	if context_visible:
+		var context_font: Font = _context_button.get_theme_font("font")
+		var context_font_size: int = _context_button.get_theme_font_size("font_size")
+		var context_text_width: float = (
+			context_font
+			. get_string_size(
+				_context_button.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, context_font_size
+			)
+			. x
+		)
+		var style: StyleBox = _context_button.get_theme_stylebox("normal")
+		var margins: float = style.get_margin(SIDE_LEFT) + style.get_margin(SIDE_RIGHT)
+		var icon_width: float = 0.0
+		if _context_button.icon != null:
+			icon_width = 24.0 + float(_context_button.get_theme_constant("h_separation"))
+		context_desired = clampf(
+			ceilf(context_text_width + icon_width + margins), context_min, 160.0
+		)
+	var side_desired: float = side_min
 	if _side_info != null:
-		side_width = _side_info.get_combined_minimum_size().x
-	var context_width: float = 0.0
-	if _context_button != null and _context_button.visible:
-		context_width = 44.0
-	var separations: float = 0.0
-	if context_width > 0.0:
-		separations += 4.0
+		var side_font: Font = _side_info.get_theme_font("font")
+		var side_font_size: int = _side_info.get_theme_font_size("font_size")
+		var tick_width: float = (
+			side_font
+			. get_string_size(_tick_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, side_font_size)
+			. x
+		)
+		var selection_width: float = (
+			side_font
+			. get_string_size(
+				_selection_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, side_font_size
+			)
+			. x
+		)
+		side_desired = clampf(ceilf(maxf(tick_width, selection_width)), side_min, 96.0)
+	var remaining_for_context_and_side: float = row_width - separations - desired_status_width
+	if context_desired + side_desired > remaining_for_context_and_side:
+		context_desired = maxf(
+			context_min,
+			context_desired - (context_desired + side_desired - remaining_for_context_and_side)
+		)
+	if context_desired + side_desired > remaining_for_context_and_side:
+		side_desired = maxf(
+			side_min,
+			side_desired - (context_desired + side_desired - remaining_for_context_and_side)
+		)
+	var status_width: float = row_width - separations - context_desired - side_desired
+	_status_label.custom_minimum_size = Vector2(status_width, 40.0)
+	if context_visible:
+		_context_button.custom_minimum_size = Vector2(context_desired, 44.0)
 	if _side_info != null:
-		separations += 4.0
-	var text_width: float = maxf(80.0, 376.0 - side_width - context_width - separations)
-	var font: Font = _status_label.get_theme_font("font")
-	var font_size: int = _status_label.get_theme_font_size("font_size")
-	var measured: Vector2 = font.get_multiline_string_size(
-		_status_label.text, HORIZONTAL_ALIGNMENT_LEFT, text_width, font_size
+		_side_info.custom_minimum_size = Vector2(side_desired, 40.0)
+	var measured: Vector2 = status_font.get_multiline_string_size(
+		_status_label.text, HORIZONTAL_ALIGNMENT_LEFT, status_width, status_font_size
 	)
 	var raw_height: float = ceilf(measured.y) + 4.0
 	var snapped_height: float = ceilf(raw_height / 8.0) * 8.0
-	var height: float = clampf(snapped_height, min_height, available_height)
+	var height: float = clampf(snapped_height, min_height, max_height)
+	if not fits_three_lines:
+		height = min_height
 	_status_row.position = Vector2(248.0, 344.0 - height)
-	_status_row.size = Vector2(376.0, height)
+	_status_row.size = Vector2(row_width, height)
 	_status_row.notification(Container.NOTIFICATION_SORT_CHILDREN)
 
 
@@ -1199,6 +1340,7 @@ func status_text_full() -> String:
 
 func _refresh_completion(sandbox: bool) -> void:
 	var visible_now: bool = controller.completion_visible() and not sandbox
+	var was_visible: bool = _completion_panel.visible
 	_completion_panel.visible = visible_now
 	if visible_now:
 		_completion_title.text = tr(controller.completion_title_key())
@@ -1209,8 +1351,26 @@ func _refresh_completion(sandbox: bool) -> void:
 		_next_card_button.tooltip_text = _next_card_button.text
 		_next_card_button.disabled = not controller.has_valid_cards()
 		_header_panel.visible = false
-	else:
-		_header_panel.visible = true
+		if not was_visible and is_inside_tree():
+			_completion_focus_before = _capture_focus_owner()
+			_focus_completion_default()
+		return
+	_header_panel.visible = true
+	if was_visible:
+		var target: Control = _completion_focus_before
+		_completion_focus_before = null
+		_restore_focus_if_possible(target)
+
+
+func _focus_completion_default() -> void:
+	if _next_card_button != null and _is_focusable(_next_card_button):
+		_next_card_button.grab_focus()
+		return
+	if _completion_postcards_button != null and _is_focusable(_completion_postcards_button):
+		_completion_postcards_button.grab_focus()
+		return
+	if _completion_panel != null and _is_focusable(_completion_panel):
+		_completion_panel.grab_focus()
 
 
 func _refresh_seed_overlay(visible_now: bool) -> void:
@@ -1239,6 +1399,7 @@ func _refresh_error_overlay(visible_now: bool, _sandbox: bool) -> void:
 	var was_visible: bool = _error_overlay.visible
 	_error_overlay.visible = visible_now
 	_error_continue_button.disabled = not controller.has_valid_cards()
+	_refresh_error_queue_controls()
 	if not visible_now:
 		if was_visible:
 			var target: Control = _error_focus_before
@@ -1257,8 +1418,70 @@ func _refresh_error_overlay(visible_now: bool, _sandbox: bool) -> void:
 	_error_continue_button.tooltip_text = _error_continue_button.text
 	if not was_visible and is_inside_tree():
 		_error_focus_before = _capture_focus_owner()
-		if not _error_continue_button.disabled and _error_continue_button.is_visible_in_tree():
-			_error_continue_button.grab_focus()
+		_focus_error_overlay_default()
+
+
+func _refresh_error_queue_controls() -> void:
+	if (
+		_error_queue_status_label == null
+		or _error_detail_label == null
+		or _error_previous_button == null
+		or _error_next_button == null
+		or controller == null
+	):
+		return
+	var count: int = controller.load_error_count()
+	var active_error: SgPlayController.CardLoadError = controller.active_load_error()
+	if count <= 0 or active_error == null:
+		_error_queue_status_label.text = tr(controller.load_error_queue_empty_key())
+		_error_queue_status_label.tooltip_text = _error_queue_status_label.text
+		_error_detail_label.text = ""
+		_error_detail_label.tooltip_text = ""
+		_error_previous_button.visible = false
+		_error_next_button.visible = false
+		_error_previous_button.disabled = true
+		_error_next_button.disabled = true
+		return
+	_error_queue_status_label.text = (
+		tr(SgPlayControllerScript.KEY_LOAD_ERROR_QUEUE_POSITION)
+		% [
+			controller.active_load_error_position(),
+			count,
+		]
+	)
+	_error_queue_status_label.tooltip_text = _error_queue_status_label.text
+	_error_detail_label.text = (
+		tr(SgPlayControllerScript.KEY_LOAD_ERROR_QUEUE_ITEM)
+		% [active_error.path.get_file(), tr(active_error.error_key)]
+	)
+	_error_detail_label.tooltip_text = _error_detail_label.text
+	var has_multiple: bool = count > 1
+	_error_previous_button.visible = has_multiple
+	_error_next_button.visible = has_multiple
+	_error_previous_button.disabled = not has_multiple
+	_error_next_button.disabled = not has_multiple
+
+
+func _focus_error_overlay_default() -> void:
+	if _error_continue_button.is_visible_in_tree() and not _error_continue_button.disabled:
+		_error_continue_button.grab_focus()
+		return
+	if _error_panel != null and _error_panel.is_visible_in_tree():
+		_error_panel.grab_focus()
+
+
+func _on_previous_load_error_pressed() -> void:
+	if controller == null:
+		return
+	if controller.previous_load_error():
+		refresh_view()
+
+
+func _on_next_load_error_pressed() -> void:
+	if controller == null:
+		return
+	if controller.next_load_error():
+		refresh_view()
 
 
 func _capture_focus_owner() -> Control:
@@ -1271,13 +1494,24 @@ func _capture_focus_owner() -> Control:
 
 
 func _restore_focus_if_possible(target: Control) -> void:
-	if target == null or not is_instance_valid(target):
+	if target != null and is_instance_valid(target):
+		if target.is_inside_tree() and target.is_visible_in_tree():
+			if target.focus_mode != Control.FOCUS_NONE:
+				target.grab_focus()
+				return
+	_focus_default_control()
+
+
+func _focus_default_control() -> void:
+	if not is_inside_tree():
 		return
-	if not target.is_inside_tree() or not target.is_visible_in_tree():
-		return
-	if target.focus_mode == Control.FOCUS_NONE:
-		return
-	target.grab_focus()
+	var chain: Array[Control] = _focus_chain()
+	for control: Control in chain:
+		if _is_focusable(control):
+			control.grab_focus()
+			return
+	if _cards_tab != null and _is_focusable(_cards_tab):
+		_cards_tab.grab_focus()
 
 
 func _refresh_timer(_sandbox: bool, hint_visible: bool, error_visible: bool) -> void:
@@ -1324,6 +1558,8 @@ func _all_focus_controls() -> Array[Control]:
 		_garden_shed_button,
 		_postcards_button,
 		_seed_close_button,
+		_error_previous_button,
+		_error_next_button,
 		_error_continue_button,
 	]
 	for tile_type: int in _tray_buttons.keys():
@@ -1351,7 +1587,11 @@ func _focus_chain() -> Array[Control]:
 		return []
 	var candidates: Array[Control] = []
 	if _error_overlay != null and _error_overlay.visible:
-		candidates = [_error_continue_button]
+		candidates = [
+			_error_previous_button,
+			_error_next_button,
+			_error_continue_button,
+		]
 	elif _seed_overlay != null and _seed_overlay.visible:
 		candidates = [_seed_close_button]
 	elif controller != null and controller.is_sandbox_tab():
@@ -1406,6 +1646,14 @@ func _focus_chain() -> Array[Control]:
 	for control: Control in candidates:
 		if _is_focusable(control):
 			chain.append(control)
+	if (
+		chain.is_empty()
+		and _error_overlay != null
+		and _error_overlay.visible
+		and _error_panel != null
+		and _is_focusable(_error_panel)
+	):
+		chain.append(_error_panel)
 	return chain
 
 
@@ -1845,6 +2093,7 @@ func _on_shed_resume_requested() -> void:
 		if _board_view != null:
 			_board_view.set_animation_paused(false)
 	refresh_view()
+	_ensure_visible_focus_after_reset()
 
 
 func _on_shed_back_requested() -> void:
@@ -1852,10 +2101,12 @@ func _on_shed_back_requested() -> void:
 	if _garden_shed_page != null:
 		_garden_shed_page.close_page()
 	refresh_view()
+	_ensure_visible_focus_after_reset()
 
 
 func _on_postcards_back_requested() -> void:
 	refresh_view()
+	_ensure_visible_focus_after_reset()
 
 
 func _on_reset_confirmed() -> void:

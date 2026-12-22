@@ -518,6 +518,51 @@ func test_multiple_load_errors_share_combined_message_and_dismiss_together() -> 
 	assert_false(zero_cards.has_load_errors())
 
 
+func test_load_error_queue_keeps_order_and_navigates_without_dropping_entries() -> void:
+	var paths: Array = [
+		MISSING_CARD,
+		"res://project.godot",
+		MALFORMED_CARD,
+		FIXTURE_BASIC,
+	]
+	var controller: SgPlayController = _controller(paths)
+	assert_eq(controller.load_error_count(), 3)
+	assert_eq(controller.load_errors().size(), 3)
+	assert_eq(controller.active_load_error_index(), 0)
+	assert_eq(controller.active_load_error_position(), 1)
+	assert_eq(controller.active_load_error().path, MISSING_CARD)
+	assert_eq(controller.load_errors()[1].path, "res://project.godot")
+	assert_eq(controller.load_errors()[2].path, MALFORMED_CARD)
+	assert_true(controller.next_load_error())
+	assert_eq(controller.active_load_error_position(), 2)
+	assert_eq(controller.active_load_error().path, "res://project.godot")
+	assert_true(controller.next_load_error())
+	assert_eq(controller.active_load_error_position(), 3)
+	assert_eq(controller.active_load_error().path, MALFORMED_CARD)
+	assert_true(controller.next_load_error())
+	assert_eq(controller.active_load_error_position(), 1)
+	assert_eq(controller.active_load_error().path, MISSING_CARD)
+	assert_true(controller.previous_load_error())
+	assert_eq(controller.active_load_error_position(), 3)
+	assert_true(controller.select_load_error(1))
+	assert_eq(controller.active_load_error().path, "res://project.godot")
+	assert_eq(controller.load_error_count(), 3)
+	assert_eq(controller.load_error_queue_empty_key(), "SG_LOAD_ERROR_QUEUE_EMPTY")
+	controller.dismiss_load_error()
+	assert_eq(controller.load_error_count(), 0)
+	assert_eq(controller.active_load_error_index(), -1)
+	assert_eq(controller.active_load_error_position(), 0)
+	assert_null(controller.active_load_error())
+	assert_false(controller.next_load_error())
+	assert_false(controller.previous_load_error())
+	assert_false(controller.select_load_error(0))
+	var reloaded: SgPlayController = _controller(paths)
+	assert_eq(reloaded.load_error_count(), 3)
+	assert_eq(reloaded.load_errors()[0].path, MISSING_CARD)
+	assert_eq(reloaded.load_errors()[1].path, "res://project.godot")
+	assert_eq(reloaded.load_errors()[2].path, MALFORMED_CARD)
+
+
 func test_card_index_by_id_and_completion_signal_once_per_transition() -> void:
 	var controller: SgPlayController = _controller([FIXTURE_BASIC, FIXTURE_CHANNELS])
 	var completions: Array = []

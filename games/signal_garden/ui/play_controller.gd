@@ -109,6 +109,11 @@ const KEY_LOAD_ERROR_CARD: String = "SG_LOAD_ERROR_CARD"
 const KEY_LOAD_ERROR_BOARD: String = "SG_LOAD_ERROR_BOARD"
 const KEY_LOAD_ERROR_NO_CARDS: String = "SG_LOAD_ERROR_NO_CARDS"
 const KEY_LOAD_ERROR_MULTIPLE: String = "SG_LOAD_ERROR_MULTIPLE"
+const KEY_LOAD_ERROR_QUEUE_EMPTY: String = "SG_LOAD_ERROR_QUEUE_EMPTY"
+const KEY_LOAD_ERROR_QUEUE_POSITION: String = "SG_LOAD_ERROR_QUEUE_POSITION"
+const KEY_LOAD_ERROR_QUEUE_ITEM: String = "SG_LOAD_ERROR_QUEUE_ITEM"
+const KEY_ACTION_PREVIOUS_LOAD_ISSUE: String = "SG_ACTION_PREVIOUS_LOAD_ISSUE"
+const KEY_ACTION_NEXT_LOAD_ISSUE: String = "SG_ACTION_NEXT_LOAD_ISSUE"
 const KEY_RESULT_PLAYBACK_ACTIVE: String = "SG_RESULT_PLAYBACK_ACTIVE"
 const KEY_RESULT_INVALID_TAB: String = "SG_RESULT_INVALID_TAB"
 const KEY_RESULT_NO_CARDS: String = "SG_RESULT_NO_CARDS"
@@ -240,6 +245,7 @@ class CardEntry:
 var _entries: Array[CardEntry] = []
 var _load_errors: Array[CardLoadError] = []
 var _active_load_error: CardLoadError = null
+var _active_load_error_index: int = -1
 var _current_index: int = -1
 var _board: BoardState = null
 var _tab: int = Tab.CARDS
@@ -354,7 +360,9 @@ func _load_cards(paths: Array[String]) -> void:
 		entry.card = card
 		entry.initial_board = creation.board.copy()
 		_entries.append(entry)
+	_active_load_error_index = -1
 	if not _load_errors.is_empty():
+		_active_load_error_index = 0
 		_active_load_error = _load_errors[0]
 	if not _entries.is_empty():
 		_activate_index(0)
@@ -565,6 +573,46 @@ func has_load_errors() -> bool:
 	return not _load_errors.is_empty()
 
 
+func load_error_count() -> int:
+	return _load_errors.size()
+
+
+func active_load_error_index() -> int:
+	return _active_load_error_index
+
+
+func active_load_error_position() -> int:
+	if _active_load_error_index < 0:
+		return 0
+	return _active_load_error_index + 1
+
+
+func load_error_queue_empty_key() -> String:
+	return KEY_LOAD_ERROR_QUEUE_EMPTY
+
+
+func select_load_error(index: int) -> bool:
+	if _load_errors.is_empty():
+		_active_load_error_index = -1
+		_active_load_error = null
+		return false
+	_active_load_error_index = posmod(index, _load_errors.size())
+	_active_load_error = _load_errors[_active_load_error_index]
+	return true
+
+
+func next_load_error() -> bool:
+	if _load_errors.is_empty():
+		return false
+	return select_load_error(_active_load_error_index + 1)
+
+
+func previous_load_error() -> bool:
+	if _load_errors.is_empty():
+		return false
+	return select_load_error(_active_load_error_index - 1)
+
+
 func empty_state_key() -> String:
 	if _entries.is_empty():
 		return KEY_LOAD_ERROR_NO_CARDS
@@ -592,6 +640,7 @@ func last_result() -> ActionResult:
 func dismiss_load_error() -> void:
 	_load_errors.clear()
 	_active_load_error = null
+	_active_load_error_index = -1
 
 
 func select_tab(tab: int) -> ActionResult:

@@ -286,6 +286,92 @@ func test_back_button_focus_enter_restore_keyboard_chain_and_escape() -> void:
 	assert_eq(back_events[0], backs_before_closed)
 
 
+func test_postcard_load_error_queue_navigates_in_order_and_preserves_reload() -> void:
+	var temp_dir: String = "user://postcards_page_error_queue_dir"
+	var absolute_dir: String = ProjectSettings.globalize_path(temp_dir)
+	DirAccess.make_dir_recursive_absolute(absolute_dir)
+	for file_name: String in ["a_invalid.json", "b_invalid.json", "c_valid.json"]:
+		_cleanup_path(temp_dir.path_join(file_name))
+	var source_file: FileAccess = FileAccess.open(
+		POSTCARDS_DIR.path_join("postcard_01_first_sprout.json"), FileAccess.READ
+	)
+	assert_not_null(source_file)
+	var source_text: String = source_file.get_as_text()
+	source_file.close()
+	var a_file: FileAccess = FileAccess.open(temp_dir.path_join("a_invalid.json"), FileAccess.WRITE)
+	assert_not_null(a_file)
+	a_file.store_string("{ definitely not json")
+	a_file.close()
+	var b_file: FileAccess = FileAccess.open(temp_dir.path_join("b_invalid.json"), FileAccess.WRITE)
+	assert_not_null(b_file)
+	b_file.store_string('{"schema_version": 99}')
+	b_file.close()
+	var c_file: FileAccess = FileAccess.open(temp_dir.path_join("c_valid.json"), FileAccess.WRITE)
+	assert_not_null(c_file)
+	c_file.store_string(source_text)
+	c_file.close()
+	var page: SgPostcardsPage = _make_page()
+	await wait_process_frame()
+	page.open_page()
+	await wait_process_frame()
+	page.reload_postcards(temp_dir)
+	await wait_process_frame()
+	assert_eq(page.load_error_count(), 2)
+	assert_eq(page.active_load_error_position(), 1)
+	assert_eq(page.active_load_error().path, temp_dir.path_join("a_invalid.json"))
+	assert_eq(page.load_errors()[1].path, temp_dir.path_join("b_invalid.json"))
+	assert_eq(page.entry_count(), 1)
+	var status: Label = _node(page, "PostcardsErrorStatusLabel") as Label
+	var detail: Label = _node(page, "PostcardsErrorDetailLabel") as Label
+	var previous_button: Button = _node(page, "PostcardsErrorPreviousButton") as Button
+	var next_button: Button = _node(page, "PostcardsErrorNextButton") as Button
+	var dismiss_button: Button = _node(page, "PostcardsErrorDismissButton") as Button
+	assert_eq(status.text, tr("SG_LOAD_ERROR_QUEUE_POSITION") % [1, 2])
+	assert_string_contains(detail.text, "a_invalid.json")
+	assert_string_contains(detail.text, tr("SG_LOAD_ERROR_POSTCARD"))
+	assert_true(previous_button.visible)
+	assert_true(next_button.visible)
+	assert_true(dismiss_button.visible)
+	assert_eq(previous_button.custom_minimum_size, Vector2(44, 44))
+	assert_eq(next_button.custom_minimum_size, Vector2(44, 44))
+	assert_eq(dismiss_button.custom_minimum_size.x, 44.0)
+	assert_false(previous_button.disabled)
+	assert_false(next_button.disabled)
+	next_button.pressed.emit()
+	await wait_process_frame()
+	assert_eq(page.active_load_error_position(), 2)
+	assert_eq(page.active_load_error().path, temp_dir.path_join("b_invalid.json"))
+	assert_eq(status.text, tr("SG_LOAD_ERROR_QUEUE_POSITION") % [2, 2])
+	assert_string_contains(detail.text, "b_invalid.json")
+	previous_button.pressed.emit()
+	await wait_process_frame()
+	assert_eq(page.active_load_error_position(), 1)
+	assert_eq(page.load_error_count(), 2)
+	page.reload_postcards(temp_dir)
+	await wait_process_frame()
+	assert_eq(page.load_error_count(), 2)
+	assert_eq(page.load_errors()[0].path, temp_dir.path_join("a_invalid.json"))
+	assert_eq(page.load_errors()[1].path, temp_dir.path_join("b_invalid.json"))
+	assert_eq(page.active_load_error_position(), 1)
+	next_button.grab_focus()
+	await wait_process_frame()
+	dismiss_button.pressed.emit()
+	await wait_process_frame()
+	assert_eq(page.load_error_count(), 0)
+	assert_null(page.active_load_error())
+	assert_eq(status.text, tr(page.load_error_queue_empty_key()))
+	assert_eq(detail.text, "")
+	assert_false(previous_button.visible)
+	assert_false(next_button.visible)
+	assert_false(dismiss_button.visible)
+	assert_eq(get_viewport().gui_get_focus_owner(), page.back_button())
+	page.close_page()
+	await wait_process_frame()
+	for file_name: String in ["a_invalid.json", "b_invalid.json", "c_valid.json"]:
+		_cleanup_path(temp_dir.path_join(file_name))
+	DirAccess.remove_absolute(absolute_dir)
+
+
 func test_copy_rows_for_new_postcards_strings_are_valid() -> void:
 	var file: FileAccess = FileAccess.open(CSV_PATH, FileAccess.READ)
 	assert_not_null(file)
@@ -307,7 +393,14 @@ func test_copy_rows_for_new_postcards_strings_are_valid() -> void:
 		"SG_POSTCARDS_TITLE",
 		"SG_POSTCARDS_SUBTITLE",
 		"SG_POSTCARDS_LOCKED",
-		"SG_LOAD_ERROR_MULTIPLE"
+		"SG_LOAD_ERROR_MULTIPLE",
+		"SG_LOAD_ERROR_POSTCARD",
+		"SG_LOAD_ERROR_QUEUE_EMPTY",
+		"SG_LOAD_ERROR_QUEUE_POSITION",
+		"SG_LOAD_ERROR_QUEUE_ITEM",
+		"SG_ACTION_PREVIOUS_LOAD_ISSUE",
+		"SG_ACTION_NEXT_LOAD_ISSUE",
+		"SG_ACTION_DISMISS_LOAD_ISSUES"
 	]:
 		assert_true(rows.has(key), key)
 		var value: String = str(rows[key])

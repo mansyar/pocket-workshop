@@ -416,8 +416,10 @@ func cancel_reset() -> void:
 		return
 	_confirm_overlay.visible = false
 	_refresh_focus_chain()
-	_restore_focus(_focus_before_confirm)
+	var restored: bool = _restore_focus(_focus_before_confirm)
 	_focus_before_confirm = null
+	if not restored and visible:
+		_focus_first_control()
 
 
 ## Confirms the reset: clears progress (settings are kept), emits `reset_confirmed`,
@@ -994,6 +996,8 @@ func _capture_focus(allow_descendants: bool = false) -> Control:
 	return focused
 
 
-func _restore_focus(control: Control) -> void:
+func _restore_focus(control: Control) -> bool:
 	if _is_focusable(control):
 		control.grab_focus()
+		return true
+	return false
