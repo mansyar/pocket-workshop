@@ -62,16 +62,21 @@
 - **Covers:** FR-5, NFR-4, AC-5, AC-15, AC-16
 - **Touches:** `games/signal_garden/ui/**`, `tests/**`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Extract playback, cue, and overlay helpers from `play_scene.gd`** — covers: FR-5
-  - [ ] **P3.T1.1: Extract cohesive scene helper modules while preserving public scene API, theme paths, and signal order**
-  - [ ] **P3.T1.2: Remove `max-file-lines`/`max-returns` suppressions from `play_scene.gd` and rerun targeted scene tests**
-- [ ] **P3.T2: Extract controller, board, and page helpers and retire remaining file/return suppressions** — covers: FR-5
-  - [ ] **P3.T2.1: Split responsibilities from `play_controller.gd`, `board_view.gd`, `garden_shed_page.gd`, and `postcards_page.gd`**
-  - [ ] **P3.T2.2: Add a static lint-policy contract test and document any remaining minimal `max-public-methods` facade suppressions**
-- [ ] **P3.T3: Lock in behavior-preservation regression coverage for extracted modules** — covers: FR-5
-  - [ ] **P3.T3.1: Add/update targeted tests and capture Windows visuals to confirm UI, focus, audio wiring, and layout parity**
+- [x] **P3.T1: Extract playback, cue, and overlay helpers from `play_scene.gd`** — covers: FR-5
+  - [x] **P3.T1.1: Extract cohesive scene helper modules while preserving public scene API, theme paths, and signal order**
+  - [x] **P3.T1.2: Remove `max-file-lines`/`max-returns` suppressions from `play_scene.gd` and rerun targeted scene tests**
+- [x] **P3.T2: Extract controller, board, and page helpers and retire remaining file/return suppressions** — covers: FR-5
+  - [x] **P3.T2.1: Split responsibilities from `play_controller.gd`, `board_view.gd`, `garden_shed_page.gd`, and `postcards_page.gd`**
+  - [x] **P3.T2.2: Add a static lint-policy contract test and document any remaining minimal `max-public-methods` facade suppressions**
+- [x] **P3.T3: Lock in behavior-preservation regression coverage for extracted modules** — covers: FR-5
+  - [x] **P3.T3.1: Add/update targeted tests and capture Windows visuals to confirm UI, focus, audio wiring, and layout parity**
+
+**Result:** verified
+**Checkpoint:** b20c24c
+**Evidence:** conductor/tracks/20261222-signal-garden-mvp-release/verification/phase-3.md
+**Note:** Extracted typed scene, controller, board, and page helpers under `games/signal_garden/ui/`; no production UI script retains `max-file-lines`/`max-returns`, and only documented facades (`board_view.gd`, `play_controller.gd`, `postcards_page.gd`) retain `max-public-methods` (enforced by `tests/test_ui_lint_policy.gd`). `gd-tools.toml` exclusions were not expanded; coverage 92.4% lines / 83.1% branches. Windows captures and scratch harness stayed uncommitted under `.conductor/evidence/phase-3/f7/` and temp.
 
 ## Phase 4: MVP QA sweep and playtest kit
 
