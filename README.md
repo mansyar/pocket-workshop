@@ -113,9 +113,10 @@ main scene and boots directly into the first card, First sprout
 - **Audio feedback:** original synthesized cues follow gameplay events -
   `place` on successful tile placement, `rotate` on successful rotation,
   `invalid` as a soft nudge on rejected placement, blocked cells, or failed
-  board actions (not ordinary UI clicks), `valve_toggle` on valve open/close,
-  filter switch, or gate toggle, `bloom` at most once per tick with blooms,
-  and `card_complete` once when a card is newly completed (not on load,
+  board actions (not ordinary UI clicks), `valve_toggle` on valve open/close
+  or filter switch (gates are pulse-driven, not player-toggled), `bloom` at
+  most once per tick with blooms, and `card_complete` once when a card is
+  newly completed (not on load,
   restore, or replay). `ui_click` plays on buttons, tabs, toggles, and
   navigation in play, Garden Shed, and Postcards but never on slider drags or
   timer ticks. The ambient bed loops across Cards, Sandbox, Postcards, and

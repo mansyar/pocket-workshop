@@ -44,9 +44,9 @@ for a later track.
   launch still opens Card 1.
 - **Presentation documentation and verification:** README, CHANGELOG, CREDITS,
   visual captures at 640x360, audio format/level measurements, export
-  packaging checks, and workflow manual exceptions are recorded for RM-7. The
-  audio-pipeline update to `conductor/tech-stack.md` is deferred to the
-  primary doc-sync step.
+  packaging checks, and workflow manual exceptions are recorded for RM-7.
+  `conductor/tech-stack.md` documents the Python/numpy/scipy + ffmpeg audio
+  pipeline added in doc-sync commit `e5173ac`.
 - **Deferred follow-ups:** human listening/feel sign-off of the audio kit
   remains a manual follow-up before MVP sign-off; the unchanged-profile
   disk-write optimization in `ProfileStore._commit_candidate` remains

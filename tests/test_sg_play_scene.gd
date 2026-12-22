@@ -21,6 +21,7 @@ const CARD_FIXTURE_01: String = "user://sg_scene_fixture_01.json"
 const CARD_FIXTURE_02: String = "user://sg_scene_fixture_02.json"
 const CARD_FIXTURE_03: String = "user://sg_scene_fixture_03.json"
 const CARD_FIXTURE_04: String = "user://sg_scene_fixture_04.json"
+const CARD_FIXTURE_05: String = "user://sg_scene_fixture_05.json"
 const ALL_CARD_FIXTURES: Array[String] = [
 	CARD_FIXTURE_01, CARD_FIXTURE_02, CARD_FIXTURE_03, CARD_FIXTURE_04
 ]
@@ -29,6 +30,7 @@ const CARD_FIXTURE_FILES: Dictionary = {
 	"user://sg_scene_fixture_02.json": "fixture_02_channels",
 	"user://sg_scene_fixture_03.json": "fixture_03_gate",
 	"user://sg_scene_fixture_04.json": "fixture_04_loop",
+	"user://sg_scene_fixture_05.json": "fixture_05_twin_bloom",
 }
 const CARD_FIXTURE_JSON: Dictionary = {
 	"fixture_01_valve":
@@ -413,6 +415,72 @@ const CARD_FIXTURE_JSON: Dictionary = {
   ],
   "bloom_targets": [
     "flower_bloom"
+  ],
+  "max_ticks": 12
+}""",
+	"fixture_05_twin_bloom":
+	"""{
+  "schema_version": 1,
+  "id": "fixture_05_twin_bloom",
+  "title_key": "CARD_04_TITLE",
+  "goal_key": "CARD_04_GOAL",
+  "hint": {
+    "text_key": "CARD_04_HINT",
+    "icon": "hint.splitter"
+  },
+  "postcard_id": "postcard_05_fixture",
+  "board": {
+    "width": 3,
+    "height": 3,
+    "blocked": [],
+    "sources": [
+      {
+        "id": "src_water",
+        "x": 0,
+        "y": 1,
+        "channel": "water",
+        "sides": [
+          "east"
+        ]
+      }
+    ],
+    "flowers": [
+      {
+        "id": "flower_north",
+        "x": 1,
+        "y": 0,
+        "required_channels": [
+          "water"
+        ]
+      },
+      {
+        "id": "flower_east",
+        "x": 2,
+        "y": 1,
+        "required_channels": [
+          "water"
+        ]
+      }
+    ],
+    "initial_tiles": [
+      {
+        "x": 1,
+        "y": 1,
+        "type": "splitter",
+        "rotation": 0,
+        "locked": false,
+        "state": {}
+      }
+    ]
+  },
+  "allowed_tiles": [
+    "straight",
+    "elbow",
+    "splitter"
+  ],
+  "bloom_targets": [
+    "flower_north",
+    "flower_east"
   ],
   "max_ticks": 12
 }""",
@@ -3610,6 +3678,35 @@ func test_audio_playback_plays_bloom_and_card_complete_once_with_pulse_lifecycle
 	assert_true(scene.controller.is_completed())
 	assert_false(spy.pulse_active)
 	assert_eq(spy.count("card_complete"), 1)
+
+
+func test_audio_same_tick_multi_bloom_plays_bloom_cue_once() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_05])
+	await wait_process_frame()
+	var spy: AudioSpy = _new_audio_spy()
+	scene.set_audio_director_for_test(spy)
+	_press(scene, "GrowButton")
+	assert_true(scene.controller.is_playing())
+	var saw_multi_bloom_tick: bool = false
+	var total_bloom_cues: int = 0
+	var guard: int = 0
+	while scene.controller.is_playing() and guard < 20:
+		spy.cues.clear()
+		scene._on_playback_timer_timeout()
+		var events: Array[SgSimulation.TraceEvent] = scene.controller.current_tick_events()
+		var bloom_events: int = 0
+		for event: SgSimulation.TraceEvent in events:
+			if event != null and event.type == SgSimulation.EVENT_FLOWER_BLOOM:
+				bloom_events += 1
+		if bloom_events >= 2:
+			saw_multi_bloom_tick = true
+			assert_eq(spy.count("bloom"), 1)
+		total_bloom_cues += spy.count("bloom")
+		guard += 1
+	assert_true(saw_multi_bloom_tick)
+	assert_true(scene.controller.is_completed())
+	assert_true(scene.controller.validation_passed())
+	assert_eq(total_bloom_cues, 1)
 
 
 func test_audio_pulse_hum_stops_on_pause_stop_tab_page_and_exit() -> void:
