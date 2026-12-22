@@ -1,6 +1,6 @@
 # Conductor Roadmap
 
-<!-- next-rm-id: 9 -->
+<!-- next-rm-id: 16 -->
 
 > Planned and future work. The roadmap stores **intent** — ordering, priority,
 > and dependencies — not live state. `conductor-status` joins every entry whose
@@ -16,16 +16,23 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
+| RM-9 | Rework Signal Garden pixel-art recipes for readability, seam-free 9-slices, and animation | bug | high | — | — | user |
+| RM-10 | Redesign the 640x360 play UI around a hero garden board and compact storybook workbench | feature | high | RM-9 | — | user |
+| RM-11 | Upgrade the synthesized audio kit and runtime cue behavior for balanced, mobile-audible, seamless sound | bug | high | — | — | user |
 
 ## Next
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
+| RM-12 | Standardize the 24x24 icon family and refresh the wordmark, app icon, and boot splash | feature | high | RM-9 | — | user |
+| RM-13 | Replace random postcard sticker scatter with deterministic storybook vignette compositions | feature | medium | RM-10 | — | user |
+| RM-14 | Validate the redesigned art, UI, and audio with automated gates, human listening, and playtest | chore | medium | RM-10, RM-11, RM-12, RM-13 | — | user |
 
 ## Later
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
+| RM-15 | Retire stale boot art and evaluate optional palette expansion and larger-tile art direction | chore | low | RM-9, RM-12 | — | user |
 
 ## Dropped
 
