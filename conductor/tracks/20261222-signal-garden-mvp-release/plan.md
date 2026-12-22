@@ -106,16 +106,21 @@
 - **Covers:** FR-10, FR-11, FR-12, NFR-1, NFR-3, NFR-5, NFR-6, AC-10, AC-11, AC-12, AC-15
 - **Touches:** `.github/workflows/release.yml`, `project.godot`, `CHANGELOG.md`, `README.md`, `CREDITS.md`, `docs/releases/v0.1.0.md`, `conductor/workflow.md`, `conductor/tech-stack.md`, `tools/audio/synth_audio.py`, `tests/test_release_workflow.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2 && godot --headless --path . --export-release "Windows Desktop" build/windows/PocketWorkshop.exe && godot --headless --path . --export-debug "Android" build/android/PocketWorkshop-debug.apk`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P5.T1: Add tag-only v0.1.0 GitHub release workflow** — covers: FR-10
-  - [ ] **P5.T1.1: Create `.github/workflows/release.yml` with `v*` tag trigger, checks, Windows zip, Android debug APK, least-privilege publish, and rerun-safe asset upload**
-  - [ ] **P5.T1.2: Add workflow contract tests for trigger, permissions, job dependencies, artifact names, and release notes/version wiring**
-- [ ] **P5.T2: Finalize v0.1.0 version metadata and release documentation** — covers: FR-11
-  - [ ] **P5.T2.1: Set project version `0.1.0`, add dated CHANGELOG section, and commit `docs/releases/v0.1.0.md` with pending manual checks noted**
-  - [ ] **P5.T2.2: Update README player/release/test-count/remaining-manual content and update `conductor/workflow.md`/`tech-stack.md` release flow**
-- [ ] **P5.T3: Correct remaining documentation drift** — covers: FR-12
-  - [ ] **P5.T3.1: Fix stale gate-toggle wording in `tools/audio/synth_audio.py`, stale README claims, and CREDITS/art references for the new icons**
+- [x] **P5.T1: Add tag-only v0.1.0 GitHub release workflow** — covers: FR-10
+  - [x] **P5.T1.1: Create `.github/workflows/release.yml` with `v*` tag trigger, checks, Windows zip, Android debug APK, least-privilege publish, and rerun-safe asset upload**
+  - [x] **P5.T1.2: Add workflow contract tests for trigger, permissions, job dependencies, artifact names, and release notes/version wiring**
+- [x] **P5.T2: Finalize v0.1.0 version metadata and release documentation** — covers: FR-11
+  - [x] **P5.T2.1: Set project version `0.1.0`, add dated CHANGELOG section, and commit `docs/releases/v0.1.0.md` with pending manual checks noted**
+  - [x] **P5.T2.2: Update README player/release/test-count/remaining-manual content and update `conductor/workflow.md`/`tech-stack.md` release flow**
+- [x] **P5.T3: Correct remaining documentation drift** — covers: FR-12
+  - [x] **P5.T3.1: Fix stale gate-toggle wording in `tools/audio/synth_audio.py`, stale README claims, and CREDITS/art references for the new icons**
+
+**Result:** verified
+**Checkpoint:** 3089a54
+**Evidence:** conductor/tracks/20261222-signal-garden-mvp-release/verification/phase-5.md
+**Note:** Added `.github/workflows/release.yml`, `tests/test_release_workflow.gd` (7 contracts), version `0.1.0`, dated CHANGELOG, release notes, README release/manual checks, and doc-drift fixes. Primary corrected stale `LICENSE-ASSETS` wording and re-ran the exact gate (437/437 tests, 92.4% lines / 83.1% branches). `conductor/workflow.md` and `conductor/tech-stack.md` sync is intentionally deferred to primary doc sync per state-ownership; Windows/Android export artifacts and logs remain ignored under `.conductor/evidence/phase-5/` and `build/`.
 
 <!--
 The primary appends after acceptance:
