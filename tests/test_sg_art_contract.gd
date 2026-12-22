@@ -1,3 +1,4 @@
+# gdlint: disable=max-file-lines
 extends GdToolsTest
 
 ## Phase 2 art contract checks for Signal Garden gameplay and UI px recipes/renders.
@@ -35,7 +36,7 @@ const SG_FRAMED: Array[Dictionary] = [
 		"name": "sg_flower_bloom_flourish",
 		"w": 32,
 		"h": 32,
-		"ids": ["sprout", "bud", "bloom", "sparkle"]
+		"ids": ["crack", "open_overshoot", "settle", "sparkle"]
 	},
 	{"name": "sg_pulse_water", "w": 32, "h": 32, "ids": ["ripple1", "ripple2", "ripple3"]},
 	{"name": "sg_pulse_light", "w": 32, "h": 32, "ids": ["ray1", "ray2", "ray3"]},
@@ -82,6 +83,11 @@ const TERRACOTTA_INDICES: Array[int] = [7, 8, 9]
 const LEAF_INDICES: Array[int] = [10, 11, 12, 13]
 const WATER_INDICES: Array[int] = [14, 15, 16]
 const GOLD_INDICES: Array[int] = [17, 18, 19]
+const CONDUIT_PORT_BAND: Array[int] = [12, 13, 14, 15, 16, 17, 18, 19]
+## Approved Phase 1 bloom sequence. px 1.4 keeps frame 0 as the un-retimed base sheet frame,
+## so "anticipation" is the base render and the recipe frames carry the remaining four IDs.
+const FLOURISH_IDS_CSV: String = "anticipation,crack,open_overshoot,settle,sparkle"
+const NEIGHBORS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]
 
 
 func test_palette_recipe_matches_runtime_palette() -> void:
@@ -207,6 +213,103 @@ func test_channel_cues_use_colour_plus_distinct_variants() -> void:
 	assert_ne(_frame_hash(flower_img, 32, 32, 0), _frame_hash(flower_img, 32, 32, 2))
 
 
+func test_source_light_housing_outline_and_cream_contrast() -> void:
+	var light: Image = _load_png(SG_ART_DIR + "sg_source_light.png")
+	var water: Image = _load_png(SG_ART_DIR + "sg_source_water.png")
+	_assert_frame_palette(light, 32, 32, 0, _palette_hex_set(), "sg_source_light")
+	var light_bounds: Dictionary = _frame_bounds(light, 32, 32, 0)
+	var water_bounds: Dictionary = _frame_bounds(water, 32, 32, 0)
+	assert_eq(
+		[
+			light_bounds["min_x"],
+			light_bounds["min_y"],
+			light_bounds["max_x"],
+			light_bounds["max_y"]
+		],
+		[
+			water_bounds["min_x"],
+			water_bounds["min_y"],
+			water_bounds["max_x"],
+			water_bounds["max_y"]
+		],
+		"source_light matches source_water footprint"
+	)
+	var light_count: int = int(light_bounds["count"])
+	var water_count: int = int(water_bounds["count"])
+	assert_true(
+		absi(light_count - water_count) * 100 <= water_count * 15, "source_light visual weight"
+	)
+	assert_eq(_count_family(light, WATER_INDICES), 0, "source_light uses no water pixels")
+	assert_gt(_count_family(light, GOLD_INDICES), 30, "source_light gold sun")
+	var report: Dictionary = _cream_report(light, 3.0)
+	assert_eq(int(report["bad_edges"]), 0, "source_light edge contrast >=3:1 vs CREAM")
+	assert_eq(int(report["non_ink_edges"]), 0, "source_light dark INK/BARK outline")
+	assert_true(int(report["anchors"]) * 100 >= light_count * 45, "source_light contrast anchors")
+
+
+func test_gameplay_tiles_align_ports_and_use_clean_emblems() -> void:
+	var hexes: Dictionary = _palette_hex_set()
+	var gate_sheet: Image = _load_png(SG_ART_DIR + "sg_tile_gate.sheet.png")
+	var idle: Image = _frame_region(gate_sheet, 32, 32, 0)
+	var active: Image = _frame_region(gate_sheet, 32, 32, 1)
+	_assert_frame_palette(gate_sheet, 32, 32, 0, hexes, "sg_tile_gate")
+	_assert_frame_palette(gate_sheet, 32, 32, 1, hexes, "sg_tile_gate")
+	assert_true(_frame_occupancy(idle, active, "equal"), "gate active is coherent with closed")
+	for index: int in range(2):
+		var frame: Image = _frame_region(gate_sheet, 32, 32, index)
+		assert_eq(_edge_band(frame, "top"), CONDUIT_PORT_BAND, "gate north port")
+		assert_eq(_edge_band(frame, "bottom"), CONDUIT_PORT_BAND, "gate south port")
+		assert_eq(_edge_band(frame, "right"), CONDUIT_PORT_BAND, "gate east port")
+		assert_true(_edge_band(frame, "left").is_empty(), "gate has no west port")
+		var report: Dictionary = _cream_report(frame, 3.0)
+		var painted: int = int(_frame_bounds(gate_sheet, 32, 32, index)["count"])
+		assert_eq(int(report["bad_edges"]), 0, "gate silhouette contrast vs CREAM")
+		assert_true(int(report["anchors"]) * 100 >= painted * 45, "gate frame contrast anchors")
+	var filter_sheet: Image = _load_png(SG_ART_DIR + "sg_tile_filter.sheet.png")
+	_assert_frame_palette(filter_sheet, 32, 32, 0, hexes, "sg_tile_filter")
+	_assert_frame_palette(filter_sheet, 32, 32, 1, hexes, "sg_tile_filter")
+	for index: int in range(2):
+		var frame: Image = _frame_region(filter_sheet, 32, 32, index)
+		assert_eq(_edge_band(frame, "top"), CONDUIT_PORT_BAND, "filter north port")
+		assert_eq(_edge_band(frame, "bottom"), CONDUIT_PORT_BAND, "filter south port")
+		assert_true(_edge_band(frame, "left").is_empty(), "filter has no west port")
+		assert_true(_edge_band(frame, "right").is_empty(), "filter has no east port")
+		assert_true(_count_isolated_pixels(frame) < 10, "filter frame %d isolated < 10" % index)
+	var filter_water: Image = _frame_region(filter_sheet, 32, 32, 0)
+	var filter_light: Image = _frame_region(filter_sheet, 32, 32, 1)
+	assert_gt(
+		_count_family(filter_water, WATER_INDICES),
+		_count_family(filter_water, GOLD_INDICES),
+		"water filter frame uses more water than gold"
+	)
+	assert_gt(_count_family(filter_water, WATER_INDICES), 4)
+	assert_gt(
+		_count_family(filter_light, GOLD_INDICES),
+		_count_family(filter_light, WATER_INDICES),
+		"light filter frame uses more gold than water"
+	)
+	assert_gt(_count_family(filter_light, GOLD_INDICES), 4)
+	assert_ne(_frame_hash(filter_sheet, 32, 32, 0), _frame_hash(filter_sheet, 32, 32, 1))
+	assert_ne(
+		_normalized_family_coords(filter_sheet, 32, 32, 0, WATER_INDICES),
+		_normalized_family_coords(filter_sheet, 32, 32, 1, GOLD_INDICES),
+		"filter droplet and star emblems differ in shape"
+	)
+
+
+func test_flower_bloomed_softens_glare_and_removes_stray_green_specks() -> void:
+	var img: Image = _load_png(SG_ART_DIR + "sg_flower_bloomed.png")
+	_assert_frame_palette(img, 32, 32, 0, _palette_hex_set(), "sg_flower_bloomed")
+	assert_gt(_count_family(img, TERRACOTTA_INDICES), 100, "bloomed petals remain terracotta")
+	var cream_light: Array[int] = [4]
+	assert_lte(_count_family(img, cream_light), 16, "bloomed glare is softened")
+	assert_eq(_count_family(img.get_region(Rect2i(0, 0, 32, 18)), LEAF_INDICES), 0, "no head green")
+	assert_eq(_count_family(img.get_region(Rect2i(0, 20, 12, 2)), LEAF_INDICES), 0, "no left speck")
+	assert_eq(
+		_count_family(img.get_region(Rect2i(20, 20, 12, 2)), LEAF_INDICES), 0, "no right speck"
+	)
+
+
 func test_tile_and_ui_variants_are_pairwise_distinct() -> void:
 	var tile_names: Array[String] = [
 		"sg_tile_straight",
@@ -315,6 +418,18 @@ func test_flower_base_is_neutral_unbloomed_fixture() -> void:
 	assert_eq(_region_painted_count(img, 32, 32, 0, Rect2i(0, 0, 8, 4)), 0, "upper-left calm")
 	assert_eq(_region_painted_count(img, 32, 32, 0, Rect2i(24, 0, 8, 4)), 0, "upper-right calm")
 	assert_eq(_region_painted_count(img, 32, 32, 0, Rect2i(0, 0, 32, 3)), 0, "top edge calm")
+	# Phase 1 sepal contrast: richer deep/leaf sepals cup the paler bud.
+	var sepal_band := Rect2i(0, 15, 32, 5)
+	var deep: Array[int] = [10]
+	assert_gte(_count_family(img.get_region(sepal_band), deep), 12, "base sepals LEAF_DEEP")
+	assert_gte(
+		(
+			_count_family(img.get_region(sepal_band), deep)
+			+ _count_family(img.get_region(sepal_band), [11])
+		),
+		24,
+		"base sepals deep/leaf greens"
+	)
 
 
 func test_flower_required_overlay_has_bottom_requirement_sockets() -> void:
@@ -422,6 +537,18 @@ func test_flower_accumulated_pips_are_top_overlay_channel_cues() -> void:
 	var left_rect := Rect2i(0, 0, 7, 7)
 	var right_rect := Rect2i(25, 0, 7, 7)
 	var center_rect := Rect2i(12, 0, 8, 6)
+	# Crisp pips: 1 px INK outline plus a full 5x5 interior, with no green inner ring.
+	var pip_rects: Array[Rect2i] = [left_rect, right_rect]
+	for index: int in range(3):
+		var frame: Image = _frame_region(sheet_png, 32, 32, index)
+		for rect: Rect2i in pip_rects:
+			assert_eq(_count_family(frame.get_region(rect), LEAF_INDICES), 0, "no green pip ring")
+			var expected: int = (
+				0
+				if ((index == 0 and rect == right_rect) or (index == 1 and rect == left_rect))
+				else 45
+			)
+			assert_eq(_region_painted_count(sheet_png, 32, 32, index, rect), expected, "pip 7x7")
 	var water_frame: Image = _frame_region(sheet_png, 32, 32, 0)
 	var light_frame: Image = _frame_region(sheet_png, 32, 32, 1)
 	var both_frame: Image = _frame_region(sheet_png, 32, 32, 2)
@@ -467,73 +594,88 @@ func test_flower_accumulated_pips_are_top_overlay_channel_cues() -> void:
 	)
 
 
-func test_flower_bloom_flourish_grows_ground_up_to_bloomed_flower() -> void:
+func test_flower_bloom_flourish_anticipation_sequence_settles_to_bloomed() -> void:
 	var hexes: Dictionary = _palette_hex_set()
 	var recipe: Dictionary = _read_json(SG_RECIPE_DIR + "sg_flower_bloom_flourish.px.json")
 	var recipe_frames: Array = recipe.get("frames", [])
-	var expected_ids: Array[String] = ["sprout", "bud", "bloom", "sparkle"]
 	assert_eq(recipe_frames.size(), 4)
-	for index: int in range(recipe_frames.size()):
-		assert_eq(String(recipe_frames[index]["id"]), expected_ids[index])
-		assert_gte(int(recipe_frames[index]["duration"]), 120)
-		assert_eq(int(recipe_frames[index]["duration"]), 160)
 	var sheet_png: Image = _load_png(SG_ART_DIR + "sg_flower_bloom_flourish.sheet.png")
 	assert_eq(sheet_png.get_size(), Vector2i(160, 32))
 	var sheet_data: Dictionary = _read_json(SG_ART_DIR + "sg_flower_bloom_flourish.sheet.json")
 	var sheet_frames: Array = sheet_data["generic"]["sheet"]
 	assert_eq(sheet_frames.size(), 5)
+	var expected_ids: Array = Array(FLOURISH_IDS_CSV.split(","))
+	var expected_ms: Array[int] = [120, 120, 140, 160, 200]
+	var hashes: Array[String] = []
 	for index: int in range(5):
 		assert_eq(int(sheet_frames[index]["x"]), index * 32)
 		assert_eq(int(sheet_frames[index]["y"]), 0)
-	for index: int in range(expected_ids.size()):
-		assert_eq(String(sheet_frames[index + 1].get("id", "")), expected_ids[index])
-		assert_eq(int(sheet_frames[index + 1].get("duration", 0)), 160)
-	var hashes: Array[String] = []
-	var tops: Array[int] = []
-	var bounds_list: Array[Dictionary] = []
-	for index: int in range(5):
 		_assert_frame_palette(sheet_png, 32, 32, index, hexes, "sg_flower_bloom_flourish")
 		hashes.append(_frame_hash(sheet_png, 32, 32, index))
-		var bounds: Dictionary = _frame_bounds(sheet_png, 32, 32, index)
-		bounds_list.append(bounds)
-		tops.append(int(bounds["min_y"]))
-		assert_gte(int(bounds["max_y"]), 28, "flourish frame %d stays grounded" % index)
+		assert_gte(int(_frame_bounds(sheet_png, 32, 32, index)["max_y"]), 28, "flourish grounded")
 	for first: int in range(5):
 		for second: int in range(first + 1, 5):
-			assert_ne(hashes[first], hashes[second], "flourish %d/%d distinct" % [first, second])
-	# Ground-up progression: growth rises from soil while the base stays anchored.
-	assert_gt(tops[0], tops[1], "sprout extends above soil")
-	assert_gt(tops[1], tops[2], "bud extends above sprout")
-	assert_gt(tops[2], tops[3], "bloom opens above bud")
-	assert_gte(tops[4], tops[3], "sparkle stays within full bloom height")
-	var soil_frame: Image = _frame_region(sheet_png, 32, 32, 0)
-	var sprout_frame: Image = _frame_region(sheet_png, 32, 32, 1)
-	var bud_frame: Image = _frame_region(sheet_png, 32, 32, 2)
-	var bloom_frame: Image = _frame_region(sheet_png, 32, 32, 3)
-	var sparkle_frame: Image = _frame_region(sheet_png, 32, 32, 4)
-	# Soil: mound + seed only, low and grounded, no petals yet.
-	assert_gte(tops[0], 20, "soil frame has no flower petals yet")
-	assert_eq(_count_family(soil_frame, TERRACOTTA_INDICES), 0, "soil frame has no petals")
-	assert_eq(_count_family(soil_frame, LEAF_INDICES), 0, "soil frame has no leaves yet")
-	assert_gt(_count_family(soil_frame, CREAM_INDICES), 5, "soil frame shows the seed")
-	assert_gt(_count_family(soil_frame, SOIL_INDICES), 8, "soil mound")
-	# Sprout: stem and two leaves emerging from the soil, still no petals.
-	assert_gte(tops[1], 15, "sprout is still short")
-	assert_eq(_count_family(sprout_frame, TERRACOTTA_INDICES), 0, "sprout has no petals")
-	assert_gt(_count_family(sprout_frame, LEAF_INDICES), 20, "sprout stem and leaves")
-	assert_gt(_count_family(sprout_frame, SOIL_INDICES), 8, "sprout remains grounded")
-	# Bud: stem, leaves, and a closed terracotta bud.
-	assert_gt(_count_family(bud_frame, TERRACOTTA_INDICES), 100, "bud is terracotta")
-	assert_gt(_count_family(bud_frame, LEAF_INDICES), 20, "bud has stem and leaves")
-	assert_gt(_count_family(bud_frame, SOIL_INDICES), 8, "bud remains grounded")
-	# Bloom: matches the settled bloomed flower exactly for a seamless settle.
+			assert_ne(hashes[first], hashes[second], "flourish frames distinct")
+	# px 1.4 base sheet frame 0 is the un-retimed anticipation pose; the 4 named recipe
+	# frames carry the rest of the approved 5-frame sequence and its per-frame durations.
+	var played_ids: Array = [expected_ids[0]]
+	var played_ms: Array[int] = [expected_ms[0]]
+	for index: int in range(recipe_frames.size()):
+		var frame_id: String = String(recipe_frames[index]["id"])
+		var duration: int = int(recipe_frames[index]["duration"])
+		assert_eq(frame_id, String(expected_ids[index + 1]))
+		assert_eq(duration, expected_ms[index + 1])
+		assert_eq(String(sheet_frames[index + 1].get("id", "")), frame_id)
+		assert_eq(int(sheet_frames[index + 1].get("duration", 0)), duration)
+		played_ids.append(frame_id)
+		played_ms.append(duration)
+	assert_eq(played_ids, expected_ids)
+	assert_eq(played_ms, expected_ms)
+	var base_img: Image = _load_png(SG_ART_DIR + "sg_flower_base.png")
 	var bloomed_img: Image = _load_png(SG_ART_DIR + "sg_flower_bloomed.png")
-	assert_eq(bloom_frame.get_size(), bloomed_img.get_size())
-	assert_eq(_frame_pixel_diff(bloom_frame, bloomed_img), 0, "bloom matches sg_flower_bloomed")
-	assert_gt(_count_family(bloom_frame, TERRACOTTA_INDICES), 100, "bloom shows open petals")
-	assert_gt(_count_family(bloom_frame, CREAM_INDICES), 20, "bloom shows cream accents")
-	assert_gt(_count_family(bloom_frame, LEAF_INDICES), 20, "bloom has stem and leaves")
-	# Sparkle: full bloom kept, plus attached 2x2 sparkle clusters only.
+	var anticipation: Image = _frame_region(sheet_png, 32, 32, 0)
+	var crack: Image = _frame_region(sheet_png, 32, 32, 1)
+	var overshoot: Image = _frame_region(sheet_png, 32, 32, 2)
+	var settle: Image = _frame_region(sheet_png, 32, 32, 3)
+	var sparkle: Image = _frame_region(sheet_png, 32, 32, 4)
+	assert_true(_frame_occupancy(anticipation, base_img, "superset"), "anticipation from bud")
+	var anticipation_count: int = int(_frame_bounds(sheet_png, 32, 32, 0)["count"])
+	assert_gt(anticipation_count, int(_frame_bounds(base_img, 32, 32, 0)["count"]), "bud swells")
+	assert_eq(_count_family(anticipation, TERRACOTTA_INDICES), 0, "anticipation cream/green")
+	assert_gt(_count_family(anticipation, CREAM_INDICES), 100, "anticipation cream bud")
+	assert_gt(_count_family(anticipation, LEAF_INDICES), 30, "anticipation sepals")
+	assert_gt(_count_family(anticipation, SOIL_INDICES), 5, "anticipation grounded")
+	assert_gt(_count_family(crack, TERRACOTTA_INDICES), 0, "crack shows terracotta tips")
+	assert_lte(_count_family(crack, TERRACOTTA_INDICES), 60, "crack only peeks tips")
+	assert_true(_frame_occupancy(crack, anticipation, "superset"), "crack keeps bud silhouette")
+	assert_gt(_count_family(crack, LEAF_INDICES), 30, "crack sepals")
+	assert_gt(_count_family(crack, SOIL_INDICES), 5, "crack grounded")
+	var bloomed_width: int = (
+		int(_frame_bounds(bloomed_img, 32, 32, 0)["max_x"])
+		- int(_frame_bounds(bloomed_img, 32, 32, 0)["min_x"])
+	)
+	var overshoot_width: int = (
+		int(_frame_bounds(sheet_png, 32, 32, 2)["max_x"])
+		- int(_frame_bounds(sheet_png, 32, 32, 2)["min_x"])
+	)
+	assert_gt(overshoot_width, bloomed_width, "open_overshoot flares wider")
+	assert_gt(_count_family(overshoot, TERRACOTTA_INDICES), 100, "overshoot petals")
+	assert_gt(_count_family(overshoot, GOLD_INDICES), 0, "overshoot gold center")
+	var gold_light: Array[int] = [19]
+	assert_gt(
+		_count_family(overshoot, gold_light),
+		_count_family(bloomed_img, gold_light),
+		"overshoot center is brighter"
+	)
+	assert_gt(_count_family(overshoot, LEAF_INDICES), 20, "overshoot stem")
+	assert_gt(_count_family(overshoot, SOIL_INDICES), 5, "overshoot grounded")
+	assert_eq(_frame_pixel_diff(settle, bloomed_img), 0, "settle matches sg_flower_bloomed")
+	var stray_rects: Array[Rect2i] = [
+		Rect2i(0, 0, 32, 18), Rect2i(0, 20, 12, 2), Rect2i(20, 20, 12, 2)
+	]
+	for frame: Image in [settle, sparkle]:
+		for rect: Rect2i in stray_rects:
+			assert_eq(_count_family(frame.get_region(rect), LEAF_INDICES), 0, "no stray green")
 	var bloom_coords: Array[Vector2i] = _frame_painted_coords(sheet_png, 32, 32, 3)
 	var sparkle_coords: Array[Vector2i] = _frame_painted_coords(sheet_png, 32, 32, 4)
 	var bloom_set: Dictionary = {}
@@ -543,17 +685,23 @@ func test_flower_bloom_flourish_grows_ground_up_to_bloomed_flower() -> void:
 	for coord: Vector2i in sparkle_coords:
 		sparkle_set[coord] = true
 	for coord: Vector2i in bloom_coords:
-		assert_true(sparkle_set.has(coord), "sparkle keeps every bloom pixel at %s" % coord)
+		assert_true(sparkle_set.has(coord), "sparkle keeps bloom pixel")
 	var extra_set: Dictionary = {}
 	for coord: Vector2i in sparkle_coords:
 		if not bloom_set.has(coord):
 			extra_set[coord] = true
+			var index: int = _pixel_palette_index(sparkle.get_pixel(coord.x, coord.y))
+			assert_true(GOLD_INDICES.has(index), "sparkle extra is gold only")
+			assert_false(LEAF_INDICES.has(index), "sparkle has no green extra")
 	assert_gt(extra_set.size(), 0, "sparkle adds gentle clusters")
-	assert_true(extra_set.size() <= 40, "sparkle clusters stay gentle and compact")
-	assert_true(
-		_clusters_are_attached_2x2(extra_set, bloom_set), "sparkle clusters are 2x2 and attached"
+	assert_lte(extra_set.size(), 40, "sparkle clusters stay compact")
+	assert_true(_clusters_are_attached_2x2(extra_set, bloom_set), "sparkle 2x2 attached")
+	assert_eq(_count_family(sparkle, WATER_INDICES), 0, "sparkle uses no water colour")
+	assert_eq(
+		_count_family(sparkle, LEAF_INDICES),
+		_count_family(settle, LEAF_INDICES),
+		"sparkle adds no green"
 	)
-	assert_eq(_count_family(sparkle_frame, WATER_INDICES), 0, "sparkle uses no water colour")
 
 
 func test_effect_frames_are_gentle_and_match_timeline() -> void:
@@ -715,6 +863,103 @@ func _clusters_are_attached_2x2(extra_set: Dictionary, base_set: Dictionary) -> 
 		if not attached:
 			return false
 	return true
+
+
+func _pixel_palette_index(pixel: Color) -> int:
+	var hex: String = "#" + pixel.to_html(false)
+	for index: int in range(Palette.COLORS.size()):
+		if "#" + Palette.COLORS[index].to_html(false) == hex:
+			return index
+	return -1
+
+
+func _linear(value: float) -> float:
+	return value / 12.92 if value <= 0.04045 else pow((value + 0.055) / 1.055, 2.4)
+
+
+func _cream_contrast(color: Color) -> float:
+	var cream: Color = Palette.COLORS[5]
+	var lum: float = (
+		0.2126 * _linear(color.r) + 0.7152 * _linear(color.g) + 0.0722 * _linear(color.b)
+	)
+	var cream_lum: float = (
+		0.2126 * _linear(cream.r) + 0.7152 * _linear(cream.g) + 0.0722 * _linear(cream.b)
+	)
+	return (maxf(lum, cream_lum) + 0.05) / (minf(lum, cream_lum) + 0.05)
+
+
+func _cream_report(frame: Image, threshold: float) -> Dictionary:
+	var anchors: int = 0
+	var bad_edges: int = 0
+	var non_ink_edges: int = 0
+	for y: int in range(frame.get_height()):
+		for x: int in range(frame.get_width()):
+			var pixel: Color = frame.get_pixel(x, y)
+			if pixel.a <= 0.5:
+				continue
+			var contrast: float = _cream_contrast(pixel)
+			if contrast >= threshold:
+				anchors += 1
+			var edge: bool = false
+			for step: Vector2i in NEIGHBORS:
+				var nx: int = x + step.x
+				var ny: int = y + step.y
+				if nx < 0 or ny < 0 or nx >= frame.get_width() or ny >= frame.get_height():
+					edge = true
+				elif frame.get_pixel(nx, ny).a <= 0.5:
+					edge = true
+			if edge and contrast < threshold:
+				bad_edges += 1
+			if edge and not INK_INDICES.has(_pixel_palette_index(pixel)):
+				non_ink_edges += 1
+	return {"anchors": anchors, "bad_edges": bad_edges, "non_ink_edges": non_ink_edges}
+
+
+func _frame_occupancy(first: Image, second: Image, mode: String) -> bool:
+	if first.get_size() != second.get_size():
+		return false
+	for y: int in range(first.get_height()):
+		for x: int in range(first.get_width()):
+			var first_on: bool = first.get_pixel(x, y).a > 0.5
+			var second_on: bool = second.get_pixel(x, y).a > 0.5
+			if mode == "equal" and first_on != second_on:
+				return false
+			if mode == "superset" and second_on and not first_on:
+				return false
+	return true
+
+
+func _edge_band(frame: Image, side: String) -> Array[int]:
+	var coords: Array[int] = []
+	var horizontal: bool = side == "top" or side == "bottom"
+	var length: int = frame.get_width() if horizontal else frame.get_height()
+	for index: int in range(length):
+		var x: int = index if horizontal else (0 if side == "left" else frame.get_width() - 1)
+		var y: int = 0 if side == "top" else (frame.get_height() - 1 if side == "bottom" else index)
+		if frame.get_pixel(x, y).a > 0.5:
+			coords.append(index)
+	return coords
+
+
+func _count_isolated_pixels(frame: Image) -> int:
+	var count: int = 0
+	for y: int in range(frame.get_height()):
+		for x: int in range(frame.get_width()):
+			var pixel: Color = frame.get_pixel(x, y)
+			if pixel.a <= 0.5:
+				continue
+			var linked: bool = false
+			for step: Vector2i in NEIGHBORS:
+				var nx: int = x + step.x
+				var ny: int = y + step.y
+				if nx < 0 or ny < 0 or nx >= frame.get_width() or ny >= frame.get_height():
+					continue
+				var neighbor: Color = frame.get_pixel(nx, ny)
+				if neighbor.a > 0.5 and neighbor.to_rgba32() == pixel.to_rgba32():
+					linked = true
+			if not linked:
+				count += 1
+	return count
 
 
 func _ui_entries() -> Array[Dictionary]:
