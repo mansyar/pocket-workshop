@@ -240,7 +240,7 @@
         ]
       }
     ],
-    "recipe_hash": "sha256:481f7bc4c7ea66e266cff06e436161c6d80a9dba186c500d13c289f610950fde",
+    "recipe_hash": "sha256:e2aba40ae06318a41286f85d36ad223a5397871b47e82b20908ebca88df0402d",
     "sheet": [
       {
         "index": 0,
@@ -285,13 +285,13 @@
         "width": 32,
         "height": 32,
         "trim": {
-          "x": 4,
+          "x": 5,
           "y": 4,
-          "w": 24,
+          "w": 21,
           "h": 26
         },
         "origin": {
-          "x": -4,
+          "x": -5,
           "y": -4
         },
         "id": "bud",
@@ -304,13 +304,13 @@
         "width": 32,
         "height": 32,
         "trim": {
-          "x": 4,
+          "x": 5,
           "y": 1,
-          "w": 24,
+          "w": 22,
           "h": 29
         },
         "origin": {
-          "x": -4,
+          "x": -5,
           "y": -1
         },
         "id": "bloom",

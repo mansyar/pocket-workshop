@@ -94,6 +94,24 @@
         },
         {
           "op": "ellipse",
+          "x": 152,
+          "y": 61,
+          "w": 26,
+          "h": 8,
+          "fill": true,
+          "color": "main.4"
+        },
+        {
+          "op": "ellipse",
+          "x": 161,
+          "y": 57,
+          "w": 14,
+          "h": 8,
+          "fill": true,
+          "color": "main.4"
+        },
+        {
+          "op": "ellipse",
           "x": 208,
           "y": 54,
           "w": 32,
@@ -278,38 +296,20 @@
       "ops": [
         {
           "op": "ellipse",
-          "x": 105,
-          "y": 82,
-          "w": 46,
-          "h": 40,
+          "x": 106,
+          "y": 118,
+          "w": 44,
+          "h": 8,
           "fill": true,
-          "color": "main.7"
-        },
-        {
-          "op": "ellipse",
-          "x": 105,
-          "y": 82,
-          "w": 40,
-          "h": 38,
-          "fill": true,
-          "color": "main.8"
-        },
-        {
-          "op": "ellipse",
-          "x": 111,
-          "y": 88,
-          "w": 16,
-          "h": 16,
-          "fill": true,
-          "color": "main.9"
+          "color": "main.10"
         },
         {
           "op": "rect",
-          "x": 115,
-          "y": 92,
-          "w": 4,
-          "h": 8,
-          "color": "main.4"
+          "x": 124,
+          "y": 74,
+          "w": 8,
+          "h": 20,
+          "color": "main.11"
         },
         {
           "op": "polygon",
@@ -513,19 +513,46 @@
         },
         {
           "op": "rect",
-          "x": 124,
-          "y": 74,
-          "w": 8,
-          "h": 20,
-          "color": "main.11"
-        },
-        {
-          "op": "rect",
           "x": 126,
           "y": 76,
           "w": 3,
           "h": 16,
           "color": "main.12"
+        },
+        {
+          "op": "ellipse",
+          "x": 105,
+          "y": 82,
+          "w": 46,
+          "h": 40,
+          "fill": true,
+          "color": "main.7"
+        },
+        {
+          "op": "ellipse",
+          "x": 105,
+          "y": 82,
+          "w": 40,
+          "h": 38,
+          "fill": true,
+          "color": "main.8"
+        },
+        {
+          "op": "ellipse",
+          "x": 111,
+          "y": 88,
+          "w": 16,
+          "h": 16,
+          "fill": true,
+          "color": "main.9"
+        },
+        {
+          "op": "rect",
+          "x": 115,
+          "y": 92,
+          "w": 4,
+          "h": 8,
+          "color": "main.4"
         },
         {
           "op": "auto_outline",

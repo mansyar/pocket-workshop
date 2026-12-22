@@ -7,7 +7,7 @@
     "centered": false,
     "offset": [
       -7,
-      -20
+      -23
     ],
     "anchors": {
       "pivot": [
@@ -23,13 +23,13 @@
     },
     "trim": {
       "x": 7,
-      "y": 20,
+      "y": 23,
       "w": 18,
-      "h": 12
+      "h": 9
     },
     "origin": {
       "x": -7,
-      "y": -20
+      "y": -23
     },
     "alpha_mode": "binary",
     "anchors": {
@@ -240,7 +240,7 @@
         ]
       }
     ],
-    "recipe_hash": "sha256:d565312d9c1a7a1a9ea2d932a85b56befa393045c8a0e10a064e0e870ea96fb9",
+    "recipe_hash": "sha256:f308b8bc87874d5c8d22671b5034ae21db8199ca814f850733d4ffd4d4b7c5bd",
     "sheet": [
       {
         "index": 0,
@@ -250,13 +250,13 @@
         "height": 32,
         "trim": {
           "x": 7,
-          "y": 20,
+          "y": 23,
           "w": 18,
-          "h": 12
+          "h": 9
         },
         "origin": {
           "x": -7,
-          "y": -20
+          "y": -23
         }
       },
       {
@@ -267,13 +267,13 @@
         "height": 32,
         "trim": {
           "x": 7,
-          "y": 20,
+          "y": 23,
           "w": 18,
-          "h": 12
+          "h": 9
         },
         "origin": {
           "x": -7,
-          "y": -20
+          "y": -23
         },
         "id": "light",
         "duration": 160
@@ -285,14 +285,14 @@
         "width": 32,
         "height": 32,
         "trim": {
-          "x": 5,
-          "y": 20,
-          "w": 22,
-          "h": 12
+          "x": 3,
+          "y": 23,
+          "w": 26,
+          "h": 9
         },
         "origin": {
-          "x": -5,
-          "y": -20
+          "x": -3,
+          "y": -23
         },
         "id": "both",
         "duration": 160
