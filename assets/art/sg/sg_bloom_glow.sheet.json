@@ -6,8 +6,8 @@
     "filter": false,
     "centered": false,
     "offset": [
-      -10,
-      -10
+      -8,
+      -8
     ],
     "anchors": {
       "pivot": [
@@ -22,14 +22,14 @@
       "height": 32
     },
     "trim": {
-      "x": 10,
-      "y": 10,
-      "w": 12,
-      "h": 12
+      "x": 8,
+      "y": 8,
+      "w": 16,
+      "h": 16
     },
     "origin": {
-      "x": -10,
-      "y": -10
+      "x": -8,
+      "y": -8
     },
     "alpha_mode": "binary",
     "anchors": {
@@ -240,7 +240,7 @@
         ]
       }
     ],
-    "recipe_hash": "sha256:b68ddef4ab206267d8e0ba52872851994b5b2226442e3106265c4abac5bd2c67",
+    "recipe_hash": "sha256:e0a5772813b1504cdab91bd021ed11d1e98cbeae3fc9e46362fdb5e05f56cb83",
     "sheet": [
       {
         "index": 0,
@@ -249,14 +249,14 @@
         "width": 32,
         "height": 32,
         "trim": {
-          "x": 10,
-          "y": 10,
-          "w": 12,
-          "h": 12
+          "x": 8,
+          "y": 8,
+          "w": 16,
+          "h": 16
         },
         "origin": {
-          "x": -10,
-          "y": -10
+          "x": -8,
+          "y": -8
         }
       },
       {
@@ -304,14 +304,14 @@
         "width": 32,
         "height": 32,
         "trim": {
-          "x": 1,
-          "y": 1,
-          "w": 30,
-          "h": 30
+          "x": 5,
+          "y": 5,
+          "w": 22,
+          "h": 22
         },
         "origin": {
-          "x": -1,
-          "y": -1
+          "x": -5,
+          "y": -5
         },
         "id": "sparkle",
         "duration": 160

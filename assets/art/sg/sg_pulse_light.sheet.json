@@ -240,7 +240,7 @@
         ]
       }
     ],
-    "recipe_hash": "sha256:6df2afaea3a85a7d356385333187e045b44bcace7dd844591bd8d640e6b8f02f",
+    "recipe_hash": "sha256:6ee9fe3708302c8b80e5a77459698f5f122b1255ecff161ae14a9b7aca7ca268",
     "sheet": [
       {
         "index": 0,
@@ -285,14 +285,14 @@
         "width": 32,
         "height": 32,
         "trim": {
-          "x": 3,
-          "y": 3,
-          "w": 26,
-          "h": 26
+          "x": 4,
+          "y": 4,
+          "w": 24,
+          "h": 24
         },
         "origin": {
-          "x": -3,
-          "y": -3
+          "x": -4,
+          "y": -4
         },
         "id": "ray2",
         "duration": 140
