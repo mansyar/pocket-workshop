@@ -66,6 +66,8 @@ const UI_ICONS: Array[String] = [
 	"ui_icon_prev",
 	"ui_icon_next",
 	"ui_icon_cards",
+	"ui_icon_garden_shed",
+	"ui_icon_postcards",
 	"ui_icon_sandbox",
 ]
 

@@ -14,12 +14,14 @@ including:
 
 - px source recipes under `art/recipes/**`;
 - rendered PNG pixel art under `assets/art/**` (the reusable seed/sprout brand
-  motif, the placeholder application icon, the boot splash, the warm garden
-  morning palette swatch, and Signal Garden gameplay and UI px art);
+  motif, the final application icon, the boot splash, the final wordmark, the
+  warm garden morning palette swatch, and Signal Garden gameplay and UI px art
+  including the Garden Shed and Postcards navigation icons);
 - translation strings and pixel assets under `common/` authored for the
   project (Signal Garden player-facing strings in `common/i18n/sg_strings.csv`
   and its compiled translation resources);
-- original audio assets when they are added to the project.
+- original audio assets under `assets/audio/**` (eight synthesized SFX WAVs
+  and the looping ambient OGG Vorbis track).
 
 Source code is licensed separately under the MIT License; see `LICENSE`.
 

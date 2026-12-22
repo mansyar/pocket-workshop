@@ -1,0 +1,36 @@
+{
+  "id": "20261222-signal-garden-mvp-release",
+  "title": "Stabilize the MVP with cross-platform QA, playtest fixes, and the v0.1.0 release",
+  "type": "chore",
+  "status": "complete",
+  "priority": "high",
+  "depends_on": [
+    "20261222-signal-garden-card-progression",
+    "20261222-signal-garden-profile-postcards",
+    "20261222-signal-garden-seeded-sandbox",
+    "20261222-signal-garden-audio-presentation"
+  ],
+  "created_at": "2026-12-22T13:54:27+11:00",
+  "updated_at": "2026-12-22T19:25:00+11:00",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "chore/20261222-signal-garden-mvp-release",
+  "base_branch": "main",
+  "base_sha": "3d9c6d02bad2366154c77b73545fb6d58f80082b",
+  "progress": {
+    "phases_total": 5,
+    "phases_verified": 5,
+    "tasks_total": 40,
+    "tasks_done": 40
+  },
+  "last_checkpoint": "7254c57",
+  "review_verdict": "PASS WITH FINDINGS",
+  "review_rounds": 2,
+  "doc_sync": "updated",
+  "pr_url": "https://github.com/mansyar/pocket-workshop/pull/8",
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": "2026-12-22T19:25:00+11:00",
+  "archive_path": "conductor/archive/20261222-signal-garden-mvp-release"
+}

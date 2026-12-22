@@ -38,6 +38,8 @@ rendered with the `px` MCP pixel-art pipeline:
 | `art/recipes/warm_garden_morning.px.json` | `assets/art/palette/warm_garden_morning.png` | 20-colour warm garden morning palette swatch, shared by the recipes and the runtime palette |
 | `art/recipes/sg/*.px.json` | `assets/art/sg/*.png` | Signal Garden gameplay px art (tiles, sources, flowers, pulses, block and bloom effects) |
 | `art/recipes/ui/*.px.json` | `assets/art/ui/*.png` | Storybook Garden UI px art (panels, buttons, tabs, tray, seed note, icons) |
+| `art/recipes/ui/ui_icon_garden_shed.px.json` | `assets/art/ui/ui_icon_garden_shed.png` | Garden Shed navigation icon (24x24 pixel shed with terracotta roof and gold door) |
+| `art/recipes/ui/ui_icon_postcards.px.json` | `assets/art/ui/ui_icon_postcards.png` | Postcards destination icon (24x24 pixel postcard with stamp, address lines, and potted sprout) |
 
 No third-party or stock art is used, and no engine-default Godot icon or
 splash is used in the build.

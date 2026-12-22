@@ -785,6 +785,28 @@ func test_scene_loads_headlessly_with_required_nodes_theme_variations_sizes_and_
 	assert_null(_button(scene, "UndoButton").icon)
 	assert_true(_button(scene, "CardsTab").icon.resource_path.ends_with("ui_icon_cards.png"))
 	assert_true(_button(scene, "SandboxTab").icon.resource_path.ends_with("ui_icon_sandbox.png"))
+	assert_true(
+		_button(scene, "GardenShedButton").icon.resource_path.ends_with("ui_icon_garden_shed.png")
+	)
+	assert_false(
+		_button(scene, "GardenShedButton").icon.resource_path.ends_with("ui_icon_grow.png")
+	)
+	assert_true(
+		_button(scene, "PostcardsButton").icon.resource_path.ends_with("ui_icon_postcards.png")
+	)
+	assert_true(
+		_button(scene, "CompletionPostcardsButton").icon.resource_path.ends_with(
+			"ui_icon_postcards.png"
+		)
+	)
+	assert_false(
+		_button(scene, "PostcardsButton").icon.resource_path.ends_with("ui_icon_cards.png")
+	)
+	assert_false(
+		_button(scene, "CompletionPostcardsButton").icon.resource_path.ends_with(
+			"ui_icon_cards.png"
+		)
+	)
 	assert_eq(_label(scene, "TitleLabel").theme_type_variation, "HeadingLabel")
 	assert_eq(_label(scene, "GoalLabel").theme_type_variation, "BodyLabel")
 	assert_eq(_label(scene, "ProgressLabel").theme_type_variation, "SubtleLabel")
@@ -2552,6 +2574,148 @@ func test_hint_and_error_overlay_focus_enter_and_restore() -> void:
 	assert_eq(get_viewport().gui_get_focus_owner(), _button(scene, "RotateButton"))
 
 
+func test_completion_overlay_focus_enters_and_restores_on_next_card() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01, CARD_FIXTURE_02])
+	await wait_process_frame()
+	_click_cell(scene, Vector2i(2, 1))
+	_press(scene, "ContextButton")
+	var grow_button: Button = _button(scene, "GrowButton")
+	grow_button.grab_focus()
+	await wait_process_frame()
+	assert_eq(get_viewport().gui_get_focus_owner(), grow_button)
+	_press(scene, "GrowButton")
+	var guard: int = 0
+	while scene.controller.is_playing() and guard < 80:
+		scene._on_playback_timer_timeout()
+		guard += 1
+	await wait_process_frame()
+	assert_true(scene.controller.completion_visible())
+	var panel: Control = _node(scene, "CompletionPanel") as Control
+	var next_button: Button = _button(scene, "CompletionNextCardButton")
+	assert_true(panel.visible)
+	assert_true(panel.is_ancestor_of(get_viewport().gui_get_focus_owner()))
+	assert_eq(get_viewport().gui_get_focus_owner(), next_button)
+	var chain: Array[Control] = scene._focus_chain()
+	assert_true(chain.has(next_button))
+	assert_true(chain.has(_button(scene, "CompletionPostcardsButton")))
+	next_button.pressed.emit()
+	await wait_process_frame()
+	assert_false(scene.controller.completion_visible())
+	assert_false(panel.visible)
+	assert_eq(get_viewport().gui_get_focus_owner(), grow_button)
+
+
+func test_modal_focus_restores_on_escape_back_and_hidden_opener_fallback() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01, CARD_FIXTURE_02])
+	await wait_process_frame()
+	var hint_button: Button = _button(scene, "HintButton")
+	hint_button.grab_focus()
+	await wait_process_frame()
+	_press(scene, "HintButton")
+	await wait_process_frame()
+	assert_true((_node(scene, "SeedNoteOverlay") as Control).visible)
+	assert_eq(get_viewport().gui_get_focus_owner(), _button(scene, "SeedCloseButton"))
+	scene._unhandled_key_input(_key_event(KEY_ESCAPE))
+	await wait_process_frame()
+	assert_false((_node(scene, "SeedNoteOverlay") as Control).visible)
+	assert_eq(get_viewport().gui_get_focus_owner(), hint_button)
+	_press(scene, "HintButton")
+	await wait_process_frame()
+	scene.handle_back_request()
+	await wait_process_frame()
+	assert_false((_node(scene, "SeedNoteOverlay") as Control).visible)
+	assert_eq(get_viewport().gui_get_focus_owner(), hint_button)
+	# If the invoking control is no longer usable, focus falls back to a logical default.
+	var prev_button: Button = _button(scene, "PreviousCardButton")
+	prev_button.grab_focus()
+	await wait_process_frame()
+	scene._on_hint_pressed()
+	await wait_process_frame()
+	assert_true((_node(scene, "SeedNoteOverlay") as Control).visible)
+	assert_eq(get_viewport().gui_get_focus_owner(), _button(scene, "SeedCloseButton"))
+	prev_button.focus_mode = Control.FOCUS_NONE
+	_press(scene, "SeedCloseButton")
+	await wait_process_frame()
+	assert_false((_node(scene, "SeedNoteOverlay") as Control).visible)
+	assert_eq(get_viewport().gui_get_focus_owner(), _button(scene, "CardsTab"))
+	# Error overlay Escape resolves through Continue and restores the invoking control.
+	_ensure_card_fixtures()
+	var rotate_button: Button = _button(scene, "RotateButton")
+	rotate_button.grab_focus()
+	await wait_process_frame()
+	scene.initialize_for_paths(["res://project.godot", CARD_FIXTURE_01])
+	_remove_card_fixtures()
+	await wait_process_frame()
+	assert_eq(get_viewport().gui_get_focus_owner(), _button(scene, "ErrorContinueButton"))
+	scene._unhandled_key_input(_key_event(KEY_ESCAPE))
+	await wait_process_frame()
+	assert_false(scene.controller.has_load_errors())
+	assert_false((_node(scene, "ErrorOverlay") as Control).visible)
+	assert_eq(get_viewport().gui_get_focus_owner(), rotate_button)
+	# Garden Shed reset confirmation returns focus on Android Back/cancel.
+	var shed_button: Button = _button(scene, "GardenShedButton")
+	shed_button.grab_focus()
+	await wait_process_frame()
+	_press(scene, "GardenShedButton")
+	await wait_process_frame()
+	var reset_button: Button = _button(scene, "ResetProgressButton")
+	reset_button.grab_focus()
+	await wait_process_frame()
+	_press(scene, "ResetProgressButton")
+	await wait_process_frame()
+	assert_true(scene._garden_shed_page.is_reset_confirm_visible())
+	assert_eq(get_viewport().gui_get_focus_owner(), _button(scene, "ResetCancelButton"))
+	scene.handle_back_request()
+	await wait_process_frame()
+	assert_false(scene._garden_shed_page.is_reset_confirm_visible())
+	assert_eq(get_viewport().gui_get_focus_owner(), reset_button)
+
+
+func test_status_row_keeps_long_locale_context_button_and_side_info_in_safe_area() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_02, CARD_FIXTURE_01])
+	await wait_process_frame()
+	_click_cell(scene, Vector2i(2, 0))
+	await wait_process_frame()
+	var row: Control = _node(scene, "StatusRow") as Control
+	var context_button: Button = _button(scene, "ContextButton")
+	var side_info: Control = _node(scene, "SideInfo") as Control
+	var status_label: Label = _label(scene, "StatusLabel")
+	var tick_label: Label = _label(scene, "TickLabel")
+	var selection_label: Label = _label(scene, "SelectionLabel")
+	assert_true(context_button.visible)
+	var long_context: String = (
+		"Switch the garden water filter to the other channel " + "for this tile right now"
+	)
+	var long_status: String = (
+		"Streams rest while the garden waits for a gentle turn of the channel "
+		+ "and soft light reaches every flower today."
+	)
+	context_button.text = long_context
+	context_button.tooltip_text = long_context
+	tick_label.text = "Tick 12345678901234567890"
+	selection_label.text = "A very long selected tile name with extra localized detail"
+	scene.apply_status_text(long_status)
+	await wait_process_frame()
+	_assert_status_row_fits(scene)
+	assert_gte(row.get_global_rect().size.y, 48.0)
+	assert_lte(row.get_global_rect().size.y, 64.0)
+	assert_lte(row.get_global_rect().end.y, 344.0)
+	assert_eq(context_button.text, long_context)
+	assert_eq(context_button.tooltip_text, long_context)
+	assert_true(context_button.clip_text)
+	assert_eq(context_button.text_overrun_behavior, TextServer.OVERRUN_TRIM_ELLIPSIS)
+	assert_gte(context_button.get_global_rect().size.x, 44.0)
+	assert_gte(context_button.get_global_rect().size.y, 44.0)
+	assert_lte(context_button.get_global_rect().end.x, 624.0)
+	assert_lte(side_info.get_global_rect().end.x, 624.0)
+	assert_lte(side_info.get_global_rect().end.x, row.get_global_rect().end.x + 0.5)
+	assert_lte(status_label.get_global_rect().end.x, row.get_global_rect().end.x + 0.5)
+	assert_lte(status_label.get_line_count(), 3)
+	assert_eq(status_label.get_visible_line_count(), status_label.get_line_count())
+	assert_eq(tick_label.get_visible_line_count(), tick_label.get_line_count())
+	assert_eq(selection_label.get_visible_line_count(), selection_label.get_line_count())
+
+
 func test_status_row_wraps_long_localized_copy_without_clipping_or_overlap() -> void:
 	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01, CARD_FIXTURE_02])
 	await wait_process_frame()
@@ -2618,6 +2782,74 @@ func test_multiple_load_errors_are_dismissed_together_and_land_on_valid_card() -
 	assert_eq(scene.controller.current_card().id, "fixture_01_valve")
 	assert_eq(_label(scene, "TitleLabel").text, tr("CARD_01_TITLE"))
 	_assert_focus_neighbors_visible(scene)
+
+
+func test_load_error_overlay_queue_controls_inspect_every_entry_in_order_across_reload() -> void:
+	var paths: Array = [
+		"res://project.godot",
+		"res://missing_queue_card_a.json",
+		"user://sg_scene_malformed_queue_fixture.json",
+		"res://games/signal_garden/data/cards/card_01_first_sprout.json",
+	]
+	var malformed_file: FileAccess = FileAccess.open(str(paths[2]), FileAccess.WRITE)
+	assert_not_null(malformed_file)
+	malformed_file.store_string("{ definitely not json")
+	malformed_file.close()
+	var scene: SgPlayScene = _new_scene(paths)
+	await wait_process_frame()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(str(paths[2])))
+	var overlay: Control = _node(scene, "ErrorOverlay") as Control
+	var status: Label = _label(scene, "ErrorQueueStatusLabel")
+	var detail: Label = _label(scene, "ErrorDetailLabel")
+	var previous_button: Button = _button(scene, "ErrorPreviousButton")
+	var next_button: Button = _button(scene, "ErrorNextButton")
+	assert_true(overlay.visible)
+	assert_eq(scene.controller.load_error_count(), 3)
+	assert_true(previous_button.visible)
+	assert_true(next_button.visible)
+	assert_eq(status.text, tr("SG_LOAD_ERROR_QUEUE_POSITION") % [1, 3])
+	assert_string_contains(detail.text, "project.godot")
+	assert_string_contains(detail.text, tr(ControllerScript.KEY_LOAD_ERROR_CARD))
+	var seen_paths: Array[String] = [scene.controller.active_load_error().path]
+	next_button.pressed.emit()
+	await wait_process_frame()
+	assert_eq(status.text, tr("SG_LOAD_ERROR_QUEUE_POSITION") % [2, 3])
+	assert_eq(scene.controller.active_load_error().path, "res://missing_queue_card_a.json")
+	seen_paths.append(scene.controller.active_load_error().path)
+	next_button.pressed.emit()
+	await wait_process_frame()
+	assert_eq(status.text, tr("SG_LOAD_ERROR_QUEUE_POSITION") % [3, 3])
+	seen_paths.append(scene.controller.active_load_error().path)
+	next_button.pressed.emit()
+	await wait_process_frame()
+	assert_eq(status.text, tr("SG_LOAD_ERROR_QUEUE_POSITION") % [1, 3])
+	assert_eq(seen_paths.size(), 3)
+	assert_eq(scene.controller.load_error_count(), 3)
+	previous_button.pressed.emit()
+	await wait_process_frame()
+	assert_eq(status.text, tr("SG_LOAD_ERROR_QUEUE_POSITION") % [3, 3])
+	# Reloading the same paths keeps every queued entry in original order.
+	scene.initialize_for_paths(paths)
+	await wait_process_frame()
+	assert_eq(scene.controller.load_error_count(), 3)
+	assert_eq(scene.controller.load_errors()[0].path, "res://project.godot")
+	assert_eq(scene.controller.load_errors()[1].path, "res://missing_queue_card_a.json")
+	assert_eq(scene.controller.load_errors()[2].path, str(paths[2]))
+	assert_eq(status.text, tr("SG_LOAD_ERROR_QUEUE_POSITION") % [1, 3])
+	assert_eq(scene.controller.active_load_error_index(), 0)
+	var continue_button: Button = _button(scene, "ErrorContinueButton")
+	continue_button.pressed.emit()
+	await wait_process_frame()
+	assert_false(overlay.visible)
+	assert_false(scene.controller.has_load_errors())
+	# With no queued issues, the queue exposes an unambiguous empty state.
+	scene.apply_status_text(tr("SG_STATUS_IDLE"))
+	assert_eq(
+		_label(scene, "ErrorQueueStatusLabel").text,
+		tr(scene.controller.load_error_queue_empty_key())
+	)
+	assert_false(previous_button.visible)
+	assert_false(next_button.visible)
 
 
 func test_sandbox_tray_all_tiles_edit_rotate_remove_context_undo_clear_and_autosave() -> void:

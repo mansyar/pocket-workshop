@@ -3,12 +3,60 @@
 All notable changes to Pocket Workshop are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-No versioned release has been tagged yet; the first release flow is planned
-for a later track.
 
-## [Unreleased]
+## [0.1.0] - 2026-12-22
 
 ### Added
+
+#### RM-8 — 2026-12-22: MVP thin shell contracts, QA sweep, and v0.1.0 release automation
+
+- **Thin MVP shell contracts:** a pure typed bench registry entry for Signal
+  Garden (bench id, localized title key, main scene path, profile section, and
+  package identity) resolves without loading scenes or player data, and a
+  postcard-completion hook fires once per newly completed card without firing
+  on load, restore, or replay. No workshop room, shelf, hub, or new shell
+  screen was added.
+- **Profile write skip:** `ProfileStore._commit_candidate` now skips the atomic
+  disk write when the serialized profile equals the last saved content, while
+  explicit `save_profile()`, change signals, `.bak` recovery, and atomic save
+  behavior remain intact.
+- **Distinct Garden Shed and Postcards nav icons:** original 24x24
+  palette-only binary-alpha `px` recipes and renders replace the reused
+  `ui_icon_grow`/`ui_icon_cards` icons for those destinations, with CREDITS
+  and art/theme/scene contract tests updated.
+- **Load-error queue, modal focus, and StatusRow layout:** multiple card and
+  postcard load errors are queued so each can be viewed in order with an
+  explicit empty state; overlays move focus inside on open and return it to
+  the invoking control or default on close, `Esc`, and Android Back; and the
+  StatusRow contextual button stays inside the 640x360 safe area for long
+  localized labels.
+- **F7 UI modularization and lint debt:** cohesive helper modules were
+  extracted from `play_scene.gd`, `play_controller.gd`, `board_view.gd`,
+  `garden_shed_page.gd`, and `postcards_page.gd`; production UI scripts no
+  longer carry file-level `max-file-lines` or `max-returns` suppressions, and
+  only documented public API facades keep a minimal `max-public-methods`
+  suppression.
+- **QA sweep and playtest/release docs:** automated QA covers all 20 card
+  solutions, 20 postcard unlocks, four Sandbox seeds, profile save/recovery,
+  settings/audio wiring, copy/accessibility, and both exports; committed
+  `docs/PLAYTEST.md` provides the 15-minute five-tester protocol and
+  `docs/RELEASE.md` the release checklist, save compatibility, and rollback
+  guidance.
+- **v0.1.0 release automation and metadata:** `.github/workflows/release.yml`
+  runs checks before building a Windows release zip and Android debug APK on
+  pushed `v*` tags, then creates or updates a GitHub Release with both assets
+  using least-privilege permissions and rerun-safe uploads; `project.godot`
+  reports version `0.1.0`, and `docs/releases/v0.1.0.md` records the release
+  notes and pending manual checks.
+- **Documentation drift:** stale README test counts and future-tense release
+  items, the `tools/audio/synth_audio.py` gate-toggle wording, and CREDITS/art
+  contract rows for the new navigation icons were audited and corrected.
+- **Pending human-only checks and out-of-scope follow-ups:** human audio
+  listening and feel, the five-tester external playtest, physical Android 10+
+  arm64 device QA, Android release signing (debug APK only), and release-owner
+  tag approval have not been performed and remain pending. The Workshop room,
+  shelf, hub/menu, additional benches, and store distribution remain out of
+  scope for this MVP.
 
 #### RM-7 — 2026-12-22: Original audio kit, final brand art, and presentation polish
 
@@ -47,12 +95,12 @@ for a later track.
   packaging checks, and workflow manual exceptions are recorded for RM-7.
   `conductor/tech-stack.md` documents the Python/numpy/scipy + ffmpeg audio
   pipeline added in doc-sync commit `e5173ac`.
-- **Deferred follow-ups:** human listening/feel sign-off of the audio kit
-  remains a manual follow-up before MVP sign-off; the unchanged-profile
-  disk-write optimization in `ProfileStore._commit_candidate` remains
-  deferred debt; final playtest/balance and progression tuning, Workshop
-  shell, cross-platform QA, physical Android device QA, and the v0.1.0
-  release workflow remain RM-8.
+- **Deferred follow-ups:** the audio-kit listening/feel sign-off and physical
+  Android device QA remained pending manual checks; the unchanged-profile
+  disk-write optimization in `ProfileStore._commit_candidate`, final
+  playtest/balance and progression tuning, Workshop shell scope, cross-platform
+  QA, and the v0.1.0 release workflow were addressed or scoped in RM-8 (see
+  above).
 
 #### RM-6 - 2026-12-22: Seeded free-play Sandbox and saved layouts
 
@@ -89,10 +137,11 @@ for a later track.
   Sandbox settled status; the CSV copy audit passes with no banned words or
   exclamation marks. README and CHANGELOG now document the Sandbox and its
   saved layout.
-- **Deferred follow-ups:** audio assets, SFX/ambient cues, final pixel art,
-  postcard illustration polish, wordmark, and garden presentation polish remain
-  RM-7; final playtest/balance and progression tuning, Workshop shell,
-  cross-platform QA, and the v0.1.0 release workflow remain RM-8.
+- **Follow-ups delivered in later tracks:** audio assets, SFX/ambient cues,
+  final pixel art, postcard illustration polish, wordmark, and garden
+  presentation polish were delivered in RM-7; final playtest/balance and
+  progression tuning, Workshop shell scope, cross-platform QA, and the v0.1.0
+  release workflow were addressed or scoped in RM-8 (see above).
   `conductor/tech-stack.md` sync is handled by the primary doc-sync step.
 
 #### RM-5 — 2026-12-22: Local profile, Garden Shed settings, and Postcards scrapbook
@@ -295,7 +344,7 @@ for a later track.
   active mode, keeps the saved card position for switching back to Cards, and
   resets Sandbox to Blank alongside Cards on confirmed Reset Progress.
   README and CHANGELOG now describe the seeded Sandbox, controls, persistence,
-  and RM-7/RM-8 follow-ups.
+  and later follow-ups.
 
 #### RM-5 — 2026-12-22
 
@@ -380,4 +429,4 @@ for a later track.
   contextual Valve/Filter control moved to `StatusRow`, giving `ActionRow` about
   36% horizontal slack and restoring comfortable `GrowButton` right padding.
 
-[Unreleased]: https://github.com/mansyar/pocket-workshop/commits/main
+[0.1.0]: https://github.com/mansyar/pocket-workshop/releases/tag/v0.1.0

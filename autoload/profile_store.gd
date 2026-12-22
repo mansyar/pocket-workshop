@@ -251,7 +251,7 @@ func _commit_candidate(
 		if progress_mutated:
 			progress_changed.emit()
 		profile_changed.emit()
-	_save_profile_to_disk(serialized)
+		_save_profile_to_disk(serialized)
 	return changed
 
 

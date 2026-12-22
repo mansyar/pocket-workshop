@@ -14,8 +14,10 @@ flowers bloom.
 > the Postcards collection, four playable Sandbox seeds with saved layouts,
 > eight original SFX cues with looping ambient and pulse-hum playback, and the
 > final `px` wordmark, application icon, and boot splash; the foundation boot
-> title card is retired. Final playtest/balance and release work remain; see
-> [Not yet implemented](#not-yet-implemented).
+> title card is retired. Version `0.1.0`, committed release notes, and the
+> tag-driven release workflow are in place; see
+> [Releases and manual checks](#releases-and-manual-checks) for downloads and
+> the remaining human-only checks.
 
 ## What exists today
 
@@ -43,7 +45,9 @@ flowers bloom.
   cards, unlocked postcards, last active card/mode, Sandbox seed and layout,
   and settings; unreadable or future-version files are preserved as
   `user://profile.json.bak` and recover to defaults. The Sandbox layout is
-  saved, while card board layouts and mid-simulation ticks are not.
+  saved, while card board layouts and mid-simulation ticks are not. Unchanged
+  profile commits skip redundant disk writes, while explicit saves, reset
+  actions, and recovery writes still write.
 - An original synthesized audio kit under `assets/audio/`: eight 16-bit mono
   48 kHz SFX WAVs (`place`, `rotate`, `invalid`, `valve_toggle`, `pulse_hum`,
   `bloom`, `card_complete`, `ui_click`) and a 16-second looping OGG Vorbis
@@ -67,11 +71,12 @@ flowers bloom.
   muted silhouettes with title and Big Idea hidden.
 - Bundled Pixelify Sans Regular (SIL OFL 1.1) and original `px` art: brand
   seed/sprout motif, final application icon (64x64), final boot splash
-  (256x144), final 208x32 Pocket Workshop wordmark lockup, 20-colour warm
-  garden morning palette, and the audited Signal Garden gameplay/UI art set.
-- A `gd-tools` 1.0.0 harness with 407 unit, scene, audio, brand, and contract
+  (256x144), final 208x32 Pocket Workshop wordmark lockup, distinct 24x24
+  Garden Shed and Postcards navigation icons, 20-colour warm garden morning
+  palette, and the audited Signal Garden gameplay/UI art set.
+- A `gd-tools` 1.0.0 harness with 438 unit, scene, audio, brand, and contract
   tests and an 80% line / 70% branch coverage gate; the current suite passes
-  at 95.8% lines and 88.7% branches.
+  at 92.4% lines and 83.1% branches.
 - Windows Desktop release and Android debug export presets, verified locally;
   exports include runtime cards, theme, art (including the wordmark, icon, and
   splash), translations, and all nine audio assets, and exclude
@@ -81,6 +86,11 @@ flowers bloom.
   `windows-export`, and `android-export` jobs on pull requests and pushes to
   `main`; CI uploads the Windows executable and Android debug APK as build
   artifacts.
+- A tag-driven release workflow (`.github/workflows/release.yml`) triggered
+  only by pushed `v*` tags: it runs the same pinned checks before both platform
+  exports, packages clearly named Windows x86_64 and Android debug APK assets,
+  and creates or updates the GitHub Release with committed release notes and
+  both assets using least-privilege permissions and rerun-safe uploads.
 
 ### Signal Garden playable preview
 
@@ -287,7 +297,7 @@ recipes and rendered PNGs live under `art/recipes/{sg,ui,brand,boot}/` and
 - UI art covers storybook panels/frames, primary/secondary/Grow button states,
   tabs, tray slots, Seed Note, completion/error frames, and the icon set
   (Water, Light, Grow, Undo, Reset, Rotate, Remove, Hint, lock, previous/next,
-  Cards, Sandbox).
+  Cards, Sandbox, Garden Shed, Postcards).
 - Final brand presentation covers the 208x32 Pocket Workshop wordmark lockup
   (`assets/art/ui/ui_wordmark_pocket_workshop.png`, shown in the Garden Shed
   header), the 64x64 final application icon (`assets/art/brand/app_icon.png`),
@@ -434,7 +444,7 @@ gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 
 ## Verification
 
 - **Automated gate:** the combined command above passes with format and lint
-  clean, 407 tests passing, and 95.8% line coverage / 88.7% branch coverage
+  clean, 438 tests passing, and 92.4% line coverage / 83.1% branch coverage
   against the 80% / 70% gate. `tests/test_sg_cards.gd` is the content contract
   suite for the 20-card inventory/order, schema, progression coverage,
   legal-edit solvability, copy rules, and postcard links, while
@@ -448,7 +458,8 @@ gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 
   coverage, while `games/signal_garden/ui/play_controller.gd` and the pure
   `games/signal_garden/core/` rules remain measured.
 - **Headless smoke:** `godot --headless --path . --quit-after 2` boots the
-  main play scene and exits 0 with no script, import, or layout warnings.
+  main play scene and exits 0 with no script, import, or layout warnings (only
+  Godot's forced-quit cleanup messages appear).
 - **Exports:** both the Windows Desktop release and Android debug presets
   include runtime cards, theme, art (including the final wordmark, application
   icon, and boot splash), translations, and all nine audio assets, and exclude
@@ -459,6 +470,10 @@ gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 
 - **CI:** `.github/workflows/ci.yml` runs `checks` (format, lint, tests with
   coverage gate, headless import, smoke boot), `windows-export`, and
   `android-export` jobs on pull requests and pushes to `main`.
+- **Release workflow:** `.github/workflows/release.yml` runs the same pinned
+  checks on pushed `v*` tags before the Windows release zip and Android debug
+  APK jobs, then publishes both assets to a GitHub Release; see
+  [docs/RELEASE.md](docs/RELEASE.md) and [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
 - **Manual spot-checks:** Windows visual/layout states were reviewed at
   640×360 (Cards with an 8-tile tray, Sandbox, Garden Shed with wordmark,
   Postcards, and the final icon/splash), the audio kit was measured for
@@ -468,6 +483,47 @@ gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 
   sign-off; scripted emulator touch input and physical Android device QA were
   not performed, and physical-device QA remains covered by the workflow manual
   exception recorded in the track evidence.
+
+## Releases and manual checks
+
+Published builds are attached to GitHub Releases at
+<https://github.com/mansyar/pocket-workshop/releases>. The current v0.1.0
+release ships two assets:
+
+- `PocketWorkshop-v0.1.0-windows-x86_64.zip` — extract and run
+  `PocketWorkshop.exe` (the zip also contains `README.md`, `CHANGELOG.md`,
+  `CREDITS.md`, and `RELEASE_NOTES.md`).
+- `PocketWorkshop-v0.1.0-android-arm64-debug.apk` — debug-signed Android 10+
+  arm64 APK for sideload testing only.
+
+The game is offline, has no accounts or telemetry, and ships an English-only
+UI. See [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md) for install notes,
+save compatibility, and the release summary.
+
+Releases are manual version-tag publications. A release owner pushes a
+`vMAJOR.MINOR.PATCH` tag (for example `git tag v0.1.0` then
+`git push origin v0.1.0`) after confirming CI is green, `project.godot` version
+matches the tag, `CHANGELOG.md` has a dated section, and
+`docs/releases/<tag>.md` exists. The tag-only
+`.github/workflows/release.yml` workflow then runs the checks, builds both
+assets, and creates or updates the GitHub Release with those assets and the
+committed notes. The local build and export commands under
+[Setup and commands](#setup-and-commands) remain valid for development builds.
+`docs/RELEASE.md` records the release checklist and rollback guidance.
+
+The following human-only checks are still pending and are not claimed as
+passed by the automated gates or release workflow:
+
+- Human audio listening/feel review of the SFX cues, ambient loop, and pulse
+  hum.
+- The five-tester external playtest in
+  [docs/PLAYTEST.md](docs/PLAYTEST.md) (all five tester slots are blank).
+- Physical Android 10 or newer arm64 device QA (the debug APK was only
+  launched on an available emulator during development; scripted touch and
+  physical-device checks were not performed).
+- Android release signing (only a debug-signed APK is produced; no release
+  signing keys are committed or configured).
+- Release owner approval to tag and publish the release.
 
 ## Platform notes
 
@@ -501,6 +557,7 @@ Top-level files and directories:
 ```
 .gitattributes          # enforces LF line endings for GDScript and rc files
 .github/workflows/ci.yml # GitHub Actions checks and platform export jobs
+.github/workflows/release.yml # Tag-triggered checks, exports, and GitHub Release publishing
 .gitignore              # ignores .conductor/, .godot/, build/, .gd-tools/
 AGENTS.md               # agent instructions and Conductor entry point
 CHANGELOG.md            # notable changes (Keep a Changelog style)
@@ -525,6 +582,9 @@ common/i18n/            # sg_strings.csv and compiled translation resource
 common/ui/              # storybook_theme.tres and warm garden palette
 common/core/            # shared display-preferences and profile-schema logic
 conductor/              # project context, specs, plans, workflow, evidence
+docs/PLAYTEST.md        # 15-minute five-tester external playtest protocol
+docs/RELEASE.md         # release checklist, pending manual signoffs, rollback guidance
+docs/releases/v0.1.0.md # committed v0.1.0 release notes
 export_presets.cfg      # Windows Desktop release and Android debug presets
 games/signal_garden/core/ # pure headless core, loaders, sandbox presets/layout, profile state
 games/signal_garden/ui/ # play controller, board view, play scene, Garden Shed, Postcards
@@ -544,7 +604,9 @@ tools/audio/            # development-only deterministic audio synthesis and mea
 [Setup and commands](#setup-and-commands); GitHub Actions CI
 (`.github/workflows/ci.yml`) creates them and runs the checks and both exports
 from a clean checkout, uploading the Windows executable and Android debug APK
-as workflow artifacts.
+as workflow artifacts. `.github/workflows/release.yml` packages those platform
+builds into clearly named release assets on pushed `v*` tags and publishes
+them with `docs/releases/<tag>.md`.
 
 ## Credits and licensing
 
@@ -557,24 +619,26 @@ as workflow artifacts.
 - **Attribution and provenance:** see [CREDITS.md](CREDITS.md) and
   [CHANGELOG.md](CHANGELOG.md).
 
-## Not yet implemented
+## Deferred and out of scope
 
-The current build ships the 20-card progression, seeded free-play Sandbox
-with four presets and saved layouts, local versioned profile and resume,
-Garden Shed settings, the Postcards scrapbook, the original synthesized audio
-kit with cue/ambient/pulse-hum playback, and the final `px` brand wordmark,
-application icon, and boot splash. Remaining post-RM-7 roadmap work (RM-8):
+v0.1.0 ships the complete Signal Garden MVP: the 20-card progression, seeded
+free-play Sandbox with four presets and saved layouts, local versioned profile
+and resume (with `.bak` recovery and skip of unchanged disk writes), Garden
+Shed settings, the Postcards scrapbook, the original synthesized audio kit with
+cue/ambient/pulse-hum playback, the final `px` brand wordmark, application
+icon, and boot splash, and the tag-driven release workflow with v0.1.0 release
+notes.
 
-- Final playtest/balance and progression tuning, the Workshop shell (bench
-  registry and shared shell), cross-platform QA, playtest fixes, the `v*` tag
-  release workflow, and GitHub Release artifacts for v0.1.0
-- Human audio listening/feel sign-off remains a manual follow-up before MVP
-  sign-off, and physical Android device QA remains tracked as a workflow
-  manual exception
-- A deferred local-profile optimization skips rewriting the profile when an
-  unchanged profile is committed to disk; `ProfileStore._commit_candidate`
-  still writes on commit and should be optimized after RM-8 unless prioritized
-  earlier (the profile stays small and local)
+Deferred and out of scope for this MVP:
+
+- The Workshop room/shelf/hub shell, additional playable benches, and further
+  card, hint, or balance tuning.
+- Store distribution, Android release signing, accounts, online features,
+  analytics, telemetry, and non-English localizations.
+- The pending human-only checks listed under
+  [Releases and manual checks](#releases-and-manual-checks); these remain open
+  follow-ups and are tracked in [docs/RELEASE.md](docs/RELEASE.md) and
+  [docs/PLAYTEST.md](docs/PLAYTEST.md).
 
 Development process and quality gates are described in
 [conductor/workflow.md](conductor/workflow.md); product scope is in

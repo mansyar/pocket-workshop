@@ -146,7 +146,7 @@ def synth_invalid() -> np.ndarray:
 
 
 def synth_valve_toggle() -> np.ndarray:
-    """Two soft tactile ticks (click-clack) for a valve/filter/gate toggle."""
+    """Two soft tactile ticks (click-clack) for a valve open/close or filter switch."""
     rng = np.random.default_rng(303)
     t = _t(0.20)
     out = np.zeros_like(t)

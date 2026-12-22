@@ -1,4 +1,5 @@
 keys,en
+SG_BENCH_SIGNAL_GARDEN_TITLE,Signal Garden
 SG_TAB_CARDS,Cards
 SG_TAB_SANDBOX,Sandbox
 SG_LABEL_CARD_PROGRESS,Card %d of %d
@@ -221,3 +222,10 @@ SG_POSTCARDS_TITLE,Postcards
 SG_POSTCARDS_SUBTITLE,Garden scrapbook
 SG_POSTCARDS_LOCKED,Still growing
 SG_LOAD_ERROR_MULTIPLE,%d cards could not be opened. You can keep playing the other cards.
+SG_LOAD_ERROR_POSTCARD,This postcard could not be opened. You can keep reading the other postcards.
+SG_LOAD_ERROR_QUEUE_EMPTY,No load issues to review.
+SG_LOAD_ERROR_QUEUE_POSITION,Load issue %d of %d
+SG_LOAD_ERROR_QUEUE_ITEM,%s (%s)
+SG_ACTION_PREVIOUS_LOAD_ISSUE,Previous load issue
+SG_ACTION_NEXT_LOAD_ISSUE,Next load issue
+SG_ACTION_DISMISS_LOAD_ISSUES,Dismiss
