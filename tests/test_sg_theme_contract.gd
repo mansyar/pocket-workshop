@@ -64,10 +64,10 @@ func test_panels_and_named_panel_variations_are_9_slice_textured() -> void:
 		assert_stylebox_texture(theme, variation, "panel", String(PANEL_VARIATIONS[variation]))
 
 
-func test_storybook_panel_texture_margins_keep_accent_dots_unstretched() -> void:
-	# The 48x48 ui_panel_storybook.png places 1x1 gold accent dots at (15, 15),
-	# (32, 15), (15, 32), and (32, 32). A 17px 9-slice margin keeps every dot
-	# inside an unstretched corner instead of stretching it behind panel text.
+func test_storybook_panel_texture_margins_keep_corner_vines_unstretched() -> void:
+	# The 48x48 ui_panel_storybook.png uses soft 5px rounded corners and 4x4
+	# leaf/gold corner vines at (5..9) and (36..40). A 12px 9-slice margin keeps
+	# every vine pixel inside an unstretched corner and the center flat.
 	var theme: Dictionary = _theme()
 	var panel_types: Array[String] = [
 		"StorybookPanel",
@@ -80,12 +80,30 @@ func test_storybook_panel_texture_margins_keep_accent_dots_unstretched() -> void
 		var sb: Dictionary = _stylebox_for(theme, type_name, "panel")
 		for side: String in ["left", "top", "right", "bottom"]:
 			var margin: float = float(sb["props"]["texture_margin_" + side])
-			assert_eq(margin, 17.0, type_name + " " + side)
+			assert_eq(margin, 12.0, type_name + " " + side)
 	var png_size: Vector2i = _png_size(UI_ART_DIR + "ui_panel_storybook.png")
 	assert_eq(png_size, Vector2i(48, 48))
-	for dot: Vector2i in [Vector2i(15, 15), Vector2i(32, 15), Vector2i(15, 32), Vector2i(32, 32)]:
-		assert_true(dot.x < 17 or dot.x >= png_size.x - 17, str(dot))
-		assert_true(dot.y < 17 or dot.y >= png_size.y - 17, str(dot))
+	var image: Image = Image.new()
+	var load_err: Error = image.load_png_from_buffer(
+		FileAccess.get_file_as_bytes(UI_ART_DIR + "ui_panel_storybook.png")
+	)
+	assert_eq(load_err, OK, "ui_panel_storybook.png loads")
+	var accent_colors: Array[Color] = [
+		Palette.LEAF_DEEP,
+		Palette.LEAF,
+		Palette.LEAF_LIGHT,
+		Palette.GOLD_DEEP,
+	]
+	var corner_pixels: int = 0
+	for y: int in range(png_size.y):
+		for x: int in range(png_size.x):
+			if not accent_colors.has(image.get_pixel(x, y)):
+				continue
+			var in_corner_x: bool = x < 12 or x >= png_size.x - 12
+			var in_corner_y: bool = y < 12 or y >= png_size.y - 12
+			assert_true(in_corner_x and in_corner_y, "vine pixel (%d,%d) in corner" % [x, y])
+			corner_pixels += 1
+	assert_gte(corner_pixels, 4, "corner vine pixels present")
 
 
 func test_button_variations_define_every_state_and_44px_targets() -> void:
