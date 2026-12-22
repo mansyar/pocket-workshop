@@ -69,7 +69,14 @@ func test_storybook_panel_texture_margins_keep_accent_dots_unstretched() -> void
 	# (32, 15), (15, 32), and (32, 32). A 17px 9-slice margin keeps every dot
 	# inside an unstretched corner instead of stretching it behind panel text.
 	var theme: Dictionary = _theme()
-	for type_name: String in ["StorybookPanel", "Panel", "PanelContainer"]:
+	var panel_types: Array[String] = [
+		"StorybookPanel",
+		"Panel",
+		"PanelContainer",
+		"TabContainer",
+		"TooltipPanel",
+	]
+	for type_name: String in panel_types:
 		var sb: Dictionary = _stylebox_for(theme, type_name, "panel")
 		for side: String in ["left", "top", "right", "bottom"]:
 			var margin: float = float(sb["props"]["texture_margin_" + side])
