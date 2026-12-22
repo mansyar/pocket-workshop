@@ -501,7 +501,8 @@ func _build_tray_panel() -> void:
 	_tray_row = HBoxContainer.new()
 	_tray_row.name = "TrayRow"
 	_tray_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_tray_row.add_theme_constant_override("separation", 4)
+	# Zero separation keeps eight 44px slots inside the 360px panel content width.
+	_tray_row.add_theme_constant_override("separation", 0)
 	_tray_panel.add_child(_tray_row)
 
 
@@ -1118,7 +1119,11 @@ func _refresh_status() -> void:
 	var text: String = tr(key)
 	var result: SgPlayController.ActionResult = controller.last_result()
 	if result != null and result.message_key != "" and not controller.is_playing():
-		if not result.ok or result.code == SgPlayControllerScript.ResultCode.RESET_UNCHANGED:
+		if (
+			not result.ok
+			or result.code == SgPlayControllerScript.ResultCode.RESET_UNCHANGED
+			or result.code == SgPlayControllerScript.ResultCode.CLEAR_UNCHANGED
+		):
 			text = tr(result.message_key)
 	apply_status_text(text)
 	_tick_label.text = tr(SgPlayControllerScript.KEY_LABEL_TICK) % controller.current_tick()
@@ -1183,7 +1188,11 @@ func status_text_full() -> String:
 		return text
 	var result: SgPlayController.ActionResult = controller.last_result()
 	if result != null and result.message_key != "" and not controller.is_playing():
-		if not result.ok or result.code == SgPlayControllerScript.ResultCode.RESET_UNCHANGED:
+		if (
+			not result.ok
+			or result.code == SgPlayControllerScript.ResultCode.RESET_UNCHANGED
+			or result.code == SgPlayControllerScript.ResultCode.CLEAR_UNCHANGED
+		):
 			text = tr(result.message_key)
 	return text
 
@@ -1682,8 +1691,6 @@ func _on_sandbox_tab_pressed() -> void:
 		return
 	if _playback_timer != null:
 		_playback_timer.stop()
-	if controller.hint_open():
-		controller.toggle_hint()
 	controller.select_tab(SgPlayControllerScript.Tab.SANDBOX)
 	_board_view.clear_transient()
 	_board_view.set_animation_paused(false)

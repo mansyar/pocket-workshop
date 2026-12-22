@@ -23,6 +23,7 @@ const PANEL_RECT := Rect2(16.0, 16.0, 608.0, 328.0)
 const DIALOG_RECT := Rect2(140.0, 88.0, 360.0, 184.0)
 const MIN_TARGET: float = 44.0
 const ICON_RESET: Texture2D = preload("res://assets/art/ui/ui_icon_reset.png")
+const WORDMARK_TEXTURE: Texture2D = preload("res://assets/art/ui/ui_wordmark_pocket_workshop.png")
 
 const KEY_TITLE: String = "SG_SHED_TITLE"
 const KEY_SUBTITLE: String = "SG_SHED_SUBTITLE"
@@ -289,6 +290,7 @@ var _audio_override: Node = null
 
 var _dim: ColorRect
 var _panel: PanelContainer
+var _wordmark: TextureRect
 var _title_label: Label
 var _subtitle_label: Label
 var _audio_title: Label
@@ -515,6 +517,16 @@ func _build_interface() -> void:
 	header.custom_minimum_size = Vector2(0.0, 32.0)
 	header.add_theme_constant_override("separation", 8)
 	content.add_child(header)
+
+	_wordmark = TextureRect.new()
+	_wordmark.name = "WordmarkTexture"
+	_wordmark.texture = WORDMARK_TEXTURE
+	_wordmark.custom_minimum_size = Vector2(208.0, 32.0)
+	_wordmark.expand_mode = TextureRect.EXPAND_KEEP_SIZE
+	_wordmark.stretch_mode = TextureRect.STRETCH_KEEP
+	_wordmark.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_wordmark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_child(_wordmark)
 
 	_title_label = Label.new()
 	_title_label.name = "TitleLabel"

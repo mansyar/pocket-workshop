@@ -905,6 +905,31 @@ func test_default_scene_loads_all_twenty_cards_and_progress_labels() -> void:
 	assert_eq(_label(scene, "ProgressLabel").text, tr("SG_LABEL_CARD_PROGRESS") % [20, 20])
 
 
+func test_eight_tile_tray_fits_safe_area_on_cards_and_sandbox() -> void:
+	var scene: SgPlayScene = _new_default_scene()
+	await wait_process_frame()
+	assert_true(scene.controller.select_card(19).ok)
+	scene.refresh_view()
+	await wait_process_frame()
+	assert_eq(scene.controller.current_card().id, "card_20_grand_bloom")
+	assert_eq(scene.controller.tray_tiles().size(), 8)
+	_assert_eight_tile_tray_fits(scene)
+	for slot: Button in scene.get_tray_buttons().values():
+		assert_true(scene._focus_chain().has(slot), "cards tray focus: " + slot.name)
+	_assert_focus_neighbors_visible(scene)
+	_press(scene, "SandboxTab")
+	await wait_process_frame()
+	for seed: String in ["blank", "two_brooks", "quiet_corner", "crossroads"]:
+		assert_true(scene.controller.set_sandbox_seed(seed).ok)
+		scene.refresh_view()
+		await wait_process_frame()
+		assert_eq(scene.controller.tray_tiles().size(), 8, "sandbox worst-case tray: " + seed)
+		_assert_eight_tile_tray_fits(scene)
+	for slot: Button in scene.get_tray_buttons().values():
+		assert_true(scene._focus_chain().has(slot), "sandbox tray focus: " + slot.name)
+	_assert_focus_neighbors_visible(scene)
+
+
 func test_tray_selection_place_select_rotate_remove_and_undo_reset() -> void:
 	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
 	await wait_process_frame()
@@ -953,6 +978,7 @@ func test_tray_selection_place_select_rotate_remove_and_undo_reset() -> void:
 	assert_false(scene.controller.board().has_tile(Vector2i(0, 0)))
 	assert_eq(scene.controller.undo_depth(), scene.controller.undo_depth())
 	_press(scene, "ResetButton")
+	assert_eq(scene.controller.last_result().code, SgPlayController.ResultCode.RESET_UNCHANGED)
 	assert_eq(_label(scene, "StatusLabel").text, tr(ControllerScript.KEY_RESULT_RESET_UNCHANGED))
 	# Locked cell selection is rejected with no mutation.
 	var locked_before: int = scene.controller.undo_depth()
@@ -1261,6 +1287,45 @@ func test_seed_note_overlay_content_icon_close_and_no_board_or_completion_mutati
 	assert_true(completed_scene.controller.completion_visible())
 	assert_true((_node(completed_scene, "CompletionPanel") as Control).visible)
 	assert_eq(completed_scene.controller.board().get_tile_cells(), tiles_before)
+
+
+func test_sandbox_tab_clears_hint_state_centrally_from_button_and_keyboard_paths() -> void:
+	var scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
+	await wait_process_frame()
+	var overlay: Control = _node(scene, "SeedNoteOverlay") as Control
+	_press(scene, "HintButton")
+	assert_true(scene.controller.hint_open())
+	assert_true(overlay.visible)
+	_press(scene, "SandboxTab")
+	await wait_process_frame()
+	assert_false(scene.controller.hint_open())
+	assert_false(overlay.visible)
+	assert_false(scene._focus_chain().has(_button(scene, "SeedCloseButton")))
+	assert_false(scene._focus_chain().has(_button(scene, "HintButton")))
+	assert_true(scene._focus_chain().has(_button(scene, "GrowButton")))
+	# Open the hint from the H keyboard shortcut, then leave Cards through the tab button.
+	_press(scene, "CardsTab")
+	await wait_process_frame()
+	scene._dispatch_keyboard_shortcut_for_test(KEY_H)
+	assert_true(scene.controller.hint_open())
+	assert_true(overlay.visible)
+	_press(scene, "SandboxTab")
+	await wait_process_frame()
+	assert_false(scene.controller.hint_open())
+	assert_false(overlay.visible)
+	assert_false(scene._focus_chain().has(_button(scene, "SeedCloseButton")))
+	# A direct controller select_tab also clears the hint before the scene refreshes.
+	_press(scene, "CardsTab")
+	await wait_process_frame()
+	_press(scene, "HintButton")
+	assert_true(scene.controller.hint_open())
+	assert_true(scene.controller.select_tab(ControllerScript.Tab.SANDBOX).ok)
+	scene.refresh_view()
+	await wait_process_frame()
+	assert_false(scene.controller.hint_open())
+	assert_false(overlay.visible)
+	assert_false(scene._focus_chain().has(_button(scene, "SeedCloseButton")))
+	assert_false(scene._focus_chain().has(_button(scene, "HintButton")))
 
 
 func test_sandbox_tab_stops_playback_shows_live_board_and_return_preserves_state() -> void:
@@ -2589,7 +2654,9 @@ func test_sandbox_tray_all_tiles_edit_rotate_remove_context_undo_clear_and_autos
 	assert_eq(scene.controller.undo_depth(), undo_before)
 	assert_eq(store.get_sandbox(), saved_before)
 	assert_true(scene.controller.board().get_tile_cells().is_empty())
-	assert_eq(_label(scene, "StatusLabel").text, tr("SG_RESULT_RESET_UNCHANGED"))
+	assert_eq(scene.controller.last_result().code, SgPlayController.ResultCode.CLEAR_UNCHANGED)
+	assert_eq(_label(scene, "StatusLabel").text, tr("SG_RESULT_CLEAR_UNCHANGED"))
+	assert_ne(tr("SG_RESULT_CLEAR_UNCHANGED"), tr("SG_RESULT_RESET_UNCHANGED"))
 
 
 func test_sandbox_seed_buttons_cycle_wrap_fresh_layouts_clear_and_autosave() -> void:
@@ -3142,6 +3209,7 @@ func test_sandbox_copy_keys_resolve_one_line_and_kid_friendly() -> void:
 		"SG_ACTION_PREVIOUS_SEED",
 		"SG_ACTION_NEXT_SEED",
 		"SG_STATUS_SANDBOX_SETTLED",
+		"SG_RESULT_CLEAR_UNCHANGED",
 	]
 	var banned_terms: Array[String] = [
 		"wrong", "error", "fail", "boolean", "logic gate", "state machine", "tick rate"
@@ -3159,6 +3227,13 @@ func test_sandbox_copy_keys_resolve_one_line_and_kid_friendly() -> void:
 	assert_eq(TranslationServer.translate("SG_ACTION_PREVIOUS_SEED"), "Previous seed")
 	assert_eq(TranslationServer.translate("SG_ACTION_NEXT_SEED"), "Next seed")
 	assert_eq(TranslationServer.translate("SG_STATUS_SANDBOX_SETTLED"), "The garden is at rest.")
+	assert_eq(
+		TranslationServer.translate("SG_RESULT_CLEAR_UNCHANGED"), "There are no tiles to clear."
+	)
+	assert_ne(
+		TranslationServer.translate("SG_RESULT_CLEAR_UNCHANGED"),
+		TranslationServer.translate("SG_RESULT_RESET_UNCHANGED")
+	)
 	for seed: String in ["blank", "two_brooks", "quiet_corner", "crossroads"]:
 		var title: String = TranslationServer.translate("SG_SANDBOX_%s_TITLE" % seed.to_upper())
 		var note: String = TranslationServer.translate("SG_SANDBOX_%s_NOTE" % seed.to_upper())
@@ -3206,11 +3281,23 @@ func test_sandbox_feedback_shows_gentle_noops_without_cross_tab_stale_status() -
 	assert_eq(scene.controller.last_result().code, SgPlayController.ResultCode.NO_TRAY_SELECTION)
 	assert_eq(status.text, tr("SG_RESULT_NO_TRAY_SELECTION"))
 	assert_eq(scene.status_text_full(), tr("SG_RESULT_NO_TRAY_SELECTION"))
-	# Empty Clear is a gentle Sandbox no-op that surfaces Reset unchanged feedback.
+	# Empty Clear is a gentle Sandbox no-op with clear-specific feedback.
 	_press(scene, "ResetButton")
-	assert_eq(scene.controller.last_result().code, SgPlayController.ResultCode.RESET_UNCHANGED)
-	assert_eq(status.text, tr("SG_RESULT_RESET_UNCHANGED"))
-	assert_eq(scene.status_text_full(), tr("SG_RESULT_RESET_UNCHANGED"))
+	assert_eq(scene.controller.last_result().code, SgPlayController.ResultCode.CLEAR_UNCHANGED)
+	assert_eq(status.text, tr("SG_RESULT_CLEAR_UNCHANGED"))
+	assert_eq(scene.status_text_full(), tr("SG_RESULT_CLEAR_UNCHANGED"))
+	# A seeded plot clears its tiles first, then empty Clear gives the same specific copy.
+	assert_true(scene.controller.set_sandbox_seed("quiet_corner").ok)
+	scene.refresh_view()
+	await wait_process_frame()
+	assert_false(scene.controller.board().get_tile_cells().is_empty())
+	_press(scene, "ResetButton")
+	assert_true(scene.controller.board().get_tile_cells().is_empty())
+	assert_eq(status.text, tr("SG_STATUS_READY"))
+	_press(scene, "ResetButton")
+	assert_eq(scene.controller.last_result().code, SgPlayController.ResultCode.CLEAR_UNCHANGED)
+	assert_eq(status.text, tr("SG_RESULT_CLEAR_UNCHANGED"))
+	assert_eq(scene.status_text_full(), tr("SG_RESULT_CLEAR_UNCHANGED"))
 	# Returning to Cards does not show the Sandbox message or stale Cards rejection.
 	_press(scene, "CardsTab")
 	await wait_process_frame()
@@ -3312,6 +3399,40 @@ func _all_scene_buttons(scene: SgPlayScene) -> Array[Button]:
 	for button: Button in scene.find_children("*", "Button", true, false):
 		buttons.append(button)
 	return buttons
+
+
+func _assert_eight_tile_tray_fits(scene: SgPlayScene) -> void:
+	var panel: Control = _node(scene, "TrayPanel") as Control
+	var row: Control = _node(scene, "TrayRow") as Control
+	var slots: Dictionary = scene.get_tray_buttons()
+	assert_eq(slots.size(), 8)
+	var panel_rect: Rect2 = panel.get_global_rect()
+	assert_eq(panel_rect.position, Vector2(248, 176))
+	assert_eq(panel_rect.size, Vector2(376, 56))
+	assert_gte(panel_rect.position.x, float(SceneScript.SAFE_MARGIN))
+	assert_gte(panel_rect.position.y, float(SceneScript.SAFE_MARGIN))
+	assert_lte(panel_rect.end.x, 640.0 - float(SceneScript.SAFE_MARGIN))
+	assert_lte(panel_rect.end.y, 360.0 - float(SceneScript.SAFE_MARGIN))
+	var row_rect: Rect2 = row.get_global_rect()
+	assert_gte(row_rect.position.x, panel_rect.position.x)
+	assert_lte(row_rect.end.x, panel_rect.end.x)
+	assert_gte(row_rect.position.y, panel_rect.position.y)
+	assert_lte(row_rect.end.y, panel_rect.end.y)
+	var slot_rects: Array[Rect2] = []
+	for slot: Button in slots.values():
+		var slot_rect: Rect2 = slot.get_global_rect()
+		assert_gte(slot_rect.size.x, 44.0, "slot width: " + slot.name)
+		assert_gte(slot_rect.size.y, 44.0, "slot height: " + slot.name)
+		assert_gte(slot_rect.position.x, panel_rect.position.x)
+		assert_lte(slot_rect.end.x, panel_rect.end.x)
+		assert_gte(slot_rect.position.x, float(SceneScript.SAFE_MARGIN))
+		assert_lte(slot_rect.end.x, 640.0 - float(SceneScript.SAFE_MARGIN))
+		assert_gte(slot_rect.position.y, float(SceneScript.SAFE_MARGIN))
+		assert_lte(slot_rect.end.y, 360.0 - float(SceneScript.SAFE_MARGIN))
+		slot_rects.append(slot_rect)
+	for first_index: int in range(slot_rects.size()):
+		for second_index: int in range(first_index + 1, slot_rects.size()):
+			assert_false(slot_rects[first_index].intersects(slot_rects[second_index]))
 
 
 func _assert_focus_neighbors_visible(scene: SgPlayScene) -> void:

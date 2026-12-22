@@ -10,7 +10,51 @@ for a later track.
 
 ### Added
 
-#### RM-6 — 2026-12-22: Seeded free-play Sandbox and saved layouts
+#### RM-7 — 2026-12-22: Original audio kit, final brand art, and presentation polish
+
+- **Original synthesized audio kit:** eight 48 kHz 16-bit mono PCM WAV SFX
+  files (`place`, `rotate`, `invalid`, `valve_toggle`, `pulse_hum`, `bloom`,
+  `card_complete`, `ui_click`) and a 16-second seamless looping mono 48 kHz
+  OGG Vorbis ambient bed (`garden_ambience.ogg`) under `assets/audio/sfx/`
+  and `assets/audio/ambient/`. `pulse_hum` is a 1.00 s seamless loop; files
+  are generated deterministically with fixed seeds by
+  `tools/audio/synth_audio.py` (Python 3.13, numpy/scipy, ffmpeg;
+  development-only and excluded from exports) and documented for
+  regeneration in `tools/audio/README.md`. All assets are original CC BY 4.0
+  work with measurements and attribution in `CREDITS.md`.
+- **`AudioDirector` cues, ambience, and pulse hum:** the autoload plays the
+  eight one-shot SFX through a capped SFX voice pool, loops the ambient bed
+  at reduced gain on the `Ambient` bus, and runs a single looping `pulse_hum`
+  only while signal playback is active; all follow the persisted
+  Master/SFX/Ambient volume and mute settings and safely skip missing buses
+  or assets in headless runs. Play, Garden Shed, and Postcards wire
+  `ui_click`, while play wires `place`, `rotate`, `invalid`, `valve_toggle`,
+  `bloom` (at most once per tick), and `card_complete` (once when a card is
+  newly completed), with visual counterparts for every cue.
+- **Final brand presentation and art audit:** final 64x64 application icon,
+  256x144 boot splash, and new 208x32 Pocket Workshop wordmark lockup under
+  `assets/art/brand/` and `assets/art/ui/`, sourced from `px` recipes; all
+  71 recipes were audited for shared palette, binary alpha, dimensions, and
+  render drift. Brand presentation tests and CREDITS cover the final icon,
+  splash, wordmark, font license, and audio provenance.
+- **Garden Shed wordmark:** the pause/settings page header now shows the Pocket
+  Workshop wordmark at native 208x32 scale with nearest-neighbour filtering
+  alongside the readable localized title and subtitle, fitting the 640x360
+  safe area without overlapping controls or adding a launch gate; first
+  launch still opens Card 1.
+- **Presentation documentation and verification:** README, CHANGELOG, CREDITS,
+  visual captures at 640x360, audio format/level measurements, export
+  packaging checks, and workflow manual exceptions are recorded for RM-7. The
+  audio-pipeline update to `conductor/tech-stack.md` is deferred to the
+  primary doc-sync step.
+- **Deferred follow-ups:** human listening/feel sign-off of the audio kit
+  remains a manual follow-up before MVP sign-off; the unchanged-profile
+  disk-write optimization in `ProfileStore._commit_candidate` remains
+  deferred debt; final playtest/balance and progression tuning, Workshop
+  shell, cross-platform QA, physical Android device QA, and the v0.1.0
+  release workflow remain RM-8.
+
+#### RM-6 - 2026-12-22: Seeded free-play Sandbox and saved layouts
 
 - **Playable Sandbox with four seeds:** the Sandbox tab is now a live,
   goal-free garden alongside the existing Cards tab. A Sandbox header shows
@@ -223,7 +267,23 @@ for a later track.
 
 ### Changed
 
-#### RM-6 — 2026-12-22
+#### RM-7 — 2026-12-22
+
+- `SgPlayController.select_tab` now clears any open Seed Note hint centrally
+  when leaving Cards for Sandbox, so tab buttons, keyboard/navigation paths,
+  and direct controller calls all agree; Sandbox still never opens hints, and
+  returning to Cards shows the hint closed.
+- Removed the unused legacy `SG_LABEL_SANDBOX_TITLE` and
+  `SG_LABEL_SANDBOX_BODY` keys from `common/i18n/sg_strings.csv`, the
+  compiled `sg_strings.en.translation`, and the `SgPlayController` constants;
+  the Sandbox header keeps using its dedicated seed title and note keys.
+- Clearing an already-empty Sandbox (blank or seeded) now returns a dedicated
+  `CLEAR_UNCHANGED` result and a gentle clear-specific one-line message
+  ("There are no tiles to clear.") distinct from the Cards Reset message
+  ("The garden is already in its starting layout."), without adding an undo
+  step; Cards Reset keeps `RESET_UNCHANGED`.
+
+#### RM-6 - 2026-12-22
 
 - The Sandbox tab replaced its placeholder page with the shared playable
   board, tile tray, action row, and inline status view; card-only goal,
@@ -265,7 +325,17 @@ for a later track.
 
 ### Fixed
 
-#### RM-5 — 2026-12-22
+#### RM-7 — 2026-12-22
+
+- Worst-case 8-tile tray overflow fixed: the tray row now fits eight 44x44
+  slots inside the 376 px `TrayPanel` within the 640x360 safe area on both
+  Cards and Sandbox without clipping, overlap, or losing tray focus
+  traversal.
+- The Sandbox tab no longer relies on a scene-local hint-toggle workaround;
+  hint state is cleared once in the controller for every path leaving Cards
+  for Sandbox.
+
+#### RM-5 - 2026-12-22
 
 - Modal overlays now move keyboard focus to their first interactive control on
   open and restore the previous focus on close; `StatusRow` wraps longer

@@ -39,6 +39,7 @@ enum ResultCode {
 	UNKNOWN_SHORTCUT,
 	BOARD_REJECTED,
 	RESET_UNCHANGED,
+	CLEAR_UNCHANGED,
 	NOT_PLAYING,
 }
 
@@ -66,8 +67,6 @@ const KEY_TAB_SANDBOX: String = "SG_TAB_SANDBOX"
 const KEY_LABEL_CARD_PROGRESS: String = "SG_LABEL_CARD_PROGRESS"
 const KEY_LABEL_TICK: String = "SG_LABEL_TICK"
 const KEY_LABEL_TRAY: String = "SG_LABEL_TRAY"
-const KEY_LABEL_SANDBOX_TITLE: String = "SG_LABEL_SANDBOX_TITLE"
-const KEY_LABEL_SANDBOX_BODY: String = "SG_LABEL_SANDBOX_BODY"
 const KEY_LABEL_SEED_NOTE: String = "SG_LABEL_SEED_NOTE"
 const KEY_ACTION_GROW: String = "SG_ACTION_GROW"
 const KEY_ACTION_GROW_AGAIN: String = "SG_ACTION_GROW_AGAIN"
@@ -130,6 +129,7 @@ const KEY_RESULT_UNKNOWN_SHORTCUT: String = "SG_RESULT_UNKNOWN_SHORTCUT"
 const KEY_RESULT_NOT_PLAYING: String = "SG_RESULT_NOT_PLAYING"
 const KEY_RESULT_BOARD_REJECTED: String = "SG_RESULT_BOARD_REJECTED"
 const KEY_RESULT_RESET_UNCHANGED: String = "SG_RESULT_RESET_UNCHANGED"
+const KEY_RESULT_CLEAR_UNCHANGED: String = "SG_RESULT_CLEAR_UNCHANGED"
 const KEY_TILE_STRAIGHT: String = "SG_TILE_STRAIGHT"
 const KEY_TILE_ELBOW: String = "SG_TILE_ELBOW"
 const KEY_TILE_SPLITTER: String = "SG_TILE_SPLITTER"
@@ -161,6 +161,7 @@ const RESULT_MESSAGE_KEYS: Dictionary = {
 	ResultCode.UNKNOWN_SHORTCUT: KEY_RESULT_UNKNOWN_SHORTCUT,
 	ResultCode.BOARD_REJECTED: KEY_RESULT_BOARD_REJECTED,
 	ResultCode.RESET_UNCHANGED: KEY_RESULT_RESET_UNCHANGED,
+	ResultCode.CLEAR_UNCHANGED: KEY_RESULT_CLEAR_UNCHANGED,
 	ResultCode.NOT_PLAYING: KEY_RESULT_NOT_PLAYING,
 }
 
@@ -597,6 +598,8 @@ func select_tab(tab: int) -> ActionResult:
 	if tab == _tab:
 		return _ok()
 	if tab == Tab.SANDBOX:
+		# Leaving Cards centralizes hint dismissal for tab buttons, shortcuts, and navigation.
+		_hint_open = false
 		_stop_cards_playback()
 	else:
 		_stop_sandbox_playback()
@@ -646,7 +649,7 @@ func clear_sandbox() -> ActionResult:
 			_stop_sandbox_playback()
 		return _record(
 			ActionResult.new(
-				true, ResultCode.RESET_UNCHANGED, result_message_key(ResultCode.RESET_UNCHANGED), ""
+				true, ResultCode.CLEAR_UNCHANGED, result_message_key(ResultCode.CLEAR_UNCHANGED), ""
 			)
 		)
 	_stop_sandbox_playback()

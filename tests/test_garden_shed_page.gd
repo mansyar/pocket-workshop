@@ -105,6 +105,7 @@ func test_page_builds_storybook_layout_targets_and_copy() -> void:
 
 	for node_name: String in [
 		"Dim",
+		"WordmarkTexture",
 		"TitleLabel",
 		"SubtitleLabel",
 		"AudioTitle",
@@ -206,6 +207,43 @@ func test_page_builds_storybook_layout_targets_and_copy() -> void:
 	var body: Label = _node(page, "ResetBodyLabel") as Label
 	assert_eq(body.autowrap_mode, TextServer.AUTOWRAP_WORD_SMART)
 	_assert_new_copy_keys()
+
+
+func test_header_shows_wordmark_with_readable_title_and_subtitle() -> void:
+	var page: SgGardenShedPage = _page()
+	page.open_page()
+	await wait_process_frame()
+	var wordmark: TextureRect = _node(page, "WordmarkTexture") as TextureRect
+	assert_not_null(wordmark)
+	assert_true(wordmark.visible and wordmark.is_visible_in_tree())
+	assert_not_null(wordmark.texture)
+	assert_true(wordmark.texture.resource_path.ends_with("ui_wordmark_pocket_workshop.png"))
+	assert_eq(wordmark.texture.get_size(), Vector2(208.0, 32.0))
+	assert_eq(wordmark.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
+	assert_eq(wordmark.expand_mode, TextureRect.EXPAND_KEEP_SIZE)
+	assert_eq(wordmark.stretch_mode, TextureRect.STRETCH_KEEP)
+	assert_eq(wordmark.size, Vector2(208.0, 32.0), "wordmark rendered 1:1 without stretching")
+	var title_label: Label = _node(page, "TitleLabel") as Label
+	var subtitle_label: Label = _node(page, "SubtitleLabel") as Label
+	assert_true(title_label.visible and title_label.is_visible_in_tree())
+	assert_true(subtitle_label.visible and subtitle_label.is_visible_in_tree())
+	assert_eq(title_label.text, tr("SG_SHED_TITLE"))
+	assert_eq(subtitle_label.text, tr("SG_SHED_SUBTITLE"))
+	assert_gte(title_label.size.x, title_label.get_minimum_size().x)
+	assert_gte(subtitle_label.size.x, subtitle_label.get_minimum_size().x)
+	var panel: Control = _node(page, "GardenShedPanel") as Control
+	var wordmark_rect: Rect2 = wordmark.get_global_rect()
+	var title_rect: Rect2 = title_label.get_global_rect()
+	var subtitle_rect: Rect2 = subtitle_label.get_global_rect()
+	_assert_within_safe_area(panel.get_global_rect())
+	for child_rect: Rect2 in [wordmark_rect, title_rect, subtitle_rect]:
+		assert_gte(child_rect.position.x, panel.get_global_rect().position.x)
+		assert_lte(child_rect.end.x, panel.get_global_rect().end.x)
+		assert_gte(child_rect.position.y, panel.get_global_rect().position.y)
+		assert_lte(child_rect.end.y, panel.get_global_rect().end.y)
+	assert_false(wordmark_rect.intersects(title_rect), "wordmark does not overlap title")
+	assert_false(title_rect.intersects(subtitle_rect), "title does not overlap subtitle")
+	assert_false(wordmark_rect.intersects(subtitle_rect), "wordmark does not overlap subtitle")
 
 
 func test_open_close_focus_chain_and_navigation_signals() -> void:
