@@ -86,7 +86,6 @@ const GOLD_INDICES: Array[int] = [17, 18, 19]
 const CONDUIT_PORT_BAND: Array[int] = [12, 13, 14, 15, 16, 17, 18, 19]
 ## Approved Phase 1 bloom sequence. px 1.4 keeps frame 0 as the un-retimed base sheet frame,
 ## so "anticipation" is the base render and the recipe frames carry the remaining four IDs.
-const FLOURISH_IDS_CSV: String = "anticipation,crack,open_overshoot,settle,sparkle"
 const NEIGHBORS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]
 
 
@@ -604,8 +603,6 @@ func test_flower_bloom_flourish_anticipation_sequence_settles_to_bloomed() -> vo
 	var sheet_data: Dictionary = _read_json(SG_ART_DIR + "sg_flower_bloom_flourish.sheet.json")
 	var sheet_frames: Array = sheet_data["generic"]["sheet"]
 	assert_eq(sheet_frames.size(), 5)
-	var expected_ids: Array = Array(FLOURISH_IDS_CSV.split(","))
-	var expected_ms: Array[int] = [120, 120, 140, 160, 200]
 	var hashes: Array[String] = []
 	for index: int in range(5):
 		assert_eq(int(sheet_frames[index]["x"]), index * 32)
@@ -616,21 +613,27 @@ func test_flower_bloom_flourish_anticipation_sequence_settles_to_bloomed() -> vo
 	for first: int in range(5):
 		for second: int in range(first + 1, 5):
 			assert_ne(hashes[first], hashes[second], "flourish frames distinct")
-	# px 1.4 base sheet frame 0 is the un-retimed anticipation pose; the 4 named recipe
-	# frames carry the rest of the approved 5-frame sequence and its per-frame durations.
-	var played_ids: Array = [expected_ids[0]]
-	var played_ms: Array[int] = [expected_ms[0]]
+	# px 1.4 cannot assign or retime frame 0's id/duration, so frame 0 is verified
+	# structurally below as the un-retimed anticipation pose; frames 1-4 and the
+	# committed timeline total are asserted explicitly from disk metadata.
+	assert_false((sheet_frames[0] as Dictionary).has("id"), "frame 0 omits id")
+	assert_false((sheet_frames[0] as Dictionary).has("duration"), "frame 0 omits duration")
+	var timeline: Dictionary = sheet_data["generic"]["timeline"]
+	var timeline_frames: Array = timeline["frames"]
+	assert_eq(timeline_frames.size(), 5)
+	assert_eq(int(timeline_frames[1]["start_ms"]), 0, "timeline frame 1 starts at 0 ms")
+	assert_eq(int(timeline["total_ms"]), 620, "flourish total duration")
+	var expected_recipe_ids: Array[String] = ["crack", "open_overshoot", "settle", "sparkle"]
+	var expected_recipe_ms: Array[int] = [120, 140, 160, 200]
 	for index: int in range(recipe_frames.size()):
 		var frame_id: String = String(recipe_frames[index]["id"])
 		var duration: int = int(recipe_frames[index]["duration"])
-		assert_eq(frame_id, String(expected_ids[index + 1]))
-		assert_eq(duration, expected_ms[index + 1])
+		assert_eq(frame_id, expected_recipe_ids[index])
+		assert_eq(duration, expected_recipe_ms[index])
 		assert_eq(String(sheet_frames[index + 1].get("id", "")), frame_id)
 		assert_eq(int(sheet_frames[index + 1].get("duration", 0)), duration)
-		played_ids.append(frame_id)
-		played_ms.append(duration)
-	assert_eq(played_ids, expected_ids)
-	assert_eq(played_ms, expected_ms)
+		assert_eq(String(timeline_frames[index + 1]["id"]), frame_id)
+		assert_eq(int(timeline_frames[index + 1]["duration_ms"]), duration)
 	var base_img: Image = _load_png(SG_ART_DIR + "sg_flower_base.png")
 	var bloomed_img: Image = _load_png(SG_ART_DIR + "sg_flower_bloomed.png")
 	var anticipation: Image = _frame_region(sheet_png, 32, 32, 0)

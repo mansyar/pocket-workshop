@@ -66,37 +66,46 @@ const EXPECTED_MARGINS: Dictionary = {
 	"ui_slot_disabled": [12, 12, 12, 12],
 }
 
-## Ornament accent family per texture. Empty arrays mark flat disabled states
-## that intentionally carry no corner flourish.
+## Ornament accent families per texture, each checked corner-only. Empty arrays
+## mark flat disabled states that intentionally carry no corner flourish.
 const ORNAMENT_ACCENTS: Dictionary = {
-	"ui_panel_storybook": LEAF_ACCENT,
-	"ui_tray_frame": GOLD_ACCENT,
-	"ui_card_header": LEAF_ACCENT,
-	"ui_seed_note": LEAF_ACCENT,
-	"ui_frame_completion": LEAF_ACCENT,
-	"ui_frame_error": GOLD_ACCENT,
-	"ui_sandbox_frame": GOLD_ACCENT,
-	"ui_btn_primary_normal": LEAF_ACCENT,
-	"ui_btn_primary_hover": LEAF_ACCENT,
-	"ui_btn_primary_pressed": LEAF_ACCENT,
-	"ui_btn_primary_focus": LEAF_ACCENT,
-	"ui_btn_secondary_normal": LEAF_ACCENT,
-	"ui_btn_secondary_hover": LEAF_ACCENT,
-	"ui_btn_secondary_pressed": LEAF_ACCENT,
-	"ui_btn_secondary_focus": GOLD_ACCENT,
-	"ui_btn_grow_normal": LEAF_ACCENT,
-	"ui_btn_grow_hover": LEAF_ACCENT,
-	"ui_btn_grow_pressed": LEAF_ACCENT,
-	"ui_btn_grow_focus": LEAF_ACCENT,
-	"ui_tab_active": LEAF_ACCENT,
-	"ui_tab_inactive": LEAF_ACCENT,
-	"ui_tab_hover": LEAF_ACCENT,
-	"ui_tab_focus": GOLD_ACCENT,
-	"ui_slot_normal": LEAF_ACCENT,
-	"ui_slot_hover": LEAF_ACCENT,
-	"ui_slot_selected": LEAF_ACCENT,
-	"ui_slot_focus": GOLD_ACCENT,
+	"ui_panel_storybook": [LEAF_ACCENT, GOLD_ACCENT],
+	"ui_tray_frame": [GOLD_ACCENT],
+	"ui_card_header": [LEAF_ACCENT],
+	"ui_seed_note": [LEAF_ACCENT],
+	"ui_frame_completion": [LEAF_ACCENT],
+	"ui_frame_error": [GOLD_ACCENT],
+	"ui_sandbox_frame": [GOLD_ACCENT],
+	"ui_btn_primary_normal": [LEAF_ACCENT],
+	"ui_btn_primary_hover": [LEAF_ACCENT],
+	"ui_btn_primary_pressed": [LEAF_ACCENT],
+	"ui_btn_primary_focus": [LEAF_ACCENT],
+	"ui_btn_secondary_normal": [LEAF_ACCENT, GOLD_ACCENT],
+	"ui_btn_secondary_hover": [LEAF_ACCENT],
+	"ui_btn_secondary_pressed": [LEAF_ACCENT],
+	"ui_btn_secondary_focus": [GOLD_ACCENT],
+	"ui_btn_grow_normal": [LEAF_ACCENT],
+	"ui_btn_grow_hover": [LEAF_ACCENT],
+	"ui_btn_grow_pressed": [LEAF_ACCENT],
+	"ui_btn_grow_focus": [LEAF_ACCENT],
+	"ui_tab_active": [LEAF_ACCENT],
+	"ui_tab_inactive": [LEAF_ACCENT],
+	"ui_tab_hover": [LEAF_ACCENT],
+	"ui_tab_focus": [GOLD_ACCENT],
+	"ui_slot_normal": [LEAF_ACCENT],
+	"ui_slot_hover": [LEAF_ACCENT],
+	"ui_slot_selected": [LEAF_ACCENT],
+	"ui_slot_focus": [GOLD_ACCENT],
 }
+
+const DISABLED_TEXTURES: Array[String] = [
+	"ui_btn_primary_disabled",
+	"ui_btn_secondary_disabled",
+	"ui_btn_grow_disabled",
+	"ui_tab_disabled",
+	"ui_slot_disabled",
+]
+const DISABLED_MUTED_PALETTE: Array[int] = [2, 3, 5, 6]
 
 const EXPECTED_DIMENSIONS: Dictionary = {
 	"ui_panel_storybook": Vector2i(48, 48),
@@ -169,8 +178,8 @@ func test_every_ui_9slice_texture_has_uniform_stretch_bands_and_flat_center() ->
 
 func test_ornaments_stay_inside_unstretched_corner_regions() -> void:
 	for texture_name: String in ORNAMENT_ACCENTS.keys():
-		var accent_indices: Array[int] = ORNAMENT_ACCENTS[texture_name]
-		if accent_indices.is_empty():
+		var accent_families: Array = ORNAMENT_ACCENTS[texture_name]
+		if accent_families.is_empty():
 			continue
 		var margins: Array[int] = _margins_for(texture_name)
 		var img: Image = _load_png(UI_ART_DIR + texture_name + ".png")
@@ -186,46 +195,139 @@ func test_ornaments_stay_inside_unstretched_corner_regions() -> void:
 			Rect2i(0, height - mb, ml, mb),
 			Rect2i(width - mr, height - mb, mr, mb),
 		]
-		var corner_pixels: int = 0
-		var outside_pixels: int = 0
-		for y: int in range(height):
-			for x: int in range(width):
-				if not accent_indices.has(_pixel_palette_index(img.get_pixel(x, y))):
+		for family: Array in accent_families:
+			var accent_indices: Array = family
+			var corner_pixels: int = 0
+			var outside_pixels: int = 0
+			for y: int in range(height):
+				for x: int in range(width):
+					if not accent_indices.has(_pixel_palette_index(img.get_pixel(x, y))):
+						continue
+					var in_corner: bool = false
+					for rect: Rect2i in corners:
+						if rect.has_point(Vector2i(x, y)):
+							in_corner = true
+							break
+					if in_corner:
+						corner_pixels += 1
+					else:
+						outside_pixels += 1
+			var label: String = "%s family %s" % [texture_name, str(accent_indices)]
+			assert_eq(outside_pixels, 0, label + " ornament pixels confined to corners")
+			assert_gte(corner_pixels, 4, label + " corner ornaments present")
+
+
+func test_disabled_ui_textures_stay_flat_and_ornament_free() -> void:
+	for texture_name: String in DISABLED_TEXTURES:
+		var img: Image = _load_png(UI_ART_DIR + texture_name + ".png")
+		for y: int in range(img.get_height()):
+			for x: int in range(img.get_width()):
+				var pixel: Color = img.get_pixel(x, y)
+				if pixel.a <= 0.5:
 					continue
-				var in_corner: bool = false
-				for rect: Rect2i in corners:
-					if rect.has_point(Vector2i(x, y)):
-						in_corner = true
-						break
-				if in_corner:
-					corner_pixels += 1
-				else:
-					outside_pixels += 1
-		assert_eq(outside_pixels, 0, "%s ornament pixels confined to corners" % texture_name)
-		assert_gte(corner_pixels, 4, "%s corner ornaments present" % texture_name)
+				assert_true(
+					DISABLED_MUTED_PALETTE.has(_pixel_palette_index(pixel)),
+					"%s (%d,%d) disabled muted palette" % [texture_name, x, y]
+				)
+		assert_eq(_count_family(img, LEAF_FAMILY), 0, texture_name + " no leaf ornaments")
+		assert_eq(_count_family(img, GOLD_FAMILY), 0, texture_name + " no gold ornaments")
+		var margins: Array[int] = _margins_for(texture_name)
+		var width: int = img.get_width()
+		var height: int = img.get_height()
+		var ml: int = margins[0]
+		var mt: int = margins[1]
+		var mr: int = margins[2]
+		var mb: int = margins[3]
+		var bounds: Dictionary = _body_bounds(img)
+		var min_x: int = int(bounds["min_x"])
+		var min_y: int = int(bounds["min_y"])
+		var max_x: int = int(bounds["max_x"])
+		var max_y: int = int(bounds["max_y"])
+		var center_color: int = img.get_pixel(ml, mt).to_rgba32()
+		# Interior corner regions stay flat outside the border/shadow; Grow's
+		# top-left corner is the only intentional baked medallion footprint.
+		var interior_rects: Array[Rect2i] = [
+			Rect2i(min_x + 3, min_y + 3, ml - min_x - 3, mt - min_y - 3),
+			Rect2i(
+				max(width - mr, min_x + 3),
+				min_y + 3,
+				max_x - 2 - max(width - mr, min_x + 3),
+				mt - min_y - 3
+			),
+			Rect2i(
+				min_x + 3,
+				max(height - mb, min_y + 3),
+				ml - min_x - 3,
+				max_y - 2 - max(height - mb, min_y + 3)
+			),
+			Rect2i(
+				max(width - mr, min_x + 3),
+				max(height - mb, min_y + 3),
+				max_x - 2 - max(width - mr, min_x + 3),
+				max_y - 2 - max(height - mb, min_y + 3)
+			),
+		]
+		for index: int in range(interior_rects.size()):
+			if texture_name == "ui_btn_grow_disabled" and index == 0:
+				continue
+			var rect: Rect2i = interior_rects[index]
+			for y: int in range(rect.position.y, rect.end.y):
+				for x: int in range(rect.position.x, rect.end.x):
+					assert_eq(
+						img.get_pixel(x, y).to_rgba32(),
+						center_color,
+						"%s flat disabled corner %d (%d,%d)" % [texture_name, index, x, y]
+					)
 
 
 func test_ui_textures_use_soft_storybook_rounded_corners() -> void:
 	for texture_name: String in _in_scope_names():
 		var img: Image = _load_png(UI_ART_DIR + texture_name + ".png")
-		var bounds: Dictionary = _opaque_bounds(img)
+		var bounds: Dictionary = _body_bounds(img)
 		var min_x: int = int(bounds["min_x"])
 		var min_y: int = int(bounds["min_y"])
+		var max_x: int = int(bounds["max_x"])
+		var max_y: int = int(bounds["max_y"])
 		var label: String = texture_name
 		for offset: int in range(SOFT_CORNER_OFFSETS.size()):
+			var expected: int = SOFT_CORNER_OFFSETS[offset]
 			var row: int = min_y + offset
-			var first_x: int = _first_opaque_x(img, row, min_x)
+			var first_x: int = _first_body_x(img, row, min_x, max_x)
 			assert_eq(
-				first_x - min_x,
-				SOFT_CORNER_OFFSETS[offset],
-				"%s top-left row %d soft corner inset" % [label, offset]
+				first_x - min_x, expected, "%s top-left row %d soft corner inset" % [label, offset]
 			)
 			var col: int = min_x + offset
-			var first_y: int = _first_opaque_y(img, col, min_y)
+			var first_y: int = _first_body_y(img, col, min_y, max_y)
 			assert_eq(
-				first_y - min_y,
-				SOFT_CORNER_OFFSETS[offset],
-				"%s top-left col %d soft corner inset" % [label, offset]
+				first_y - min_y, expected, "%s top-left col %d soft corner inset" % [label, offset]
+			)
+			var last_x: int = _last_body_x(img, row, min_x, max_x)
+			assert_eq(
+				max_x - last_x, expected, "%s top-right row %d soft corner inset" % [label, offset]
+			)
+			var tr_x: int = max_x - offset
+			var top_y: int = _first_body_y(img, tr_x, min_y, max_y)
+			assert_eq(
+				top_y - min_y, expected, "%s top-right col %d soft corner inset" % [label, offset]
+			)
+			var bottom_row: int = max_y - offset
+			var left_x: int = _first_body_x(img, bottom_row, min_x, max_x)
+			assert_eq(
+				left_x - min_x,
+				expected,
+				"%s bottom-left row %d soft corner inset" % [label, offset]
+			)
+			var bl_y: int = _last_body_y(img, col, min_y, max_y)
+			assert_eq(
+				max_y - bl_y, expected, "%s bottom-left col %d soft corner inset" % [label, offset]
+			)
+			var br_x: int = _last_body_x(img, bottom_row, min_x, max_x)
+			assert_eq(
+				max_x - br_x, expected, "%s bottom-right row %d soft corner inset" % [label, offset]
+			)
+			var br_y: int = _last_body_y(img, tr_x, min_y, max_y)
+			assert_eq(
+				max_y - br_y, expected, "%s bottom-right col %d soft corner inset" % [label, offset]
 			)
 
 
@@ -436,28 +538,58 @@ func _assert_column_uniform_vertical(
 		assert_eq(img.get_pixel(x, y).to_rgba32(), expected, "%s y=%d" % [label, y])
 
 
-func _opaque_bounds(img: Image) -> Dictionary:
+func _body_bounds(img: Image) -> Dictionary:
 	var min_x: int = img.get_width()
 	var min_y: int = img.get_height()
+	var max_x: int = -1
+	var max_y: int = -1
 	for y: int in range(img.get_height()):
 		for x: int in range(img.get_width()):
-			if img.get_pixel(x, y).a > 0.5:
+			if _body_pixel(img, x, y):
 				min_x = mini(min_x, x)
 				min_y = mini(min_y, y)
-	return {"min_x": min_x, "min_y": min_y}
+				max_x = maxi(max_x, x)
+				max_y = maxi(max_y, y)
+	return {"min_x": min_x, "min_y": min_y, "max_x": max_x, "max_y": max_y}
 
 
-func _first_opaque_x(img: Image, y: int, start_x: int) -> int:
+## Excludes the 2px right/bottom drop shadow (BARK on enabled, SOIL on disabled)
+## so the rounded silhouette is measured on the body outline.
+func _body_pixel(img: Image, x: int, y: int) -> bool:
+	if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height():
+		return false
+	var pixel: Color = img.get_pixel(x, y)
+	if pixel.a <= 0.5:
+		return false
+	var hex: String = "#" + pixel.to_html(false)
+	return hex != "#" + Palette.BARK.to_html(false) and hex != "#" + Palette.SOIL.to_html(false)
+
+
+func _first_body_x(img: Image, y: int, start_x: int, end_x: int) -> int:
 	var x: int = start_x
-	while x < img.get_width() and img.get_pixel(x, y).a <= 0.5:
+	while x <= end_x and not _body_pixel(img, x, y):
 		x += 1
 	return x
 
 
-func _first_opaque_y(img: Image, x: int, start_y: int) -> int:
+func _last_body_x(img: Image, y: int, start_x: int, end_x: int) -> int:
+	var x: int = end_x
+	while x >= start_x and not _body_pixel(img, x, y):
+		x -= 1
+	return x
+
+
+func _first_body_y(img: Image, x: int, start_y: int, end_y: int) -> int:
 	var y: int = start_y
-	while y < img.get_height() and img.get_pixel(x, y).a <= 0.5:
+	while y <= end_y and not _body_pixel(img, x, y):
 		y += 1
+	return y
+
+
+func _last_body_y(img: Image, x: int, start_y: int, end_y: int) -> int:
+	var y: int = end_y
+	while y >= start_y and not _body_pixel(img, x, y):
+		y -= 1
 	return y
 
 
