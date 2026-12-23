@@ -63,3 +63,14 @@
 - [x] **P3.T2: Rework all in-scope UI 9-slice recipes to soft storybook corners with uniform stretch bands, render PNGs, and inspect stretched seam examples** - covers: FR-5, FR-7, FR-9, AC-5, AC-7, AC-9
 - [x] **P3.T3: Align `storybook_theme.tres` `texture_margin_*` values (including 12px `ui_panel_storybook` margins), update theme/9-slice contracts, and keep all other theme properties unchanged** - covers: FR-6, FR-8, AC-6, AC-8
 - [x] **P3.T4: Update `CHANGELOG.md`/`CREDITS.md` if affected and record final visual evidence plus scope/diff audit for the complete track** - covers: FR-9, NFR-5, NFR-6, AC-9, AC-10
+
+## Phase R1: Review Fixes
+
+- **Goal:** Resolve review findings F1–F5 (document all Phase 1/2/3 changes in `CHANGELOG.md`; replace the tautological bloom frame-0 assertion with explicit committed `px 1.4` metadata assertions; remove the stray disabled-Grow corner mark and re-render; strengthen 9-slice contracts to check all four soft corners and multiple ornament accent families).
+- **Depends on:** Phase 3
+- **Covers:** F1, F2, F3, F4, F5
+- **Touches:** `CHANGELOG.md`, `tests/test_sg_art_contract.gd`, `art/recipes/ui/ui_btn_grow_disabled.px.json`, `assets/art/ui/ui_btn_grow_disabled.png`, `tests/test_sg_ui_9slice_contract.gd`, `conductor/tracks/20261222-signal-garden-pixel-art-rework/verification/phase-R1.md`
+- **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
+- **Status:** pending
+
+- [ ] **R1.T1: Resolve review findings F1–F5** - covers: F1, F2, F3, F4, F5
