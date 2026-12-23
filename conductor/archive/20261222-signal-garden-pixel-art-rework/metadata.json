@@ -2,11 +2,11 @@
   "id": "20261222-signal-garden-pixel-art-rework",
   "title": "Rework Signal Garden pixel-art recipes for readability, seam-free 9-slices, and animation",
   "type": "bug",
-  "status": "in_progress",
+  "status": "complete",
   "priority": "high",
   "depends_on": [],
   "created_at": "2026-12-23T00:00:34+11:00",
-  "updated_at": "2026-12-23T11:39:00+11:00",
+  "updated_at": "2026-12-23T12:30:00+11:00",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "fix/20261222-signal-garden-pixel-art-rework",
@@ -22,10 +22,10 @@
   "review_verdict": "PASS",
   "review_rounds": 2,
   "doc_sync": "none",
-  "pr_url": null,
+  "pr_url": "https://github.com/mansyar/pocket-workshop/pull/9",
   "reverted_at": null,
   "revert_commit": null,
   "revert_pr_url": null,
-  "archived_at": null,
-  "archive_path": null
+  "archived_at": "2026-12-23T12:30:00+11:00",
+  "archive_path": "conductor/archive/20261222-signal-garden-pixel-art-rework"
 }

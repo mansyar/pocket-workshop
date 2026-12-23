@@ -8,5 +8,5 @@
 - [x] **Track: Add seeded free-play Sandbox gardens with profile persistence** - [20261222-signal-garden-seeded-sandbox](./archive/20261222-signal-garden-seeded-sandbox/index.md) - feature - high
 - [x] **Track: Apply the final garden presentation and synthesized audio kit** - [20261222-signal-garden-audio-presentation](./archive/20261222-signal-garden-audio-presentation/index.md) - feature - high
 - [x] **Track: Stabilize the MVP with cross-platform QA, playtest fixes, and the v0.1.0 release** - [20261222-signal-garden-mvp-release](./archive/20261222-signal-garden-mvp-release/index.md) - chore - high
-- [~] **Track: Rework Signal Garden pixel-art recipes for readability, seam-free 9-slices, and animation** — [20261222-signal-garden-pixel-art-rework](./tracks/20261222-signal-garden-pixel-art-rework/index.md) — bug — high
+- [x] **Track: Rework Signal Garden pixel-art recipes for readability, seam-free 9-slices, and animation** — [20261222-signal-garden-pixel-art-rework](./archive/20261222-signal-garden-pixel-art-rework/index.md) — bug — high
 
