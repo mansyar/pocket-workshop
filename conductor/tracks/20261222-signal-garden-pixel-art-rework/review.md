@@ -145,7 +145,7 @@ All three phases in `plan.md` plus `Phase R1: Review Fixes` are marked verified 
 
 ## Doc sync
 
-`pending` — post-review documentation sync will run after review fixes.
+`none` — review fixes changed `CHANGELOG.md` directly in R1; post-review sync confirmed no additional spec, tech-stack, product, or product-guideline changes were required.
 
 ## History
 
