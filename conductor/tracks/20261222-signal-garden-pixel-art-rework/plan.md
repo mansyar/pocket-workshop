@@ -71,6 +71,9 @@
 - **Covers:** F1, F2, F3, F4, F5
 - **Touches:** `CHANGELOG.md`, `tests/test_sg_art_contract.gd`, `art/recipes/ui/ui_btn_grow_disabled.px.json`, `assets/art/ui/ui_btn_grow_disabled.png`, `tests/test_sg_ui_9slice_contract.gd`, `conductor/tracks/20261222-signal-garden-pixel-art-rework/verification/phase-R1.md`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** b3571ae
+- **Evidence:** conductor/tracks/20261222-signal-garden-pixel-art-rework/verification/phase-R1.md
 
-- [ ] **R1.T1: Resolve review findings F1–F5** - covers: F1, F2, F3, F4, F5
+- [x] **R1.T1: Resolve review findings F1–F5** - covers: F1, F2, F3, F4, F5
