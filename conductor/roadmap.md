@@ -1,6 +1,6 @@
 # Conductor Roadmap
 
-<!-- next-rm-id: 16 -->
+<!-- next-rm-id: 17 -->
 
 > Planned and future work. The roadmap stores **intent** — ordering, priority,
 > and dependencies — not live state. `conductor-status` joins every entry whose
@@ -26,6 +26,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | RM-12 | Standardize the 24x24 icon family and refresh the wordmark, app icon, and boot splash | feature | high | RM-9 | — | user |
 | RM-13 | Replace random postcard sticker scatter with deterministic storybook vignette compositions | feature | medium | RM-10 | — | user |
+| RM-16 | Honor per-frame bloom flourish durations in Signal Garden runtime playback | bug | medium | 20261222-signal-garden-pixel-art-rework | — | review:20261222-signal-garden-pixel-art-rework |
 | RM-14 | Validate the redesigned art, UI, and audio with automated gates, human listening, and playtest | chore | medium | RM-10, RM-11, RM-12, RM-13 | — | user |
 
 ## Later
