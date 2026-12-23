@@ -6,7 +6,7 @@
     "filter": false,
     "centered": false,
     "offset": [
-      -1,
+      -2,
       0
     ],
     "anchors": {
@@ -22,13 +22,13 @@
       "height": 32
     },
     "trim": {
-      "x": 1,
+      "x": 2,
       "y": 0,
-      "w": 30,
+      "w": 28,
       "h": 32
     },
     "origin": {
-      "x": -1,
+      "x": -2,
       "y": 0
     },
     "alpha_mode": "binary",
@@ -240,7 +240,7 @@
         ]
       }
     ],
-    "recipe_hash": "sha256:5119219c3fba6bdc31607ae5ff4cc4eafce5ba457d71752435744113a1a297f8",
+    "recipe_hash": "sha256:5fcb3a5306e4f5529486e4c665c2330f18149c364c5f51ebabc6f2ff77b86430",
     "timeline": {
       "frames": [
         {

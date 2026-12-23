@@ -6,6 +6,39 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [0.1.0] - 2026-12-22
 
+### Changed
+
+#### RM-9 - 2026-12-23: Signal Garden pixel-art readability, bloom animation, and 9-slice rework
+
+- **Phase 1 gameplay readability and bloom animation:** `px` recipes and renders
+  for `sg_source_light`, `sg_tile_gate`, `sg_tile_filter`, and the flower set
+  (`sg_flower_base`, `sg_flower_accumulated`, `sg_flower_bloomed`) sharpen
+  board state readability while staying palette-only and binary-alpha; the
+  bud-anticipation `sg_flower_bloom_flourish` sheet adds a 5-frame sequence
+  with `[120, 120, 140, 160, 200]` ms recipe timing (`crack` 120,
+  `open_overshoot` 140, `settle` 160, `sparkle` 200 ms on frames 1-4; `px 1.4`
+  cannot set frame 0 `id`/`duration`, while `timeline.total_ms` is `620` ms).
+- **Phase 2 remaining tiles, VFX, and markers:** `px` recipes and renders for
+  the remaining tile set (`sg_tile_straight`, `sg_tile_elbow`,
+  `sg_tile_splitter`, `sg_tile_bridge`, `sg_tile_delay`, `sg_tile_valve`) and
+  VFX/markers (`sg_pulse_light`, `sg_bloom_glow`, `sg_blocked_puff`,
+  `sg_locked_marker`, `sg_blocked_cell`) complete the readability pass.
+- **Phase 3 seam-free UI 9-slice surfaces:** all 32 Storybook Garden UI 9-slice
+  textures (`ui_panel_storybook`, tray, card header, seed note, completion,
+  error, sandbox frame, primary/secondary/grow buttons, tabs, and slots) were
+  re-rendered from their `px` recipes with soft 5px storybook rounded corners,
+  corner-confined leaf/gold vine or flower ornaments, uniform horizontal and
+  vertical stretch bands, flat single-color centers, and binary-alpha
+  palette-only output; the baked Grow medallion, state counts, and minimum
+  44x44 sizes are preserved.
+- **Theme and contract alignment:** `common/ui/storybook_theme.tres` now uses
+  `12px` 9-slice margins for every `ui_panel_storybook` stylebox (Panel,
+  PanelContainer, StorybookPanel, TabContainer panel, TooltipPanel) and keeps
+  all other theme styles, colors, fonts, and content margins unchanged; new
+  `tests/test_sg_ui_9slice_contract.gd` and updated theme/art contracts guard
+  stretch uniformity, corner-only ornaments, state counts/sizes, and palette
+  determinism.
+
 ### Added
 
 #### RM-8 — 2026-12-22: MVP thin shell contracts, QA sweep, and v0.1.0 release automation

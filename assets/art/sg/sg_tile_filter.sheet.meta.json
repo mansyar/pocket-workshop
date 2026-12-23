@@ -6,7 +6,7 @@
     "filter": false,
     "centered": false,
     "offset": [
-      -1,
+      -2,
       0
     ],
     "anchors": {
@@ -22,13 +22,13 @@
       "height": 32
     },
     "trim": {
-      "x": 1,
+      "x": 2,
       "y": 0,
-      "w": 30,
+      "w": 28,
       "h": 32
     },
     "origin": {
-      "x": -1,
+      "x": -2,
       "y": 0
     },
     "alpha_mode": "binary",
@@ -240,7 +240,7 @@
         ]
       }
     ],
-    "recipe_hash": "sha256:ddf92ed8e1dbfb0ce70328890222d83d2f21be9bbaa0bdb0ad2cb94ffd3d998a",
+    "recipe_hash": "sha256:97f94e5b37ae1427970598ed823ffdedd1bdb3a21fe6c5fed281cb3f4725e3ac",
     "sheet": [
       {
         "index": 0,
@@ -249,13 +249,13 @@
         "width": 32,
         "height": 32,
         "trim": {
-          "x": 1,
+          "x": 2,
           "y": 0,
-          "w": 30,
+          "w": 28,
           "h": 32
         },
         "origin": {
-          "x": -1,
+          "x": -2,
           "y": 0
         }
       },
@@ -266,13 +266,13 @@
         "width": 32,
         "height": 32,
         "trim": {
-          "x": 1,
+          "x": 2,
           "y": 0,
-          "w": 30,
+          "w": 28,
           "h": 32
         },
         "origin": {
-          "x": -1,
+          "x": -2,
           "y": 0
         },
         "id": "light",

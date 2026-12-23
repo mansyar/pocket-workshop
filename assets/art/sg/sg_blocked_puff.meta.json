@@ -6,8 +6,8 @@
     "filter": false,
     "centered": false,
     "offset": [
-      -5,
-      -5
+      -8,
+      -10
     ],
     "anchors": {
       "pivot": [
@@ -22,14 +22,14 @@
       "height": 32
     },
     "trim": {
-      "x": 5,
-      "y": 5,
-      "w": 22,
-      "h": 18
+      "x": 8,
+      "y": 10,
+      "w": 16,
+      "h": 13
     },
     "origin": {
-      "x": -5,
-      "y": -5
+      "x": -8,
+      "y": -10
     },
     "alpha_mode": "binary",
     "anchors": {
@@ -240,7 +240,7 @@
         ]
       }
     ],
-    "recipe_hash": "sha256:2e9c381000c2fd5ba89f2b7e6a5a9b74e623610c48c5f144541c570b859966fc",
+    "recipe_hash": "sha256:a042a7d09b19735931d9daa75e2940a403d50d7823fb212b9b577e3172fa9922",
     "timeline": {
       "frames": [
         {
