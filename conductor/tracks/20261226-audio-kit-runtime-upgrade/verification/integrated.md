@@ -24,3 +24,9 @@
 
 - **Audio listening and feel** (`conductor/workflow.md`, `docs/RELEASE.md`): subjective human listening on desktop speakers, closed-back headphones, and Android phone speakers remains **pending** and is not claimed as completed by automated checks.
 - Other release signoffs (external 5-tester playtest, physical Android QA, release signing, release-owner tag approval) remain pending.
+
+## Post-Review Fix Verification (Round 1)
+
+- Resolved `F1`–`F6` via fast-path review fix (test assertions, dead-code removal, decoded OGG peak/DC assertions, comment clarity, doc line-number nit).
+- Verified: `python tools/audio/synth_audio.py --verify` (exit `0`), `gd-tools check --skip-test` (exit `0`), `gd-tools test tests/test_sg_play_scene.gd tests/test_audio_director.gd tests/test_audio_kit.gd` (`74/74` passed, exit `0`), `C:\Godot\godot_console.exe --headless --path . --import` (exit `0`).
+- Zero audio assets or runtime logic changed after `f5528d7`; Windows/Android build artifacts from this integrated verification remain valid (and GitHub Actions will run full `checks`, `windows-export`, and `android-export` on the PR).
