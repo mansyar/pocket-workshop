@@ -14,18 +14,22 @@
 - **Covers:** FR-1, FR-2, FR-3, FR-4, NFR-1, NFR-2, AC-1, AC-2, AC-3, AC-4, AC-5
 - **Touches:** `tools/audio/synth_audio.py`, `assets/audio/sfx/*.wav`, `assets/audio/sfx/*.wav.import`, `assets/audio/ambient/garden_ambience.ogg`, `assets/audio/ambient/garden_ambience.ogg.import`, `tests/test_audio_kit.gd`
 - **Verification:** `python tools/audio/synth_audio.py --verify && gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Add shared DSP primitives and `--verify` harness to `tools/audio/synth_audio.py`** — covers: FR-1, FR-4
-  - [ ] **P1.T1.1: Implement `_dc_block`, `_modal_hit`, `_soft_saturate`, `_mini_room`, and `_master_cue` (Active RMS targeting + soft-knee peak ceiling `<= -1.5 dBFS`)**
-  - [ ] **P1.T1.2: Implement `--verify` checking WAV headers, DC offset `< 1e-4`, loudness ordering, `>= 50%` energy in `300–3500 Hz` (`place`, `invalid`, `valve_toggle`, `rotate`), `pulse_hum` zero-phase start (`|x[0]| <= 0.002`) & seam, and decoded `garden_ambience.ogg` seam step `<= 2.0×` RMS step with no `> 4 kHz` spike**
-- [ ] **P1.T2: Upgrade synthesis recipes for all 8 WAV cues and 24 s `garden_ambience.ogg`** — covers: FR-2, FR-3, NFR-2
-  - [ ] **P1.T2.1: Rewrite `synth_place`, `synth_rotate`, `synth_invalid`, `synth_valve_toggle`, `synth_pulse_hum` (2.0 s zero-phase open fifth + brook pulse), `synth_bloom`, `synth_card_complete`, and `synth_ui_click` per `docs/ART_SOUND_EVALUATION.md` §8.2**
-  - [ ] **P1.T2.2: Rewrite `synth_ambient` (24.0 s zero-phase Cmaj9 + crossfaded breeze away from seam + sparse glints) and encode with `-q:a 5 -fflags +bitexact`**
-  - [ ] **P1.T2.3: Run `python tools/audio/synth_audio.py` twice and record byte-identical SHA-256 hashes across all 8 WAVs plus `--verify` metrics table**
-- [ ] **P1.T3: Update `tests/test_audio_kit.gd` and reimport audio assets** — covers: FR-2, FR-3, NFR-1
-  - [ ] **P1.T3.1: Add assertions for `pulse_hum.wav` ~2.0 s duration + zero-phase start (`|x[0]| <= 0.002`) and `garden_ambience.ogg` ~24.0 s duration (while keeping existing 12–30 s contract intact)**
-  - [ ] **P1.T3.2: Run `godot --headless --path . --import` and confirm `pulse_hum.wav.import` / `garden_ambience.ogg.import` remain clean forward/loop imports**
+- [x] **P1.T1: Add shared DSP primitives and `--verify` harness to `tools/audio/synth_audio.py`** — covers: FR-1, FR-4
+  - [x] **P1.T1.1: Implement `_dc_block`, `_modal_hit`, `_soft_saturate`, `_mini_room`, and `_master_cue` (Active RMS targeting + soft-knee peak ceiling `<= -1.5 dBFS`)**
+  - [x] **P1.T1.2: Implement `--verify` checking WAV headers, DC offset `< 1e-4`, loudness ordering, `>= 50%` energy in `300–3500 Hz` (`place`, `invalid`, `valve_toggle`, `rotate`), `pulse_hum` zero-phase start (`|x[0]| <= 0.002`) & seam, and decoded `garden_ambience.ogg` seam step `<= 2.0×` RMS step with no `> 4 kHz` spike**
+- [x] **P1.T2: Upgrade synthesis recipes for all 8 WAV cues and 24 s `garden_ambience.ogg`** — covers: FR-2, FR-3, NFR-2
+  - [x] **P1.T2.1: Rewrite `synth_place`, `synth_rotate`, `synth_invalid`, `synth_valve_toggle`, `synth_pulse_hum` (2.0 s zero-phase open fifth + brook pulse), `synth_bloom`, `synth_card_complete`, and `synth_ui_click` per `docs/ART_SOUND_EVALUATION.md` §8.2**
+  - [x] **P1.T2.2: Rewrite `synth_ambient` (24.0 s zero-phase Cmaj9 + crossfaded breeze away from seam + sparse glints) and encode with `-q:a 5 -fflags +bitexact`**
+  - [x] **P1.T2.3: Run `python tools/audio/synth_audio.py` twice and record byte-identical SHA-256 hashes across all 8 WAVs plus `--verify` metrics table**
+- [x] **P1.T3: Update `tests/test_audio_kit.gd` and reimport audio assets** — covers: FR-2, FR-3, NFR-1
+  - [x] **P1.T3.1: Add assertions for `pulse_hum.wav` ~2.0 s duration + zero-phase start (`|x[0]| <= 0.002`) and `garden_ambience.ogg` ~24.0 s duration (while keeping existing 12–30 s contract intact)**
+  - [x] **P1.T3.2: Run `godot --headless --path . --import` and confirm `pulse_hum.wav.import` / `garden_ambience.ogg.import` remain clean forward/loop imports**
+
+**Result:** verified
+**Checkpoint:** e56e9d2
+**Evidence:** conductor/tracks/20261226-audio-kit-runtime-upgrade/verification/phase-1.md
 
 ## Phase 2: AudioDirector Fade & Overrides, UI Double-Fire Fix & Tile-Remove Cue
 
