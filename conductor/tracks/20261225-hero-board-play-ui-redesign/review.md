@@ -3,9 +3,9 @@
 - **Track:** `20261225-hero-board-play-ui-redesign`
 - **Type:** `feature`
 - **Branch:** `feat/20261225-hero-board-play-ui-redesign`
-- **Range:** `afe055a3ed7d4ad4887994543077be22f86bb397..f671d18bd92db9435f8986e2c254bfa03ac9b953`
-- **Date:** `2026-12-25T21:57:43+11:00`
-- **Verdict:** `BLOCK`
+- **Range:** `afe055a3ed7d4ad4887994543077be22f86bb397..f1c840fe8daf2c2f9c6af6eb200df558b7edc5d4`
+- **Date:** `2026-12-26T08:05:38+11:00`
+- **Verdict:** `PASS`
 
 ## Summary
 
@@ -27,17 +27,17 @@ Independent read-only review by `antigravity:gemini-helium` found **0 Critical, 
 
 | ID | Implemented by | Verified by | Status |
 | --- | --- | --- | --- |
-| FR-1 / AC-1 | P1.T2, P1.T3 | `test_sg_theme_contract.gd`; screenshots (`"flat"` clipped by `H2`) | partial |
-| FR-2 / AC-2 | P3.T1, P3.T3 | `test_sg_play_scene.gd`; screenshots (`M1`, `M2`, `H3`) | partial |
+| FR-1 / AC-1 | P1.T2, P1.T3, R1.T1 | `test_sg_theme_contract.gd`; `02_cards_starter_2x.png`, `05_sandbox.png`, `09_seed_note.png` (`"flat"`, `"flower"`, `"filter"` clean) | covered |
+| FR-2 / AC-2 | P3.T1, P3.T3, R1.T1 | `test_sg_play_scene.gd`; `01_cards_7x7.png`, `05_sandbox.png` (`StatusRow` aligned, constraints visible) | covered |
 | FR-3 / AC-3 | P2.T1, P2.T2 | `test_sg_board_view.gd`; `01_cards_7x7.png`, `02_cards_starter_2x.png`, `09_seed_note.png` | covered |
 | FR-4 / AC-4 | P1.T1, P1.T3 | `test_sg_ui_9slice_contract.gd`; `ui_chrome_sheet.png` | covered |
 | FR-5 / AC-5 | P2.T2, P3.T1, P4.T1, P4.T2 | `test_sg_play_scene.gd`, `test_garden_shed_page.gd`, `test_sg_postcards_page.gd` | covered |
-| FR-6 / AC-6 | P3.T1, P3.T3 | `01..11` captures show `"Sandbo"` clip (`H4`) and goal truncation (`M1`) | missing |
-| FR-7 / AC-7 | P4.T1, P4.T3 | `test_garden_shed_page.gd`; `06_garden_shed.png`, `07_garden_shed_reset_confirm.png` | covered |
+| FR-6 / AC-6 | P3.T1, P3.T3, R1.T1, R1.T2 | `test_sg_play_scene.gd`; `"Cards"`/`"Sandbox"` unclipped, all 20 goals + 4 notes fit | covered |
+| FR-7 / AC-7 | P4.T1, P4.T3 | `test_garden_shed_page.gd`; `06_garden_shed.png`, `07_garden_shed_reset_confirm.png`, `12_pseudo_l10n.png` | covered |
 | FR-8 / AC-8 | P4.T2, P4.T3 | `test_sg_postcards_page.gd`; `08_postcards.png` | covered |
 | FR-9 / AC-9 | P3.T2, P3.T3 | `play_scene_focus.gd`; `test_sg_play_scene.gd` | covered |
-| FR-10 / AC-10 | P3.T2, P3.T3 | `09_seed_note.png` truncated (`H2`), `10_error_queue.png` blank (`H1`) | missing |
-| FR-11 / AC-11 | P2.T1, P2.T3 | `test_sg_board_view.gd`, `test_sg_art_contract.gd` (visual mid-flourish gap in `M3`) | covered |
+| FR-10 / AC-10 | P3.T2, P3.T3, R1.T1 | `09_seed_note.png` (all 20 hints fit), `10_error_queue.png` (`2/2` lines) | covered |
+| FR-11 / AC-11 | P2.T1, P2.T3, R1.T3 | `test_sg_board_view.gd`, `test_sg_art_contract.gd`, `03_playback_flourish.png` | covered |
 | FR-12 / AC-12 | P1.T2, P1.T3 | `test_sg_ui_9slice_contract.gd`; live `GrowButton` captures clean | covered |
 | NFR-1..NFR-5 / AC-13 | P1–P4 | `verification/integrated.md`; zero out-of-scope edits | covered |
 
@@ -115,6 +115,25 @@ Independent read-only review by `antigravity:gemini-helium` found **0 Critical, 
 - **L4 — Inconsistent overlay dimmer opacity across pages (`games/signal_garden/ui/postcards_page.gd:144`, `play_scene_builder.gd`):** Align `PostcardsPage` (`0.55`) and `SeedDim`/`ErrorDim` (`0.45`) to `0.65`–`0.7` to match Garden Shed (`0.7`).
 - **L5 — Strengthen live-layout label assertions in `tests/test_sg_play_scene.gd`:** Assert `SandboxTab` text fit, `ConstraintKeepLabel.size.x > 0`, `GoalLabel` fit across shipped cards/seeds, `HintTextLabel` full line visibility, `ErrorDetailLabel` height/line visibility, and `StatusRow` horizontal alignment.
 
+## Round 2 Delta Re-Review
+
+Independent delta re-review by a fresh `antigravity:gemini-helium` reviewer audited `f671d18..f1c840f` (code commit `1ad5da7`, 6 Phase R1 `Touches` files). Verdict: **PASS** — 0 Critical, 0 High, 0 Medium, 0 Low, no new findings.
+
+| ID | Status | Round 2 Evidence |
+| --- | --- | --- |
+| H1 | fixed | `ErrorDetailLabel` (`custom_minimum_size = Vector2(340, 40)`, `line_spacing = 0`, no `clip_text`); `10_error_queue.png` shows 2/2 lines |
+| H2 | fixed | `SeedCloseButton` moved into `SeedHeaderRow`, `HintTextLabel` expanded; `09_seed_note.png` shows full hint including `"flat"`; all 20 hints tested |
+| H3 | fixed | `clip_text`/`OVERRUN_TRIM_ELLIPSIS` removed from constraint labels; Card 20 shows `"Sleepy stays closed"`, Card 14 shows `"Up to 4 tiles"` |
+| H4 | fixed | `CardsTab`/`SandboxTab` `82/102` min width (stretch `0.85/1.15`); `"Cards"` and `"Sandbox"` unclipped across all captures |
+| M1 | fixed | `HeaderPanel` `288×76` (`12 px` side margins), `GoalLabel` `line_spacing = 0`, `TrayPanel` `288×104`; all 20 goals + 4 notes fit |
+| M2 | fixed | `StatusRow` aligned to `Vector2(8, 308)`, `Vector2(296, 20)` matching `BoardView` inset |
+| M3 | fixed | All 9 fresh `640×360` PNGs under `.conductor/evidence/phase-R1/` visually verified (`03_playback_flourish.png` frame-2 petals vs `04_completion_banner.png` settled bloom; `11_reduced_motion_labels.png` live badges) |
+| L1 | fixed | `runtime_unwired` renamed `standalone_9slice` in `test_sg_ui_9slice_contract.gd` |
+| L2 | fixed | `OVERRUN_TRIM_ELLIPSIS` + tooltip added on `DisplayHint`; verified in `12_pseudo_l10n.png` |
+| L3 | accepted | Accepted Phase 2 deviation (`1:2` `16×16` lock marker on `1×` boards) left untouched |
+| L4 | fixed | `PostcardsPage`, `SeedDim`, and `ErrorDim` aligned to `0.7` opacity matching Garden Shed |
+| L5 | fixed | `test_r1_live_layout_labels_tabs_constraints_and_overlays` added in `test_sg_play_scene.gd` |
+
 ## Overrides
 
 - none
@@ -133,10 +152,11 @@ All 4 phases (`46/46` tasks) are marked verified with checkpoints (`cd7ea78`, `3
 
 ## Doc sync
 
-`pending`
+`none` — `tech-stack.md` was already synchronized at `f671d18`; Phase R1 only resolved layout regressions inside existing documented contracts.
 
 ## History
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | BLOCK | 0 | 4 | 3 | 5 | 0 |
+| 2 | PASS | 0 | 0 | 0 | 0 | 11 |
