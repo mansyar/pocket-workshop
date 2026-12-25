@@ -88,19 +88,23 @@
 - **Covers:** FR-5, FR-7, FR-8, NFR-3, NFR-4, NFR-5, AC-5, AC-7, AC-8, AC-13
 - **Touches:** `games/signal_garden/ui/garden_shed_*.gd`, `games/signal_garden/ui/postcards_page*.gd`, `common/i18n/sg_strings.*`, `tests/test_garden_shed_page.gd`, `tests/test_sg_postcards_page.gd`, `tests/test_mvp_qa_sweep.gd`, `CHANGELOG.md`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P4.T1: Upgrade Garden Shed layout, custom controls, and ergonomics** — covers: FR-5, FR-7, NFR-3, AC-5, AC-7
-  - [ ] **P4.T1.1: Align audio slider labels (`116 px` min width, `clip_text` + tooltip)** and widen `SgShedToggle.STATE_WIDTH` to `96 px` with `8 px` gap + `clip_text`
-  - [ ] **P4.T1.2: Replace raw `draw_rect` rendering in `SgShedSlider` and `SgShedToggle`** with the new `px` textures, mouse-hover states, and non-color `✓`/`○` toggle indicator
-  - [ ] **P4.T1.3: Free `KEY_UP`/`KEY_DOWN` in `SgShedSlider._handle_key`**, add the keyboard shortcuts legend (`Space`, `Ctrl+Z`, `H`, `Esc`, `F11`/`Alt+Enter`) using externalized keys in `common/i18n/sg_strings.csv`, declutter header row, raise dimmer opacity to `>= 0.65`, and style `ResetConfirmButton` as `DestructiveButton`
-- [ ] **P4.T2: Upgrade Postcards scrapbook chrome** — covers: FR-5, FR-8, NFR-3, AC-5, AC-8
-  - [ ] **P4.T2.1: Hide `PostcardsErrorQueueRow` when error count is `0`** (reclaiming 52 px so 3 full postcards fit cleanly) and ensure focus updates when errors appear
-  - [ ] **P4.T2.2: Replace wireframe `EntryRow` and anti-aliased `draw_arc` `LockedStamp`** with `ui_postcard_row.png` and `ui_stamp_locked.png`, relying on themed `VScrollBar`
-  - [ ] **P4.T2.3: Enable 2-line `EntryBigIdea` wrapping** (`AUTOWRAP_WORD_SMART`, `max_lines_visible = 2`) with adjusted row height
-- [ ] **P4.T3: Update Garden Shed, Postcards, and QA sweep tests + changelog** — covers: AC-7, AC-8, AC-13
-  - [ ] **P4.T3.1: Update `test_garden_shed_page.gd`, `test_sg_postcards_page.gd`, and `test_mvp_qa_sweep.gd`** covering slider alignment, toggle width, `KEY_UP`/`KEY_DOWN` traversal, shortcuts legend, `DestructiveButton`, hidden empty error row, 2-line Big Idea wrap, and scope discipline
-  - [ ] **P4.T3.2: Record RM-10 + RM-16 changes in `CHANGELOG.md` under `[0.1.0]`** (no `## [Unreleased]`, matching `test_release_workflow.gd`)
-- [ ] **P4.T4: Capture and visually inspect all 640×360 screenshots** — covers: NFR-3, NFR-4, AC-1, AC-2, AC-6, AC-7, AC-8, AC-10, AC-12
-  - [ ] **P4.T4.1: Save fresh 640×360 captures to `.conductor/evidence/phase-4/`** (Cards 7×7, Cards 3×3/4×4 2× zoom, mid-tick playback/bloom flourish, Completion banner, Sandbox, Garden Shed, Reset confirm, Postcards, Seed note, Error queue, Reduced Motion, Signal Labels ON, +30% pseudo-localized stress pass)
-  - [ ] **P4.T4.2: Verify zero clipped labels, zero ligature bugs, zero stock chrome, and zero out-of-scope file edits** (`RM-11`, `RM-12`, `RM-13`, `RM-15`, sim core, save schema)
+- [x] **P4.T1: Upgrade Garden Shed layout, custom controls, and ergonomics** — covers: FR-5, FR-7, NFR-3, AC-5, AC-7
+  - [x] **P4.T1.1: Align audio slider labels (`116 px` min width, `clip_text` + tooltip)** and widen `SgShedToggle.STATE_WIDTH` to `96 px` with `8 px` gap + `clip_text`
+  - [x] **P4.T1.2: Replace raw `draw_rect` rendering in `SgShedSlider` and `SgShedToggle`** with the new `px` textures, mouse-hover states, and non-color `✓`/`○` toggle indicator
+  - [x] **P4.T1.3: Free `KEY_UP`/`KEY_DOWN` in `SgShedSlider._handle_key`**, add the keyboard shortcuts legend (`Space`, `Ctrl+Z`, `H`, `Esc`, `F11`/`Alt+Enter`) using externalized keys in `common/i18n/sg_strings.csv`, declutter header row, raise dimmer opacity to `>= 0.65`, and style `ResetConfirmButton` as `DestructiveButton`
+- [x] **P4.T2: Upgrade Postcards scrapbook chrome** — covers: FR-5, FR-8, NFR-3, AC-5, AC-8
+  - [x] **P4.T2.1: Hide `PostcardsErrorQueueRow` when error count is `0`** (reclaiming 52 px so 3 full postcards fit cleanly) and ensure focus updates when errors appear
+  - [x] **P4.T2.2: Replace wireframe `EntryRow` and anti-aliased `draw_arc` `LockedStamp`** with `ui_postcard_row.png` and `ui_stamp_locked.png`, relying on themed `VScrollBar`
+  - [x] **P4.T2.3: Enable 2-line `EntryBigIdea` wrapping** (`AUTOWRAP_WORD_SMART`, `max_lines_visible = 2`) with adjusted row height
+- [x] **P4.T3: Update Garden Shed, Postcards, and QA sweep tests + changelog** — covers: AC-7, AC-8, AC-13
+  - [x] **P4.T3.1: Update `test_garden_shed_page.gd`, `test_sg_postcards_page.gd`, and `test_mvp_qa_sweep.gd`** covering slider alignment, toggle width, `KEY_UP`/`KEY_DOWN` traversal, shortcuts legend, `DestructiveButton`, hidden empty error row, 2-line Big Idea wrap, and scope discipline
+  - [x] **P4.T3.2: Record RM-10 + RM-16 changes in `CHANGELOG.md` under `[0.1.0]`** (no `## [Unreleased]`, matching `test_release_workflow.gd`)
+- [x] **P4.T4: Capture and visually inspect all 640×360 screenshots** — covers: NFR-3, NFR-4, AC-1, AC-2, AC-6, AC-7, AC-8, AC-10, AC-12
+  - [x] **P4.T4.1: Save fresh 640×360 captures to `.conductor/evidence/phase-4/`** (Cards 7×7, Cards 3×3/4×4 2× zoom, mid-tick playback/bloom flourish, Completion banner, Sandbox, Garden Shed, Reset confirm, Postcards, Seed note, Error queue, Reduced Motion, Signal Labels ON, +30% pseudo-localized stress pass)
+  - [x] **P4.T4.2: Verify zero clipped labels, zero ligature bugs, zero stock chrome, and zero out-of-scope file edits** (`RM-11`, `RM-12`, `RM-13`, `RM-15`, sim core, save schema)
+
+**Result:** verified
+**Checkpoint:** da5b158
+**Evidence:** conductor/tracks/20261225-hero-board-play-ui-redesign/verification/phase-4.md

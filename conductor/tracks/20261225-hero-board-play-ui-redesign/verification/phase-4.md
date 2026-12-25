@@ -70,3 +70,12 @@ All 12 captures saved cleanly at `640×360` (`err=0`) and inspected with `read_f
   - `a36c9d4` — `test(sg-ui): update Garden Shed and Postcards tests and changelog`
 - Zero out-of-scope files modified; `.conductor/evidence/phase-4/` contains all 12 fresh PNGs and no lingering `.gd` scripts.
 - All Phase 4 tests (`test_garden_shed_page.gd`, `test_sg_postcards_page.gd`, `test_mvp_qa_sweep.gd`, `test_release_workflow.gd`) pass inside the full `461/461` suite.
+
+## Primary verification
+
+- **Command:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && C:\Godot\godot_console.exe --headless --path . --import && C:\Godot\godot_console.exe --headless --path . --quit-after 2`
+- **Exit code:** `0`
+- **Result:** `verified` — format and lint passed (`0` issues); `461/461` tests passed (`92.4%` line coverage, `83.0%` branch coverage); Godot headless import and `--quit-after 2` smoke exited `0`.
+- **Guard & visual inspection:** Deterministic guard clean (`0` state violations, `0` secret violations, `0` files outside `Touches`). Visually inspected all 10 key captures under `.conductor/evidence/phase-4/` (`01_cards_7x7`, `02_cards_starter_2x`, `04_completion_banner`, `05_sandbox`, `06_garden_shed`, `07_garden_shed_reset_confirm`, `08_postcards`, `09_seed_note`, `10_error_queue`, `12_pseudo_l10n`): Garden Shed, Reset Confirm, Postcards, and +30% pseudo-l10n pass cleanly. Confirmed Phase 3 visual polish findings to address during mandatory review: `"Sandbo"` tab clip, truncated Card 20/Crossroads goal lines, truncated `SeedNotePanel` hint body, left-edge alignment on `"Ready when you are."`, and blank `ErrorDetailLabel` row.
+- **Accepted deviations:** no edits needed in `test_mvp_qa_sweep.gd`; `SubtitleLabel` removed from Garden Shed header; compact footer `content_margin` overrides in `garden_shed_page.gd`; Phase 3 visual polish items deferred cleanly to the mandatory track review (`Phase R1`).
+- **Checkpoint:** `da5b158`
