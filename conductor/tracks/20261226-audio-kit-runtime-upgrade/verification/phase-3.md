@@ -52,7 +52,7 @@ Both presets continue to exclude `tools/*` (and `tests/*`, `art/recipes/*`, `con
 
 ## Deviations
 
-- **HPF cutoff wording in `CREDITS.md`:** The phase brief summary bullet wrote `180 Hz HPF` for `ui_click.wav`, whereas the committed synthesis script (`tools/audio/synth_audio.py`, line 614–615) implements `_highpass(bead, 220.0, order=2)` followed by `_dc_block(..., cutoff=120.0)`. `CREDITS.md` records the exact implemented values (`220 Hz HPF + 120 Hz DC-block`) for factual accuracy.
+- **HPF cutoff wording in `CREDITS.md`:** The phase brief summary bullet wrote `180 Hz HPF` for `ui_click.wav`, whereas the committed synthesis script (`tools/audio/synth_audio.py`, line 567–568) implements `_highpass(bead, 220.0, order=2)` followed by `_dc_block(..., cutoff=120.0)`. `CREDITS.md` records the exact implemented values (`220 Hz HPF + 120 Hz DC-block`) for factual accuracy.
 - **`conductor/tech-stack.md` deferred:** Left untouched in Phase 3 per the phase brief; the primary agent handles `conductor/tech-stack.md` during pre-review doc sync.
 
 ## Notes

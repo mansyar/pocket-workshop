@@ -45,7 +45,7 @@ const MAX_CUE_VOLUME_DB: float = 6.0
 const MIN_PITCH_SCALE: float = 0.25
 const MAX_PITCH_SCALE: float = 4.0
 const VOICE_POOL_SIZE: int = 8
-## Ambient asset is mastered at -10 dBFS; trim a further 6 dB below SFX ceilings.
+## Ambient asset is mastered at -10 dBFS peak ceiling (-23.5 dBFS RMS); trim 6 dB further.
 const AMBIENT_GAIN_DB: float = -6.0
 
 var _store: Node = null

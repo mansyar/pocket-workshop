@@ -252,14 +252,6 @@ def _glide(t: np.ndarray, f_start: float, f_end: float, decay: float) -> np.ndar
     return np.sin(phase)
 
 
-def _normalize(samples: np.ndarray, peak_db: float) -> np.ndarray:
-    peak = float(np.max(np.abs(samples)))
-    if peak <= 0.0:
-        raise ValueError("cannot normalize silent buffer")
-    target = 10.0 ** (peak_db / 20.0)
-    return samples * (target / peak)
-
-
 def _write_wav(path: Path, samples: np.ndarray) -> None:
     """Write pre-mastered float64 mono buffer as 16-bit PCM WAV."""
     ceiling_lin = 10.0 ** (MAX_PEAK_CEILING_DBFS / 20.0)
@@ -826,7 +818,6 @@ def verify_assets() -> int:
     """Verify all committed WAV cues and decoded garden_ambience.ogg against DSP targets."""
     failures: list[str] = []
     active_rms_map: dict[str, float] = {}
-    rms_map: dict[str, float] = {}
 
     header = (
         f"{'asset':<22} {'dur':>6} {'peak':>7} {'rms':>7} {'actRMS':>7} "
@@ -850,7 +841,6 @@ def verify_assets() -> int:
         centroid, mobile_ratio = _spectral_metrics(samples, rate)
 
         active_rms_map[name] = act_db
-        rms_map[name] = rms_db
 
         print(
             f"{name + '.wav':<22} {dur:6.3f} {peak_db:7.2f} {rms_db:7.2f} {act_db:7.2f} "
@@ -953,6 +943,10 @@ def verify_assets() -> int:
             failures.append(
                 f"garden_ambience.ogg: expected ~{AMBIENT_DURATION_S:.1f} s, got {dur:.3f} s"
             )
+        if peak_db > -1.0:
+            failures.append(f"garden_ambience.ogg: peak {peak_db:.2f} dBFS > -1.0 dBFS")
+        if abs(dc) >= MAX_DC_OFFSET:
+            failures.append(f"garden_ambience.ogg: |DC| {abs(dc):.2e} >= {MAX_DC_OFFSET:.0e}")
         if seam["ratio"] > MAX_OGG_SEAM_RATIO:
             failures.append(
                 f"garden_ambience.ogg: seam step ratio {seam['ratio']:.2f}x > "
