@@ -58,17 +58,18 @@ licensed under CC BY 4.0 (see `LICENSE-ASSETS`).
 
 | Asset | Path | Source | Author / project | License | Modifications |
 | --- | --- | --- | --- | --- | --- |
-| `place.wav` | `assets/audio/sfx/place.wav` | Original synthesis, `tools/audio/synth_audio.py` | Pocket Workshop | CC BY 4.0 | Synthesized, low-pass filtered, peak-normalized to -3 dBFS (48 kHz, 16-bit mono PCM WAV, 0.16 s) |
-| `rotate.wav` | `assets/audio/sfx/rotate.wav` | Original synthesis, `tools/audio/synth_audio.py` | Pocket Workshop | CC BY 4.0 | Synthesized, band-pass filtered, peak-normalized to -4 dBFS (48 kHz, 16-bit mono PCM WAV, 0.18 s) |
-| `invalid.wav` | `assets/audio/sfx/invalid.wav` | Original synthesis, `tools/audio/synth_audio.py` | Pocket Workshop | CC BY 4.0 | Synthesized, low-pass filtered soft nudge, peak-normalized to -4 dBFS (48 kHz, 16-bit mono PCM WAV, 0.30 s) |
-| `valve_toggle.wav` | `assets/audio/sfx/valve_toggle.wav` | Original synthesis, `tools/audio/synth_audio.py` | Pocket Workshop | CC BY 4.0 | Synthesized, low-pass filtered, peak-normalized to -4 dBFS (48 kHz, 16-bit mono PCM WAV, 0.20 s) |
-| `pulse_hum.wav` | `assets/audio/sfx/pulse_hum.wav` | Original synthesis, `tools/audio/synth_audio.py` | Pocket Workshop | CC BY 4.0 | Synthesized seamless loop (whole-cycle partials), peak-normalized to -8 dBFS (48 kHz, 16-bit mono PCM WAV, 1.00 s) |
-| `bloom.wav` | `assets/audio/sfx/bloom.wav` | Original synthesis, `tools/audio/synth_audio.py` | Pocket Workshop | CC BY 4.0 | Synthesized, low-pass filtered, peak-normalized to -3 dBFS (48 kHz, 16-bit mono PCM WAV, 0.60 s) |
-| `card_complete.wav` | `assets/audio/sfx/card_complete.wav` | Original synthesis, `tools/audio/synth_audio.py` | Pocket Workshop | CC BY 4.0 | Synthesized warm chime phrase, low-pass filtered, peak-normalized to -2 dBFS (48 kHz, 16-bit mono PCM WAV, 1.60 s) |
-| `ui_click.wav` | `assets/audio/sfx/ui_click.wav` | Original synthesis, `tools/audio/synth_audio.py` | Pocket Workshop | CC BY 4.0 | Synthesized, band-pass filtered, peak-normalized to -6 dBFS (48 kHz, 16-bit mono PCM WAV, 0.075 s) |
-| `garden_ambience.ogg` | `assets/audio/ambient/garden_ambience.ogg` | Original synthesis, `tools/audio/synth_audio.py` | Pocket Workshop | CC BY 4.0 | Synthesized seamless 16 s pad/breeze/chime loop, peak-normalized to -10 dBFS, encoded to OGG Vorbis (mono, 48 kHz) with `ffmpeg` |
+| `place.wav` | `assets/audio/sfx/place.wav` | Original synthesis, `tools/audio/synth_audio.py` | Pocket Workshop | CC BY 4.0 | Mobile-audible terracotta/wood modal settle, 30 Hz DC-block, Active RMS -18.0 dBFS, peak -5.65 dBFS (48 kHz, 16-bit mono PCM WAV, 0.150 s) |
+| `rotate.wav` | `assets/audio/sfx/rotate.wav` | Original synthesis, `tools/audio/synth_audio.py` | Pocket Workshop | CC BY 4.0 | Airy cedar swish + wood detent snap, 30 Hz DC-block, Active RMS -19.0 dBFS, peak -5.29 dBFS (48 kHz, 16-bit mono PCM WAV, 0.160 s) |
+| `invalid.wav` | `assets/audio/sfx/invalid.wav` | Original synthesis, `tools/audio/synth_audio.py` | Pocket Workshop | CC BY 4.0 | Soft muted hollow-wood double-tap + dust puff, 30 Hz DC-block, Active RMS -22.0 dBFS, peak -10.20 dBFS (48 kHz, 16-bit mono PCM WAV, 0.240 s) |
+| `valve_toggle.wav` | `assets/audio/sfx/valve_toggle.wav` | Original synthesis, `tools/audio/synth_audio.py` | Pocket Workshop | CC BY 4.0 | Two-stage wood & brass garden latch, 30 Hz DC-block, Active RMS -18.5 dBFS, peak -7.36 dBFS (48 kHz, 16-bit mono PCM WAV, 0.180 s) |
+| `pulse_hum.wav` | `assets/audio/sfx/pulse_hum.wav` | Original synthesis, `tools/audio/synth_audio.py` | Pocket Workshop | CC BY 4.0 | Seamless loop: zero-phase open fifth + brook pulse shimmer, Active RMS -26.5 dBFS, peak -16.76 dBFS (48 kHz, 16-bit mono PCM WAV, 2.000 s) |
+| `bloom.wav` | `assets/audio/sfx/bloom.wav` | Original synthesis, `tools/audio/synth_audio.py` | Pocket Workshop | CC BY 4.0 | Kalimba-bell blossom flourish + early reflections, Active RMS -16.5 dBFS, peak -5.94 dBFS (48 kHz, 16-bit mono PCM WAV, 0.720 s) |
+| `card_complete.wav` | `assets/audio/sfx/card_complete.wav` | Original synthesis, `tools/audio/synth_audio.py` | Pocket Workshop | CC BY 4.0 | Harp-celesta cadence + soft postcard stamp + early reflections, Active RMS -14.5 dBFS, peak -3.21 dBFS (48 kHz, 16-bit mono PCM WAV, 1.850 s) |
+| `ui_click.wav` | `assets/audio/sfx/ui_click.wav` | Original synthesis, `tools/audio/synth_audio.py` | Pocket Workshop | CC BY 4.0 | Feather-light paper-tag & wood-bead tap, 220 Hz HPF + 120 Hz DC-block, Active RMS -23.5 dBFS, peak -8.17 dBFS (48 kHz, 16-bit mono PCM WAV, 0.055 s) |
+| `garden_ambience.ogg` | `assets/audio/ambient/garden_ambience.ogg` | Original synthesis, `tools/audio/synth_audio.py` | Pocket Workshop | CC BY 4.0 | Seamless 24.000 s zero-phase Cmaj9 pad + crossfaded breeze + sparse glints, RMS -23.5 dBFS (peak -10.49 dBFS; played at -6 dB trim), Vorbis `-q:a 5 -fflags +bitexact` mono 48 kHz via `ffmpeg` |
 
-Regenerate all nine files offline with `python tools/audio/synth_audio.py`; see
+Regenerate all nine files offline with `python tools/audio/synth_audio.py` and
+verify DSP targets with `python tools/audio/synth_audio.py --verify`; see
 `tools/audio/README.md`.
 
 ## Tools

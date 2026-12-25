@@ -8,6 +8,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+#### RM-11 - 2026-12-26: Synthesized audio kit upgrade and runtime cue polish
+
+- **Balanced, mobile-audible audio kit (`tools/audio/synth_audio.py`, `assets/audio/`):**
+  added shared DSP primitives (`_dc_block`, `_modal_hit`, `_soft_saturate`,
+  `_mini_room`, `_master_cue`) and a `--verify` harness; regenerated all eight
+  WAV cues with Active RMS mastering targets, DC offset `< 1e-4`, `>= 50%`
+  energy in `300–3500 Hz` on interaction cues, and a `2.000 s` zero-phase
+  `pulse_hum.wav` loop, plus a `24.0 s` seamless `garden_ambience.ogg` loop
+  (`-q:a 5 -fflags +bitexact`, mono 48 kHz).
+- **Runtime cue polish (`autoload/audio_director.gd`, `games/signal_garden/ui/`):**
+  added a 30 ms fade-in/out tween on `pulse_hum` start/stop with safe rapid
+  toggling and immediate `_exit_tree()` cleanup; added optional backwards-compatible
+  `volume_db`/`pitch_scale` overrides on `play_cue()` with voice-pool reset;
+  suppressed double-fired `ui_click` over dedicated gameplay cues and `invalid`
+  responses; and added a soft wood-lift cue (`ui_click` at `-3.0 dB`, `0.82`
+  pitch) on successful tile removal.
+- **Pending manual check:** subjective human audio listening on desktop
+  speakers, headphones, and Android phone speakers remains pending (see
+  `conductor/workflow.md` and `docs/RELEASE.md`).
+
 #### RM-10 + RM-16 - 2026-12-25: Hero-board 640x360 play UI redesign and bloom flourish timing
 
 - **Typography & UI chrome foundation (`common/ui/storybook_theme.tres`, `assets/art/ui/`):**
