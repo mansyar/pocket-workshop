@@ -3876,36 +3876,58 @@ func test_audio_cues_map_place_rotate_invalid_valve_filter_and_ui_clicks() -> vo
 	var tray_buttons: Dictionary = scene.get_tray_buttons()
 	tray_buttons[Sg.TileType.ELBOW].pressed.emit()
 	assert_eq(spy.cues, ["ui_click"])
-	spy.cues.clear()
+	spy.clear_cues()
 	_click_cell(scene, Vector2i(0, 0))
 	assert_eq(spy.cues, ["place"])
-	spy.cues.clear()
+	spy.clear_cues()
 	_click_cell(scene, Vector2i(0, 0))
 	assert_empty(spy.cues)
 	_press(scene, "RotateButton")
-	assert_eq(spy.cues, ["ui_click", "rotate"])
-	spy.cues.clear()
+	assert_eq(spy.cues, ["rotate"])
+	spy.clear_cues()
+	_press(scene, "RemoveButton")
+	assert_eq(spy.cues, ["ui_click"])
+	assert_eq(spy.cue_calls.size(), 1)
+	assert_almost_eq(float(spy.cue_calls[0]["volume_db"]), -3.0, 0.001)
+	assert_almost_eq(float(spy.cue_calls[0]["pitch_scale"]), 0.82, 0.001)
+	spy.clear_cues()
+	_press(scene, "RemoveButton")
+	assert_eq(spy.cues, ["invalid"])
+	spy.clear_cues()
 	_click_cell(scene, Vector2i(1, 1))
 	assert_eq(spy.cues, ["invalid"])
-	spy.cues.clear()
+	spy.clear_cues()
 	_click_cell(scene, Vector2i(2, 1))
 	_press(scene, "ContextButton")
-	assert_eq(spy.cues, ["ui_click", "valve_toggle"])
-	spy.cues.clear()
+	assert_eq(spy.cues, ["valve_toggle"])
+	spy.clear_cues()
 	_press(scene, "ContextButton")
-	assert_eq(spy.cues, ["ui_click", "valve_toggle"])
-	spy.cues.clear()
+	assert_eq(spy.cues, ["valve_toggle"])
+	spy.clear_cues()
 	_press(scene, "UndoButton")
+	assert_eq(spy.cues, ["ui_click"])
+	spy.clear_cues()
 	_press(scene, "ResetButton")
-	spy.cues.clear()
+	assert_eq(spy.cues, ["ui_click"])
+	spy.clear_cues()
+	var fresh_scene: SgPlayScene = _new_scene([CARD_FIXTURE_01])
+	await wait_process_frame()
+	var fresh_spy: AudioSpy = _new_audio_spy()
+	fresh_scene.set_audio_director_for_test(fresh_spy)
+	_press(fresh_scene, "UndoButton")
+	assert_eq(fresh_spy.cues, ["invalid"])
+	fresh_spy.clear_cues()
+	_press(fresh_scene, "RotateButton")
+	assert_eq(fresh_spy.cues, ["invalid"])
+	spy.clear_cues()
 	_press(scene, "HintButton")
 	_press(scene, "SeedCloseButton")
 	assert_eq(spy.cues, ["ui_click", "ui_click"])
-	spy.cues.clear()
+	spy.clear_cues()
 	_press(scene, "SandboxTab")
 	_press(scene, "CardsTab")
 	assert_eq(spy.cues, ["ui_click", "ui_click"])
-	spy.cues.clear()
+	spy.clear_cues()
 	_press(scene, "PostcardsButton")
 	await wait_process_frame()
 	_press(scene, "PostcardsBackButton")
@@ -3915,9 +3937,15 @@ func test_audio_cues_map_place_rotate_invalid_valve_filter_and_ui_clicks() -> vo
 	var filter_spy: AudioSpy = _new_audio_spy()
 	filter_scene.set_audio_director_for_test(filter_spy)
 	_click_cell(filter_scene, Vector2i(2, 0))
-	filter_spy.cues.clear()
+	filter_spy.clear_cues()
 	_press(filter_scene, "ContextButton")
-	assert_eq(filter_spy.cues, ["ui_click", "valve_toggle"])
+	assert_eq(filter_spy.cues, ["valve_toggle"])
+	var empty_scene: SgPlayScene = _new_scene([])
+	await wait_process_frame()
+	var empty_spy: AudioSpy = _new_audio_spy()
+	empty_scene.set_audio_director_for_test(empty_spy)
+	_press(empty_scene, "ErrorContinueButton")
+	assert_eq(empty_spy.cues, ["invalid"])
 
 
 func test_audio_playback_plays_bloom_and_card_complete_once_with_pulse_lifecycle() -> void:
@@ -4221,12 +4249,18 @@ class AudioSpy:
 	extends Node
 
 	var cues: Array[String] = []
+	var cue_calls: Array[Dictionary] = []
 	var pulse_states: Array[bool] = []
 	var pulse_active: bool = false
 
-	func play_cue(cue: String) -> bool:
+	func play_cue(cue: String, volume_db: float = 0.0, pitch_scale: float = 1.0) -> bool:
 		cues.append(cue)
+		cue_calls.append({"cue": cue, "volume_db": volume_db, "pitch_scale": pitch_scale})
 		return true
+
+	func clear_cues() -> void:
+		cues.clear()
+		cue_calls.clear()
 
 	func set_pulse_hum(active: bool) -> void:
 		pulse_active = active

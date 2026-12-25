@@ -251,10 +251,10 @@ func test_pulse_hum_single_instance_respects_sfx_bus_and_stops_on_exit() -> void
 	assert_true(pulse.playing)
 	store.call("set_muted", false)
 	assert_false(AudioServer.is_bus_mute(AudioServer.get_bus_index("SFX")))
-	director.call("stop_pulse_hum")
+	director.call("stop_pulse_hum", true)
 	assert_false(pulse.playing)
 	assert_false(bool(director.call("is_pulse_hum_active")))
-	director.call("stop_pulse_hum")
+	director.call("stop_pulse_hum", true)
 	director.call("set_pulse_hum", false)
 	assert_false(bool(director.call("is_pulse_hum_active")))
 	# Missing pulse-hum stream warns and returns false via catalog path injection.
@@ -277,6 +277,90 @@ func test_pulse_hum_single_instance_respects_sfx_bus_and_stops_on_exit() -> void
 	assert_false(pulse.playing)
 	assert_false(bool(director.call("is_pulse_hum_active")))
 	assert_false(bool(director.call("is_ambient_playing")))
+
+
+func test_pulse_hum_fade_in_out_lifecycle() -> void:
+	var store: Node = _new_store()
+	var director: Node = _new_director(store)
+	var pulse: AudioStreamPlayer = director.call("pulse_hum_player") as AudioStreamPlayer
+	assert_true(bool(director.call("start_pulse_hum")))
+	assert_true(bool(director.call("is_pulse_hum_active")))
+	assert_true(pulse.playing)
+	assert_lt(pulse.volume_db, 0.0)
+	await _wait_ms(100)
+	assert_true(pulse.playing)
+	assert_true(bool(director.call("is_pulse_hum_active")))
+	assert_almost_eq(pulse.volume_db, 0.0, 0.01)
+	director.call("stop_pulse_hum")
+	assert_false(bool(director.call("is_pulse_hum_active")))
+	assert_true(pulse.playing)
+	await _wait_ms(100)
+	assert_false(pulse.playing)
+	assert_false(bool(director.call("is_pulse_hum_active")))
+	assert_almost_eq(pulse.volume_db, 0.0, 0.01)
+
+
+func test_pulse_hum_rapid_toggle_and_exit_tree_cleanup() -> void:
+	var store: Node = _new_store()
+	var director: Node = _new_director(store)
+	var pulse: AudioStreamPlayer = director.call("pulse_hum_player") as AudioStreamPlayer
+	assert_true(bool(director.call("start_pulse_hum")))
+	director.call("stop_pulse_hum")
+	assert_false(bool(director.call("is_pulse_hum_active")))
+	assert_true(bool(director.call("start_pulse_hum")))
+	assert_true(bool(director.call("is_pulse_hum_active")))
+	assert_true(pulse.playing)
+	await _wait_ms(100)
+	assert_true(pulse.playing)
+	assert_true(bool(director.call("is_pulse_hum_active")))
+	assert_almost_eq(pulse.volume_db, 0.0, 0.01)
+	director.call("stop_pulse_hum")
+	assert_false(bool(director.call("is_pulse_hum_active")))
+	assert_true(pulse.playing)
+	director.get_parent().remove_child(director)
+	assert_false(pulse.playing)
+	assert_false(bool(director.call("is_pulse_hum_active")))
+	assert_almost_eq(pulse.volume_db, 0.0, 0.01)
+
+
+func test_play_cue_overrides_gain_and_pitch_and_resets_reused_voices() -> void:
+	var store: Node = _new_store()
+	var director: Node = _new_director(store)
+	var voices: Array = director.call("voice_players")
+	assert_true(bool(director.call("play_cue", "ui_click", -3.0, 0.82)))
+	assert_almost_eq((voices[0] as AudioStreamPlayer).volume_db, -3.0, 0.001)
+	assert_almost_eq((voices[0] as AudioStreamPlayer).pitch_scale, 0.82, 0.001)
+	assert_true(bool(director.call("play_cue", "ui_click", NAN, NAN)))
+	assert_almost_eq((voices[1] as AudioStreamPlayer).volume_db, 0.0, 0.001)
+	assert_almost_eq((voices[1] as AudioStreamPlayer).pitch_scale, 1.0, 0.001)
+	assert_true(bool(director.call("play_cue", "ui_click", INF, -INF)))
+	assert_almost_eq((voices[2] as AudioStreamPlayer).volume_db, 0.0, 0.001)
+	assert_almost_eq((voices[2] as AudioStreamPlayer).pitch_scale, 1.0, 0.001)
+	assert_true(bool(director.call("play_cue", "ui_click", 20.0, 10.0)))
+	assert_almost_eq((voices[3] as AudioStreamPlayer).volume_db, 6.0, 0.001)
+	assert_almost_eq((voices[3] as AudioStreamPlayer).pitch_scale, 4.0, 0.001)
+	assert_true(bool(director.call("play_cue", "ui_click", -120.0, 0.0)))
+	assert_almost_eq((voices[4] as AudioStreamPlayer).volume_db, -80.0, 0.001)
+	assert_almost_eq((voices[4] as AudioStreamPlayer).pitch_scale, 1.0, 0.001)
+	assert_true(bool(director.call("play_cue", "ui_click", -120.0, 0.1)))
+	assert_almost_eq((voices[5] as AudioStreamPlayer).volume_db, -80.0, 0.001)
+	assert_almost_eq((voices[5] as AudioStreamPlayer).pitch_scale, 0.25, 0.001)
+	assert_true(bool(director.call("play_cue", "ui_click", -5.0, -2.0)))
+	assert_almost_eq((voices[6] as AudioStreamPlayer).volume_db, -5.0, 0.001)
+	assert_almost_eq((voices[6] as AudioStreamPlayer).pitch_scale, 1.0, 0.001)
+	assert_true(bool(director.call("play_cue", "ui_click", -3.0, 0.82)))
+	# Reusing every voice with single-arg defaults clears all prior gain/pitch overrides.
+	for _i: int in range(AudioDirectorScript.VOICE_POOL_SIZE):
+		assert_true(bool(director.call("play_cue", "place")))
+	for voice: AudioStreamPlayer in voices:
+		assert_almost_eq(voice.volume_db, 0.0, 0.001)
+		assert_almost_eq(voice.pitch_scale, 1.0, 0.001)
+
+
+func _wait_ms(duration_ms: int) -> void:
+	var deadline: int = Time.get_ticks_msec() + duration_ms
+	while Time.get_ticks_msec() < deadline:
+		await wait_process_frame()
 
 
 func _count_children_matching(root: Node, prefix: String) -> int:

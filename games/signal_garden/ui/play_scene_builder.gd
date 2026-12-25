@@ -112,14 +112,14 @@ static func _build_board_area(scene: SgPlayScene) -> void:
 	scene._board_header.add_child(header_row)
 
 	scene._prev_button = scene._make_button(
-		"PreviousCardButton", "IconButton", "", scene.ART_UI + "ui_icon_prev.png"
+		"PreviousCardButton", "IconButton", "", scene.ART_UI + "ui_icon_prev.png", false
 	)
 	scene._prev_button.custom_minimum_size = Vector2(44, 44)
 	scene._prev_button.add_theme_constant_override("h_separation", 0)
 	header_row.add_child(scene._prev_button)
 
 	scene._prev_seed_button = scene._make_button(
-		"PreviousSeedButton", "IconButton", "", scene.ART_UI + "ui_icon_prev.png"
+		"PreviousSeedButton", "IconButton", "", scene.ART_UI + "ui_icon_prev.png", false
 	)
 	scene._prev_seed_button.custom_minimum_size = Vector2(44, 44)
 	scene._prev_seed_button.add_theme_constant_override("h_separation", 0)
@@ -154,14 +154,14 @@ static func _build_board_area(scene: SgPlayScene) -> void:
 	title_box.add_child(scene._progress_label)
 
 	scene._next_button = scene._make_button(
-		"NextCardButton", "IconButton", "", scene.ART_UI + "ui_icon_next.png"
+		"NextCardButton", "IconButton", "", scene.ART_UI + "ui_icon_next.png", false
 	)
 	scene._next_button.custom_minimum_size = Vector2(44, 44)
 	scene._next_button.add_theme_constant_override("h_separation", 0)
 	header_row.add_child(scene._next_button)
 
 	scene._next_seed_button = scene._make_button(
-		"NextSeedButton", "IconButton", "", scene.ART_UI + "ui_icon_next.png"
+		"NextSeedButton", "IconButton", "", scene.ART_UI + "ui_icon_next.png", false
 	)
 	scene._next_seed_button.custom_minimum_size = Vector2(44, 44)
 	scene._next_seed_button.add_theme_constant_override("h_separation", 0)
@@ -186,20 +186,20 @@ static func _build_context_row(scene: SgPlayScene) -> void:
 	scene._workbench.add_child(scene._context_row)
 
 	scene._rotate_button = scene._make_button(
-		"RotateButton", "IconButton", "", scene.ART_UI + "ui_icon_rotate.png"
+		"RotateButton", "IconButton", "", scene.ART_UI + "ui_icon_rotate.png", false
 	)
 	scene._rotate_button.custom_minimum_size = Vector2(44, 44)
 	scene._rotate_button.add_theme_constant_override("h_separation", 0)
 	scene._context_row.add_child(scene._rotate_button)
 
 	scene._remove_button = scene._make_button(
-		"RemoveButton", "IconButton", "", scene.ART_UI + "ui_icon_remove.png"
+		"RemoveButton", "IconButton", "", scene.ART_UI + "ui_icon_remove.png", false
 	)
 	scene._remove_button.custom_minimum_size = Vector2(44, 44)
 	scene._remove_button.add_theme_constant_override("h_separation", 0)
 	scene._context_row.add_child(scene._remove_button)
 
-	scene._context_button = scene._make_button("ContextButton", "IconButton", "")
+	scene._context_button = scene._make_button("ContextButton", "IconButton", "", "", false)
 	scene._context_button.custom_minimum_size = Vector2(44, 44)
 	scene._context_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scene._context_button.clip_text = true
@@ -292,7 +292,7 @@ static func _build_action_row(scene: SgPlayScene) -> void:
 	row.add_theme_constant_override("separation", 4)
 	scene._workbench.add_child(row)
 
-	scene._grow_button = scene._make_button("GrowButton", "GrowButton", "")
+	scene._grow_button = scene._make_button("GrowButton", "GrowButton", "", "", false)
 	scene._grow_button.custom_minimum_size = Vector2(120, 44)
 	scene._grow_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scene._grow_button.clip_text = true
@@ -302,14 +302,14 @@ static func _build_action_row(scene: SgPlayScene) -> void:
 	row.add_child(scene._grow_button)
 
 	scene._undo_button = scene._make_button(
-		"UndoButton", "IconButton", "", scene.ART_UI + "ui_icon_undo.png"
+		"UndoButton", "IconButton", "", scene.ART_UI + "ui_icon_undo.png", false
 	)
 	scene._undo_button.custom_minimum_size = Vector2(44, 44)
 	scene._undo_button.add_theme_constant_override("h_separation", 0)
 	row.add_child(scene._undo_button)
 
 	scene._reset_button = scene._make_button(
-		"ResetButton", "IconButton", "", scene.ART_UI + "ui_icon_reset.png"
+		"ResetButton", "IconButton", "", scene.ART_UI + "ui_icon_reset.png", false
 	)
 	scene._reset_button.custom_minimum_size = Vector2(44, 44)
 	scene._reset_button.add_theme_constant_override("h_separation", 0)
@@ -432,7 +432,7 @@ static func _build_completion_panel(scene: SgPlayScene) -> void:
 	buttons.add_child(scene._completion_postcards_button)
 
 	scene._next_card_button = scene._make_button(
-		"CompletionNextCardButton", "PrimaryButton", "", scene.ART_UI + "ui_icon_next.png"
+		"CompletionNextCardButton", "PrimaryButton", "", scene.ART_UI + "ui_icon_next.png", false
 	)
 	scene._next_card_button.custom_minimum_size = Vector2(44, 44)
 	scene._next_card_button.add_theme_constant_override("h_separation", 0)
@@ -634,7 +634,9 @@ static func _build_error_overlay(scene: SgPlayScene) -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	queue_row.add_child(spacer)
-	scene._error_continue_button = scene._make_button("ErrorContinueButton", "SecondaryButton", "")
+	scene._error_continue_button = scene._make_button(
+		"ErrorContinueButton", "SecondaryButton", "", "", false
+	)
 	scene._error_continue_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	queue_row.add_child(scene._error_continue_button)
 
@@ -665,7 +667,12 @@ static func _make_icon(
 
 
 static func _make_button(
-	scene: SgPlayScene, node_name: String, variation: String, text: String, icon_path: String = ""
+	scene: SgPlayScene,
+	node_name: String,
+	variation: String,
+	text: String,
+	icon_path: String = "",
+	connect_ui_click: bool = true
 ) -> Button:
 	var button: Button = Button.new()
 	button.name = node_name
@@ -676,7 +683,8 @@ static func _make_button(
 	button.custom_minimum_size = Vector2(44, 44)
 	button.focus_mode = Control.FOCUS_ALL
 	button.tooltip_text = text
-	button.pressed.connect(scene._on_ui_button_pressed)
+	if connect_ui_click:
+		button.pressed.connect(scene._on_ui_button_pressed)
 	return button
 
 
