@@ -19,13 +19,17 @@ const BoardSnapshot := preload("res://games/signal_garden/ui/board_view_snapshot
 
 const VIEW_SIZE: Vector2 = BoardArt.VIEW_SIZE
 const FRAME_MARGIN: float = BoardArt.FRAME_MARGIN
+const FRAME_SLICE_MARGIN: float = BoardArt.FRAME_SLICE_MARGIN
 const PREFERRED_CELL: int = BoardArt.PREFERRED_CELL
+const MAX_INTEGER_SCALE: int = BoardArt.MAX_INTEGER_SCALE
 const HIT_SNAP_PADDING: float = BoardArt.HIT_SNAP_PADDING
 const MIN_DIMENSION: int = BoardArt.MIN_DIMENSION
 const MAX_DIMENSION: int = BoardArt.MAX_DIMENSION
 
 const ART_SG: String = BoardArt.ART_SG
 const ART_UI: String = BoardArt.ART_UI
+const BOARD_FRAME_PATH: String = BoardArt.BOARD_FRAME_PATH
+const SANDBOX_FRAME_PATH: String = BoardArt.SANDBOX_FRAME_PATH
 const FLOWER_BASE_PATH: String = BoardArt.FLOWER_BASE_PATH
 const FLOWER_REQUIRED_PATH: String = BoardArt.FLOWER_REQUIRED_PATH
 const FLOWER_ACCUMULATED_PATH: String = BoardArt.FLOWER_ACCUMULATED_PATH
@@ -58,7 +62,7 @@ const KEY_BLOCK_GATE_CLOSED: String = BoardArt.KEY_BLOCK_GATE_CLOSED
 const PULSE_DURATION: float = BoardArt.PULSE_DURATION
 const BLOCK_DURATION: float = BoardArt.BLOCK_DURATION
 const NUDGE_DURATION: float = BoardArt.NUDGE_DURATION
-const FLOURISH_FRAME_DURATION: float = BoardArt.FLOURISH_FRAME_DURATION
+const FLOURISH_FRAME_DURATIONS_MS: Array[int] = BoardArt.FLOURISH_FRAME_DURATIONS_MS
 const FLOURISH_FRAMES: int = BoardArt.FLOURISH_FRAMES
 const GLOW_FRAME_DURATION: float = BoardArt.GLOW_FRAME_DURATION
 const GLOW_FRAMES: int = BoardArt.GLOW_FRAMES
@@ -89,7 +93,7 @@ class FlourishVisual:
 	extends RefCounted
 	var cell: Vector2i = Vector2i.ZERO
 	var elapsed: float = 0.0
-	var frame_duration: float = FLOURISH_FRAME_DURATION
+	var frame_durations_ms: Array[int] = FLOURISH_FRAME_DURATIONS_MS
 	var frame_count: int = FLOURISH_FRAMES
 	var done: bool = false
 
@@ -113,6 +117,11 @@ class NudgeVisual:
 	var static_marker: bool = false
 
 
+var is_sandbox: bool = false:
+	set(value):
+		is_sandbox = value
+		queue_redraw()
+
 var _board: BoardState = null
 var _grid_size: Vector2i = Vector2i(7, 7)
 var _selected_cell: Vector2i = Vector2i(-1, -1)
@@ -135,7 +144,7 @@ var _nudge: NudgeVisual = NudgeVisual.new()
 
 
 func _init() -> void:
-	custom_minimum_size = VIEW_SIZE
+	custom_minimum_size = Vector2.ZERO
 	size = VIEW_SIZE
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
@@ -149,9 +158,36 @@ static func compute_layout(
 	grid_size: Vector2i,
 	view_size: Vector2 = VIEW_SIZE,
 	frame_margin: float = FRAME_MARGIN,
-	preferred_cell: int = PREFERRED_CELL
+	preferred_cell: int = PREFERRED_CELL,
+	max_integer_scale: int = MAX_INTEGER_SCALE
 ) -> Dictionary:
-	return BoardArt.compute_layout(grid_size, view_size, frame_margin, preferred_cell)
+	return BoardArt.compute_layout(
+		grid_size, view_size, frame_margin, preferred_cell, max_integer_scale
+	)
+
+
+static func board_frame_path(sandbox: bool) -> String:
+	return BoardPainter.board_frame_path(sandbox)
+
+
+static func pulse_draw_rect(center: Vector2, layout: Dictionary) -> Rect2:
+	return BoardPainter.pulse_draw_rect(center, layout)
+
+
+static func locked_marker_rect(cell_rect_val: Rect2) -> Rect2:
+	return BoardPainter.locked_marker_rect(cell_rect_val)
+
+
+static func flourish_total_duration(
+	durations_ms: Array[int] = FLOURISH_FRAME_DURATIONS_MS
+) -> float:
+	return BoardArt.flourish_total_duration(durations_ms)
+
+
+static func flourish_frame_for_elapsed(
+	elapsed: float, durations_ms: Array[int] = FLOURISH_FRAME_DURATIONS_MS
+) -> int:
+	return BoardArt.flourish_frame_for_elapsed(elapsed, durations_ms)
 
 
 static func cell_rect(cell: Vector2i, layout: Dictionary) -> Rect2:
@@ -202,11 +238,11 @@ static func flower_mask_frame(channel_mask: int) -> int:
 
 
 static func flower_required_frame(required_channels: int) -> int:
-	return BoardArt.flower_required_frame(required_channels)
+	return BoardArt._flower_required_frame(required_channels)
 
 
 static func flower_accumulated_frame(accumulated_channels: int) -> int:
-	return BoardArt.flower_accumulated_frame(accumulated_channels)
+	return BoardArt._flower_accumulated_frame(accumulated_channels)
 
 
 static func flower_art_info(
@@ -285,6 +321,10 @@ func set_signal_labels(enabled: bool) -> void:
 
 func set_animation_paused(paused: bool) -> void:
 	_animation_paused = paused
+
+
+func set_sandbox(enabled: bool) -> void:
+	is_sandbox = enabled
 
 
 func clear_transient() -> void:
@@ -408,7 +448,8 @@ func advance_visual_time(delta: float) -> void:
 	for cell: Vector2i in _flourishes.keys():
 		var flourish: FlourishVisual = _flourishes[cell]
 		flourish.elapsed += delta
-		if flourish.elapsed >= float(flourish.frame_count) * flourish.frame_duration:
+		var total_duration: float = BoardArt.flourish_total_duration(flourish.frame_durations_ms)
+		if flourish.elapsed + BoardArt.FLOURISH_TIME_EPSILON_MS * 0.001 >= total_duration:
 			flourish.done = true
 			_flourishes.erase(cell)
 			_bloomed_by_cell[cell] = true
@@ -651,9 +692,7 @@ func get_flourish_frame(cell: Vector2i) -> int:
 	if not _flourishes.has(cell):
 		return -1
 	var flourish: FlourishVisual = _flourishes[cell]
-	return clampi(
-		int(floor(flourish.elapsed / flourish.frame_duration)), 0, flourish.frame_count - 1
-	)
+	return BoardArt.flourish_frame_for_elapsed(flourish.elapsed, flourish.frame_durations_ms)
 
 
 func has_flourish(cell: Vector2i) -> bool:

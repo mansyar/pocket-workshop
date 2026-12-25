@@ -4,6 +4,7 @@ extends RefCounted
 
 const Sg := preload("res://games/signal_garden/core/sg_types.gd")
 const BoardArt := preload("res://games/signal_garden/ui/board_view_art.gd")
+const BoardPainter := preload("res://games/signal_garden/ui/board_view_painter.gd")
 
 
 static func build(view: SgBoardView) -> Dictionary:
@@ -17,10 +18,8 @@ static func build(view: SgBoardView) -> Dictionary:
 			var glow: int = -1
 			if view._flourishes.has(flower.cell):
 				var flourish = view._flourishes[flower.cell]
-				flourish_frame = clampi(
-					int(floor(flourish.elapsed / flourish.frame_duration)),
-					0,
-					flourish.frame_count - 1
+				flourish_frame = BoardArt.flourish_frame_for_elapsed(
+					flourish.elapsed, flourish.frame_durations_ms
 				)
 				glow = view._glow_frame_for(flourish.elapsed)
 			flowers[flower.cell] = BoardArt.flower_art_info(
@@ -47,6 +46,9 @@ static func build(view: SgBoardView) -> Dictionary:
 			if tile.locked:
 				locked_cells.append(cell)
 				tile_markers[cell] = BoardArt.LOCKED_MARKER_PATH
+				info["locked_marker_rect"] = BoardPainter.locked_marker_rect(
+					BoardArt.cell_rect(cell, layout)
+				)
 	var sources: Array[Dictionary] = []
 	if view._board != null:
 		for source: Sg.SourceFixture in view._board.get_sources():
@@ -67,6 +69,9 @@ static func build(view: SgBoardView) -> Dictionary:
 		var pulse_frame: int = 0
 		if not pulse.static_marker:
 			pulse_frame = clampi(int(floor(pulse.progress * 4.0)), 0, 3)
+		var from_center: Vector2 = BoardArt.cell_center(pulse.from_cell, layout)
+		var target_center: Vector2 = BoardArt.cell_center(pulse.target_cell, layout)
+		var pulse_pos: Vector2 = from_center.lerp(target_center, pulse.progress)
 		(
 			pulses
 			. append(
@@ -79,6 +84,7 @@ static func build(view: SgBoardView) -> Dictionary:
 					"static_marker": pulse.static_marker,
 					"path": BoardArt.pulse_sheet_path(pulse.channel),
 					"frame": pulse_frame,
+					"pulse_rect": BoardPainter.pulse_draw_rect(pulse_pos, layout),
 					"wobble_offset": Vector2.ZERO,
 				}
 			)
@@ -129,8 +135,8 @@ static func build(view: SgBoardView) -> Dictionary:
 	var flourishes: Dictionary = {}
 	for cell: Vector2i in view._flourishes.keys():
 		var flourish = view._flourishes[cell]
-		flourishes[cell] = clampi(
-			int(floor(flourish.elapsed / flourish.frame_duration)), 0, flourish.frame_count - 1
+		flourishes[cell] = BoardArt.flourish_frame_for_elapsed(
+			flourish.elapsed, flourish.frame_durations_ms
 		)
 	var blocked_cells: Array[Vector2i] = []
 	var flower_cells: Array[Vector2i] = []
@@ -143,6 +149,8 @@ static func build(view: SgBoardView) -> Dictionary:
 			source_cells.append(source.cell)
 	return {
 		"layout": layout,
+		"is_sandbox": view.is_sandbox,
+		"frame_path": BoardPainter.board_frame_path(view.is_sandbox),
 		"grid_size": view._grid_size,
 		"blocked_cells": blocked_cells,
 		"flower_cells": flower_cells,

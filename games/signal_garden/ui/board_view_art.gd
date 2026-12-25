@@ -5,15 +5,19 @@ extends RefCounted
 const Sg := preload("res://games/signal_garden/core/sg_types.gd")
 const Sim := preload("res://games/signal_garden/core/simulation.gd")
 
-const VIEW_SIZE: Vector2 = Vector2(208.0, 208.0)
+const VIEW_SIZE: Vector2 = Vector2(296.0, 264.0)
 const FRAME_MARGIN: float = 4.0
+const FRAME_SLICE_MARGIN: float = 18.0
 const PREFERRED_CELL: int = 32
+const MAX_INTEGER_SCALE: int = 2
 const HIT_SNAP_PADDING: float = 8.0
 const MIN_DIMENSION: int = 1
 const MAX_DIMENSION: int = 12
 
 const ART_SG: String = "res://assets/art/sg/"
 const ART_UI: String = "res://assets/art/ui/"
+const BOARD_FRAME_PATH: String = ART_UI + "ui_board_frame.png"
+const SANDBOX_FRAME_PATH: String = ART_UI + "ui_sandbox_frame.png"
 const FLOWER_BASE_PATH: String = ART_SG + "sg_flower_base.png"
 const FLOWER_REQUIRED_PATH: String = ART_SG + "sg_flower_required.sheet.png"
 const FLOWER_ACCUMULATED_PATH: String = ART_SG + "sg_flower_accumulated.sheet.png"
@@ -84,8 +88,12 @@ const BLOCK_REASON_ICON_PATHS: Dictionary = {
 const PULSE_DURATION: float = 0.22
 const BLOCK_DURATION: float = 0.34
 const NUDGE_DURATION: float = 0.28
-const FLOURISH_FRAME_DURATION: float = 0.16
+## Per-frame bloom flourish durations in milliseconds (RM-16).
+## Synced by contract test to sg_flower_bloom_flourish.sheet.json frames 1..4;
+## frame 0 omits duration in px 1.4 and defaults to 120 ms (740 ms total).
+const FLOURISH_FRAME_DURATIONS_MS: Array[int] = [120, 120, 140, 160, 200]
 const FLOURISH_FRAMES: int = 5
+const FLOURISH_TIME_EPSILON_MS: float = 0.0001
 const GLOW_FRAME_DURATION: float = 0.16
 const GLOW_FRAMES: int = 4
 
@@ -94,7 +102,8 @@ static func compute_layout(
 	grid_size: Vector2i,
 	view_size: Vector2 = VIEW_SIZE,
 	frame_margin: float = FRAME_MARGIN,
-	preferred_cell: int = PREFERRED_CELL
+	preferred_cell: int = PREFERRED_CELL,
+	max_integer_scale: int = MAX_INTEGER_SCALE
 ) -> Dictionary:
 	var cols: int = clampi(grid_size.x, MIN_DIMENSION, MAX_DIMENSION)
 	var rows: int = clampi(grid_size.y, MIN_DIMENSION, MAX_DIMENSION)
@@ -104,19 +113,55 @@ static func compute_layout(
 	inner.y = maxf(inner.y, 1.0)
 	var fit_x: int = int(floor(inner.x / float(cols)))
 	var fit_y: int = int(floor(inner.y / float(rows)))
-	var cell_size: int = maxi(1, mini(preferred_cell, mini(fit_x, fit_y)))
+	var max_fit: int = mini(fit_x, fit_y)
+	var safe_preferred: int = maxi(preferred_cell, 1)
+	var cell_size: int = 1
+	var cell_scale: int = 1
+	if max_fit >= safe_preferred:
+		cell_scale = clampi(
+			int(floor(float(max_fit) / float(safe_preferred))), 1, maxi(max_integer_scale, 1)
+		)
+		cell_size = safe_preferred * cell_scale
+	else:
+		cell_size = maxi(1, max_fit)
 	var grid_px: Vector2 = Vector2(cols * cell_size, rows * cell_size)
-	var origin: Vector2 = (safe_view - grid_px) * 0.5
+	var origin: Vector2 = ((safe_view - grid_px) * 0.5).floor()
 	return {
 		"cols": cols,
 		"rows": rows,
 		"cell_size": cell_size,
+		"cell_scale": cell_scale,
 		"origin": origin,
 		"view_size": safe_view,
 		"frame_margin": frame_margin,
 		"frame_rect": Rect2(Vector2.ZERO, safe_view),
 		"grid_rect": Rect2(origin, grid_px),
 	}
+
+
+static func flourish_total_duration(
+	durations_ms: Array[int] = FLOURISH_FRAME_DURATIONS_MS
+) -> float:
+	if durations_ms.is_empty():
+		return 0.0
+	var total_ms: int = 0
+	for duration_ms: int in durations_ms:
+		total_ms += maxi(duration_ms, 0)
+	return float(total_ms) * 0.001
+
+
+static func flourish_frame_for_elapsed(
+	elapsed: float, durations_ms: Array[int] = FLOURISH_FRAME_DURATIONS_MS
+) -> int:
+	if durations_ms.is_empty():
+		return -1
+	var elapsed_ms: float = maxf(elapsed, 0.0) * 1000.0
+	var cursor_ms: float = 0.0
+	for index: int in range(durations_ms.size()):
+		cursor_ms += float(maxi(durations_ms[index], 0))
+		if elapsed_ms + FLOURISH_TIME_EPSILON_MS < cursor_ms:
+			return index
+	return durations_ms.size() - 1
 
 
 static func cell_rect(cell: Vector2i, layout: Dictionary) -> Rect2:
@@ -228,11 +273,11 @@ static func flower_mask_frame(channel_mask: int) -> int:
 			return 0
 
 
-static func flower_required_frame(required_channels: int) -> int:
+static func _flower_required_frame(required_channels: int) -> int:
 	return flower_mask_frame(required_channels)
 
 
-static func flower_accumulated_frame(accumulated_channels: int) -> int:
+static func _flower_accumulated_frame(accumulated_channels: int) -> int:
 	if accumulated_channels == Sg.CHANNEL_NONE:
 		return -1
 	return flower_mask_frame(accumulated_channels)
@@ -241,11 +286,11 @@ static func flower_accumulated_frame(accumulated_channels: int) -> int:
 static func flower_art_info(
 	required_channels: int, accumulated_channels: int, bloomed: bool, flourish_frame: int = -1
 ) -> Dictionary:
-	var accumulated_frame: int = flower_accumulated_frame(accumulated_channels)
+	var accumulated_frame: int = _flower_accumulated_frame(accumulated_channels)
 	return {
 		"base_path": FLOWER_BASE_PATH,
 		"required_path": FLOWER_REQUIRED_PATH,
-		"required_frame": flower_required_frame(required_channels),
+		"required_frame": _flower_required_frame(required_channels),
 		"accumulated_path": FLOWER_ACCUMULATED_PATH,
 		"accumulated_frame": accumulated_frame,
 		"bloomed_path": FLOWER_BLOOMED_PATH,

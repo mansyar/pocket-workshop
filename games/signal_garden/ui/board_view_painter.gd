@@ -38,6 +38,8 @@ const TX_DELAY: Texture2D = preload("res://assets/art/sg/sg_tile_delay.png")
 const TX_VALVE: Texture2D = preload("res://assets/art/sg/sg_tile_valve.sheet.png")
 const TX_FILTER: Texture2D = preload("res://assets/art/sg/sg_tile_filter.sheet.png")
 const TX_GATE: Texture2D = preload("res://assets/art/sg/sg_tile_gate.sheet.png")
+const TX_BOARD_FRAME: Texture2D = preload("res://assets/art/ui/ui_board_frame.png")
+const TX_SANDBOX_FRAME: Texture2D = preload("res://assets/art/ui/ui_sandbox_frame.png")
 const TX_ICON_HINT: Texture2D = preload("res://assets/art/ui/ui_icon_hint.png")
 const TX_ICON_REMOVE: Texture2D = preload("res://assets/art/ui/ui_icon_remove.png")
 const TX_ICON_WATER: Texture2D = preload("res://assets/art/ui/ui_icon_water.png")
@@ -65,11 +67,71 @@ const PATH_TEXTURES: Dictionary = {
 	BoardArt.ART_SG + "sg_tile_valve.sheet.png": TX_VALVE,
 	BoardArt.ART_SG + "sg_tile_filter.sheet.png": TX_FILTER,
 	BoardArt.ART_SG + "sg_tile_gate.sheet.png": TX_GATE,
+	BoardArt.BOARD_FRAME_PATH: TX_BOARD_FRAME,
+	BoardArt.SANDBOX_FRAME_PATH: TX_SANDBOX_FRAME,
 	BoardArt.ART_UI + "ui_icon_hint.png": TX_ICON_HINT,
 	BoardArt.ART_UI + "ui_icon_remove.png": TX_ICON_REMOVE,
 	BoardArt.ART_UI + "ui_icon_water.png": TX_ICON_WATER,
 	BoardArt.ART_UI + "ui_icon_light.png": TX_ICON_LIGHT,
 }
+
+static var _board_frame_style: StyleBoxTexture = null
+static var _sandbox_frame_style: StyleBoxTexture = null
+
+
+static func _frame_style(is_sandbox: bool) -> StyleBoxTexture:
+	if is_sandbox:
+		if _sandbox_frame_style == null:
+			_sandbox_frame_style = _make_frame_style(TX_SANDBOX_FRAME)
+		return _sandbox_frame_style
+	if _board_frame_style == null:
+		_board_frame_style = _make_frame_style(TX_BOARD_FRAME)
+	return _board_frame_style
+
+
+static func _make_frame_style(texture: Texture2D) -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = texture
+	style.texture_margin_left = BoardArt.FRAME_SLICE_MARGIN
+	style.texture_margin_top = BoardArt.FRAME_SLICE_MARGIN
+	style.texture_margin_right = BoardArt.FRAME_SLICE_MARGIN
+	style.texture_margin_bottom = BoardArt.FRAME_SLICE_MARGIN
+	style.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
+	style.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
+	return style
+
+
+static func board_frame_path(is_sandbox: bool) -> String:
+	return BoardArt.SANDBOX_FRAME_PATH if is_sandbox else BoardArt.BOARD_FRAME_PATH
+
+
+static func pulse_draw_rect(center: Vector2, layout: Dictionary) -> Rect2:
+	var cell_size: int = int(layout.get("cell_size", BoardArt.PREFERRED_CELL))
+	var scale_factor: int = maxi(1, int(floor(float(cell_size) / float(FRAME_SIZE))))
+	var pulse_px: float = float(FRAME_SIZE * scale_factor)
+	var pos: Vector2 = (center - Vector2(pulse_px, pulse_px) * 0.5).floor()
+	return Rect2(pos, Vector2(pulse_px, pulse_px))
+
+
+static func locked_marker_rect(cell_rect_val: Rect2) -> Rect2:
+	var cell_w: int = int(round(cell_rect_val.size.x))
+	# On 2x (64 px) tiles, draw the 32x32 padlock at native 1x in the top-right corner.
+	# On 1x (32 px) tiles, halve cleanly (1:2 = 16x16) so conduits stay readable on 5x-7x cards.
+	var marker_px: int = FRAME_SIZE
+	if cell_w >= FRAME_SIZE * 2:
+		marker_px = FRAME_SIZE
+	elif cell_w >= FRAME_SIZE:
+		marker_px = 16
+	else:
+		marker_px = maxi(8, mini(16, cell_w))
+	var pos: Vector2 = (
+		Vector2(
+			cell_rect_val.position.x + cell_rect_val.size.x - float(marker_px),
+			cell_rect_val.position.y
+		)
+		. floor()
+	)
+	return Rect2(pos, Vector2(float(marker_px), float(marker_px)))
 
 
 static func draw(view: SgBoardView) -> void:
@@ -87,34 +149,8 @@ static func draw(view: SgBoardView) -> void:
 
 
 static func _draw_frame(view: SgBoardView, layout: Dictionary) -> void:
-	var frame_view: Vector2 = layout["view_size"]
-	var frame_rect: Rect2 = Rect2(Vector2.ZERO, frame_view)
-	view.draw_rect(frame_rect, WarmGardenPalette.TERRACOTTA_DEEP)
-	view.draw_rect(frame_rect.grow(-1.0), WarmGardenPalette.BARK)
-	view.draw_rect(frame_rect.grow(-3.0), WarmGardenPalette.TERRACOTTA)
-	var inner: Rect2 = frame_rect.grow(-4.0)
-	view.draw_rect(inner, WarmGardenPalette.CREAM_SHADOW)
-	# Storybook corner vines drawn with palette colours.
-	var corner: float = 8.0
-	for offset: Vector2 in [
-		Vector2(2.0, 2.0),
-		Vector2(frame_view.x - 2.0, 2.0),
-		Vector2(2.0, frame_view.y - 2.0),
-		Vector2(frame_view.x - 2.0, frame_view.y - 2.0),
-	]:
-		view.draw_circle(offset, 2.0, WarmGardenPalette.LEAF_LIGHT)
-	view.draw_rect(Rect2(Vector2(2.0, 2.0), Vector2(corner, 2.0)), WarmGardenPalette.LEAF)
-	view.draw_rect(
-		Rect2(Vector2(frame_view.x - 2.0 - corner, 2.0), Vector2(corner, 2.0)),
-		WarmGardenPalette.LEAF
-	)
-	view.draw_rect(
-		Rect2(Vector2(2.0, frame_view.y - 4.0), Vector2(corner, 2.0)), WarmGardenPalette.LEAF
-	)
-	view.draw_rect(
-		Rect2(Vector2(frame_view.x - 2.0 - corner, frame_view.y - 4.0), Vector2(corner, 2.0)),
-		WarmGardenPalette.LEAF
-	)
+	var frame_rect: Rect2 = Rect2(Vector2.ZERO, layout["view_size"])
+	view.draw_style_box(_frame_style(view.is_sandbox), frame_rect)
 
 
 static func _draw_cells(view: SgBoardView, layout: Dictionary) -> void:
@@ -146,8 +182,8 @@ static func _draw_flowers(view: SgBoardView, layout: Dictionary) -> void:
 		var glow_frame: int = -1
 		if view._flourishes.has(flower.cell):
 			var flourish = view._flourishes[flower.cell]
-			flourish_frame = clampi(
-				int(floor(flourish.elapsed / flourish.frame_duration)), 0, flourish.frame_count - 1
+			flourish_frame = BoardArt.flourish_frame_for_elapsed(
+				flourish.elapsed, flourish.frame_durations_ms
 			)
 			glow_frame = view._glow_frame_for(flourish.elapsed)
 		var info: Dictionary = BoardArt.flower_art_info(
@@ -194,11 +230,7 @@ static func _draw_tiles(view: SgBoardView, layout: Dictionary) -> void:
 			view.draw_texture_rect(texture, local_rect, false)
 		view.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if tile.locked:
-			var marker_size: float = maxf(8.0, rect.size.x * 0.5)
-			var marker_rect: Rect2 = Rect2(
-				rect.position + Vector2(rect.size.x - marker_size, 0.0),
-				Vector2(marker_size, marker_size)
-			)
+			var marker_rect: Rect2 = locked_marker_rect(rect)
 			_draw_texture_in_rect(view, TX_LOCKED_MARKER, marker_rect)
 
 
@@ -314,8 +346,7 @@ static func _draw_pulses(view: SgBoardView, layout: Dictionary) -> void:
 		var frame: int = 0
 		if not pulse.static_marker:
 			frame = clampi(int(floor(pulse.progress * 4.0)), 0, 3)
-		var size: float = float(layout["cell_size"]) * 0.8
-		var rect: Rect2 = Rect2(pos - Vector2(size, size) * 0.5, Vector2(size, size))
+		var rect: Rect2 = pulse_draw_rect(pos, layout)
 		var texture: Texture2D = (
 			TX_PULSE_LIGHT if pulse.channel == Sg.CHANNEL_LIGHT else TX_PULSE_WATER
 		)

@@ -48,7 +48,13 @@ const GATE_FIXTURE_JSON: String = """{
 func _view() -> SgBoardView:
 	var view: SgBoardView = BoardViewScript.new()
 	auto_free(view)
-	view.size = BoardViewScript.VIEW_SIZE
+	view.size = Vector2(208.0, 208.0)
+	return view
+
+
+func _hero_view() -> SgBoardView:
+	var view: SgBoardView = BoardViewScript.new()
+	auto_free(view)
 	return view
 
 
@@ -87,6 +93,7 @@ func _event(
 
 
 func test_geometry_layouts_cover_1x1_4x3_7x7_and_12x12_without_clipping() -> void:
+	var legacy_view_size: Vector2 = Vector2(208.0, 208.0)
 	var sizes: Array[Vector2i] = [
 		Vector2i(1, 1),
 		Vector2i(4, 3),
@@ -95,48 +102,155 @@ func test_geometry_layouts_cover_1x1_4x3_7x7_and_12x12_without_clipping() -> voi
 		Vector2i(12, 12),
 	]
 	for grid_size: Vector2i in sizes:
-		var layout: Dictionary = BoardViewScript.compute_layout(grid_size)
+		var layout: Dictionary = BoardViewScript.compute_layout(grid_size, legacy_view_size)
 		var cell_size: int = int(layout["cell_size"])
 		var origin: Vector2 = layout["origin"]
 		var grid_rect: Rect2 = layout["grid_rect"]
-		var view_size: Vector2 = BoardViewScript.VIEW_SIZE
 		assert_gt(cell_size, 0, "cell size positive")
 		assert_gte(origin.x, BoardViewScript.FRAME_MARGIN, "left frame clear")
 		assert_gte(origin.y, BoardViewScript.FRAME_MARGIN, "top frame clear")
-		assert_lte(grid_rect.end.x, view_size.x - BoardViewScript.FRAME_MARGIN, "right clear")
-		assert_lte(grid_rect.end.y, view_size.y - BoardViewScript.FRAME_MARGIN, "bottom clear")
-		assert_eq(cell_size, mini(BoardViewScript.PREFERRED_CELL, cell_size))
+		assert_lte(
+			grid_rect.end.x, legacy_view_size.x - BoardViewScript.FRAME_MARGIN, "right clear"
+		)
+		assert_lte(
+			grid_rect.end.y, legacy_view_size.y - BoardViewScript.FRAME_MARGIN, "bottom clear"
+		)
+		assert_eq(
+			cell_size,
+			mini(BoardViewScript.PREFERRED_CELL * BoardViewScript.MAX_INTEGER_SCALE, cell_size)
+		)
 		for y: int in range(grid_size.y):
 			for x: int in range(grid_size.x):
 				var cell: Vector2i = Vector2i(x, y)
 				var rect: Rect2 = BoardViewScript.cell_rect(cell, layout)
 				assert_true(grid_rect.encloses(rect), "cell inside grid")
 				assert_almost_eq(rect.size.x, rect.size.y, 0.001)
-				var hit: Vector2i = BoardViewScript.hit_cell(rect.get_center(), grid_size)
+				var hit: Vector2i = BoardViewScript.hit_cell(
+					rect.get_center(), grid_size, legacy_view_size
+				)
 				assert_eq(hit, cell, "center maps to cell")
 		assert_gte(absf(origin.x - origin.y), 0.0)
-	# Exact cell sizes for the authoritative footprints.
-	assert_eq(int(BoardViewScript.compute_layout(Vector2i(4, 3))["cell_size"]), 32)
-	assert_eq(int(BoardViewScript.compute_layout(Vector2i(7, 7))["cell_size"]), 28)
-	assert_eq(int(BoardViewScript.compute_layout(Vector2i(12, 12))["cell_size"]), 16)
-	var single: Dictionary = BoardViewScript.compute_layout(Vector2i(1, 1))
+	# Exact cell sizes for the legacy 208x208 footprints.
+	assert_eq(
+		int(BoardViewScript.compute_layout(Vector2i(4, 3), legacy_view_size)["cell_size"]), 32
+	)
+	assert_eq(
+		int(BoardViewScript.compute_layout(Vector2i(7, 7), legacy_view_size)["cell_size"]), 28
+	)
+	assert_eq(
+		int(BoardViewScript.compute_layout(Vector2i(12, 12), legacy_view_size)["cell_size"]), 16
+	)
+	var single: Dictionary = BoardViewScript.compute_layout(Vector2i(1, 1), legacy_view_size)
 	var single_rect: Rect2 = BoardViewScript.cell_rect(Vector2i.ZERO, single)
-	assert_eq(single_rect.size, Vector2(32, 32))
-	assert_eq(BoardViewScript.hit_cell(Vector2(100, 100), Vector2i(1, 1)), Vector2i.ZERO)
-	assert_eq(BoardViewScript.hit_cell(Vector2(-1, 10), Vector2i(1, 1)), Vector2i(-1, -1))
-	assert_eq(BoardViewScript.hit_cell(Vector2(210, 10), Vector2i(1, 1)), Vector2i(-1, -1))
-	assert_eq(BoardViewScript.hit_cell(Vector2(10, 10), Vector2i(1, 1)), Vector2i(-1, -1))
+	assert_eq(single_rect.size, Vector2(64, 64))
+	assert_eq(
+		BoardViewScript.hit_cell(Vector2(100, 100), Vector2i(1, 1), legacy_view_size), Vector2i.ZERO
+	)
+	assert_eq(
+		BoardViewScript.hit_cell(Vector2(-1, 10), Vector2i(1, 1), legacy_view_size),
+		Vector2i(-1, -1)
+	)
+	assert_eq(
+		BoardViewScript.hit_cell(Vector2(210, 10), Vector2i(1, 1), legacy_view_size),
+		Vector2i(-1, -1)
+	)
+	assert_eq(
+		BoardViewScript.hit_cell(Vector2(10, 10), Vector2i(1, 1), legacy_view_size),
+		Vector2i(-1, -1)
+	)
 	# Generous snapping around grid corners and edges for a 7x7 board.
-	var seven: Dictionary = BoardViewScript.compute_layout(Vector2i(7, 7))
+	var seven: Dictionary = BoardViewScript.compute_layout(Vector2i(7, 7), legacy_view_size)
 	var seven_grid: Rect2 = seven["grid_rect"]
 	var near_right: Vector2 = Vector2(seven_grid.end.x + 3.0, seven_grid.position.y + 10.0)
-	assert_eq(BoardViewScript.hit_cell(near_right, Vector2i(7, 7)), Vector2i(6, 0))
+	assert_eq(
+		BoardViewScript.hit_cell(near_right, Vector2i(7, 7), legacy_view_size), Vector2i(6, 0)
+	)
 	var near_left: Vector2 = seven_grid.position - Vector2(3, 0)
-	assert_eq(BoardViewScript.hit_cell(near_left, Vector2i(7, 7)), Vector2i(0, 0))
-	assert_eq(BoardViewScript.hit_cell(Vector2(0, 0), Vector2i(7, 7)), Vector2i(0, 0))
-	var four_layout: Dictionary = BoardViewScript.compute_layout(Vector2i(4, 3))
+	assert_eq(BoardViewScript.hit_cell(near_left, Vector2i(7, 7), legacy_view_size), Vector2i(0, 0))
+	assert_eq(
+		BoardViewScript.hit_cell(Vector2(0, 0), Vector2i(7, 7), legacy_view_size), Vector2i(0, 0)
+	)
+	var four_layout: Dictionary = BoardViewScript.compute_layout(Vector2i(4, 3), legacy_view_size)
 	assert_eq(four_layout["grid_rect"], Rect2(40, 56, 128, 96))
-	assert_eq(BoardViewScript.hit_cell(Vector2(2, 2), Vector2i(4, 3)), Vector2i(-1, -1))
+	assert_eq(
+		BoardViewScript.hit_cell(Vector2(2, 2), Vector2i(4, 3), legacy_view_size), Vector2i(-1, -1)
+	)
+
+
+func test_hero_plot_integer_scaling_pulse_rects_locked_markers_and_frame_variants() -> void:
+	assert_eq(BoardViewScript.VIEW_SIZE, Vector2(296.0, 264.0))
+	var view: SgBoardView = _hero_view()
+	assert_eq(view.size, Vector2(296.0, 264.0))
+	# 3x3 and 4x4 render at exact 2x (64x64) inside the 296x264 hero plot.
+	for grid_2x: Vector2i in [Vector2i(3, 3), Vector2i(4, 3), Vector2i(4, 4)]:
+		var layout_2x: Dictionary = BoardViewScript.compute_layout(grid_2x)
+		assert_eq(int(layout_2x["cell_size"]), 64, "2x cell size for %s" % str(grid_2x))
+		assert_eq(int(layout_2x["cell_scale"]), 2, "integer scale 2 for %s" % str(grid_2x))
+		var origin_2x: Vector2 = layout_2x["origin"]
+		assert_eq(origin_2x, origin_2x.floor(), "integer origin")
+		var pulse_2x: Rect2 = BoardViewScript.pulse_draw_rect(
+			BoardViewScript.cell_center(Vector2i.ZERO, layout_2x), layout_2x
+		)
+		assert_eq(pulse_2x.size, Vector2(64.0, 64.0), "2x native pulse size")
+		assert_eq(pulse_2x.position, pulse_2x.position.floor(), "pixel-snapped pulse")
+		var lock_2x: Rect2 = BoardViewScript.locked_marker_rect(
+			BoardViewScript.cell_rect(Vector2i.ZERO, layout_2x)
+		)
+		assert_eq(lock_2x.size, Vector2(32.0, 32.0), "native 1x lock badge on 2x tile")
+		assert_eq(lock_2x.position, lock_2x.position.floor(), "pixel-snapped lock badge")
+	# 5x5, 6x6, and 7x7 render at exact 1x (32x32) inside the 296x264 hero plot.
+	for grid_1x: Vector2i in [
+		Vector2i(5, 4), Vector2i(5, 5), Vector2i(6, 5), Vector2i(6, 6), Vector2i(7, 7)
+	]:
+		var layout_1x: Dictionary = BoardViewScript.compute_layout(grid_1x)
+		assert_eq(int(layout_1x["cell_size"]), 32, "1x cell size for %s" % str(grid_1x))
+		assert_eq(int(layout_1x["cell_scale"]), 1, "integer scale 1 for %s" % str(grid_1x))
+		var origin_1x: Vector2 = layout_1x["origin"]
+		assert_eq(origin_1x, origin_1x.floor(), "integer origin")
+		var pulse_1x: Rect2 = BoardViewScript.pulse_draw_rect(
+			BoardViewScript.cell_center(Vector2i.ZERO, layout_1x), layout_1x
+		)
+		assert_eq(pulse_1x.size, Vector2(32.0, 32.0), "1x native pulse size (no 0.8x)")
+		assert_eq(pulse_1x.position, pulse_1x.position.floor(), "pixel-snapped pulse")
+		var lock_1x: Rect2 = BoardViewScript.locked_marker_rect(
+			BoardViewScript.cell_rect(Vector2i.ZERO, layout_1x)
+		)
+		assert_eq(lock_1x.size, Vector2(16.0, 16.0), "1:2 lock badge keeps 32x32 conduit readable")
+		assert_eq(lock_1x.position, lock_1x.position.floor(), "pixel-snapped lock badge")
+	# Tiny fallback views clamp safely without division-by-zero or zero cells.
+	var tiny_layout: Dictionary = BoardViewScript.compute_layout(
+		Vector2i(7, 7), Vector2(16.0, 16.0)
+	)
+	assert_gte(int(tiny_layout["cell_size"]), 1)
+	# Frame variant switches cleanly between Cards (ui_board_frame) and Sandbox (ui_sandbox_frame).
+	assert_false(view.is_sandbox)
+	assert_eq(BoardViewScript.board_frame_path(false), "res://assets/art/ui/ui_board_frame.png")
+	assert_eq(BoardViewScript.board_frame_path(true), "res://assets/art/ui/ui_sandbox_frame.png")
+	assert_eq(view.get_render_snapshot()["frame_path"], "res://assets/art/ui/ui_board_frame.png")
+	assert_false(bool(view.get_render_snapshot()["is_sandbox"]))
+	view.set_sandbox(true)
+	assert_true(view.is_sandbox)
+	assert_true(bool(view.get_render_snapshot()["is_sandbox"]))
+	assert_eq(view.get_render_snapshot()["frame_path"], "res://assets/art/ui/ui_sandbox_frame.png")
+	# Snapshot pulse_rect and locked_marker_rect match the integer helpers.
+	view.set_board(_board_for(CARD_01))
+	var card_snap: Dictionary = view.get_render_snapshot()
+	var locked_cell: Vector2i = card_snap["locked_cells"][0]
+	assert_eq(card_snap["tiles"][locked_cell]["locked_marker_rect"].size, Vector2(32.0, 32.0))
+	view.apply_tick_events(
+		[
+			_event(
+				Sim.EVENT_EMISSION,
+				Vector2i(0, 1),
+				Vector2i(0, 1),
+				Vector2i(1, 1),
+				Sg.CHANNEL_WATER,
+				Sg.Direction.EAST
+			)
+		]
+	)
+	var pulse_snap: Dictionary = view.get_render_snapshot()["pulses"][0]
+	assert_eq(pulse_snap["pulse_rect"].size, Vector2(64.0, 64.0))
 
 
 func test_tile_art_mapping_all_types_states_and_clockwise_rotation() -> void:
@@ -233,7 +347,8 @@ func test_flower_art_contract_layers_required_accumulated_bloomed_and_flourish()
 	assert_false(bool(flourishing["draw_accumulated"]))
 	assert_eq(int(flourishing["flourish_frame"]), 3)
 	assert_eq(BoardViewScript.FLOURISH_FRAMES, 5)
-	assert_almost_eq(BoardViewScript.FLOURISH_FRAME_DURATION, 0.16, 0.0001)
+	assert_eq(BoardViewScript.FLOURISH_FRAME_DURATIONS_MS, [120, 120, 140, 160, 200])
+	assert_almost_eq(BoardViewScript.flourish_total_duration(), 0.74, 0.0001)
 	for path: String in [
 		unbloomed["base_path"],
 		unbloomed["required_path"],
@@ -478,12 +593,13 @@ func test_trace_events_pulses_blocks_receptions_flourish_and_final_settle() -> v
 	assert_false(bool(flower["draw_required"]))
 	assert_false(bool(flower["draw_accumulated"]))
 	assert_true(view.has_flourish(flower_cell))
-	for expected_frame: int in range(1, 5):
-		view.advance_visual_time(BoardViewScript.FLOURISH_FRAME_DURATION)
-		assert_eq(view.get_flourish_frame(flower_cell), expected_frame)
+	var expected_steps: Array[float] = [0.12, 0.12, 0.14, 0.16]
+	for step_index: int in range(expected_steps.size()):
+		view.advance_visual_time(expected_steps[step_index])
+		assert_eq(view.get_flourish_frame(flower_cell), step_index + 1)
 		flower = view.get_render_snapshot()["flowers"][flower_cell]
 		assert_gte(int(flower["glow_frame"]), 0)
-	view.advance_visual_time(BoardViewScript.FLOURISH_FRAME_DURATION)
+	view.advance_visual_time(0.20)
 	assert_false(view.has_flourish(flower_cell))
 	flower = view.get_render_snapshot()["flowers"][flower_cell]
 	assert_true(bool(flower["bloomed"]))
@@ -564,6 +680,64 @@ func test_gate_activation_from_control_side_emission() -> void:
 	assert_eq(int(gate["frame"]), 0)
 
 
+func test_flourish_per_frame_boundaries_and_bounds_safety() -> void:
+	var empty_durations: Array[int] = []
+	assert_almost_eq(BoardViewScript.flourish_total_duration(empty_durations), 0.0, 0.0001)
+	assert_eq(BoardViewScript.flourish_frame_for_elapsed(0.0, empty_durations), -1)
+	assert_eq(BoardViewScript.flourish_frame_for_elapsed(-0.5), 0)
+	assert_eq(BoardViewScript.flourish_frame_for_elapsed(0.0), 0)
+	assert_eq(BoardViewScript.flourish_frame_for_elapsed(0.119), 0)
+	assert_eq(BoardViewScript.flourish_frame_for_elapsed(0.120), 1)
+	assert_eq(BoardViewScript.flourish_frame_for_elapsed(0.239), 1)
+	assert_eq(BoardViewScript.flourish_frame_for_elapsed(0.240), 2)
+	assert_eq(BoardViewScript.flourish_frame_for_elapsed(0.379), 2)
+	assert_eq(BoardViewScript.flourish_frame_for_elapsed(0.380), 3)
+	assert_eq(BoardViewScript.flourish_frame_for_elapsed(0.539), 3)
+	assert_eq(BoardViewScript.flourish_frame_for_elapsed(0.540), 4)
+	assert_eq(BoardViewScript.flourish_frame_for_elapsed(0.739), 4)
+	assert_eq(BoardViewScript.flourish_frame_for_elapsed(0.740), 4)
+	assert_eq(BoardViewScript.flourish_frame_for_elapsed(2.0), 4)
+	# Runtime step-by-step playback settles cleanly at 740 ms.
+	var view: SgBoardView = _view()
+	view.set_board(_board_for(CARD_01))
+	var flower_cell := Vector2i(3, 1)
+	var bloom: SgSimulation.TraceEvent = _event(
+		Sim.EVENT_FLOWER_BLOOM,
+		flower_cell,
+		flower_cell,
+		flower_cell,
+		Sg.CHANNEL_WATER,
+		Sg.Direction.EAST,
+		"",
+		Sg.CHANNEL_WATER
+	)
+	view.apply_tick_events([bloom])
+	assert_eq(view.get_flourish_frame(flower_cell), 0)
+	view.advance_visual_time(0.119)
+	assert_eq(view.get_flourish_frame(flower_cell), 0)
+	view.advance_visual_time(0.001)
+	assert_eq(view.get_flourish_frame(flower_cell), 1)
+	view.advance_visual_time(0.119)
+	assert_eq(view.get_flourish_frame(flower_cell), 1)
+	view.advance_visual_time(0.001)
+	assert_eq(view.get_flourish_frame(flower_cell), 2)
+	view.advance_visual_time(0.139)
+	assert_eq(view.get_flourish_frame(flower_cell), 2)
+	view.advance_visual_time(0.001)
+	assert_eq(view.get_flourish_frame(flower_cell), 3)
+	view.advance_visual_time(0.159)
+	assert_eq(view.get_flourish_frame(flower_cell), 3)
+	view.advance_visual_time(0.001)
+	assert_eq(view.get_flourish_frame(flower_cell), 4)
+	view.advance_visual_time(0.199)
+	assert_true(view.has_flourish(flower_cell))
+	assert_eq(view.get_flourish_frame(flower_cell), 4)
+	view.advance_visual_time(0.001)
+	assert_false(view.has_flourish(flower_cell))
+	var flower: Dictionary = view.get_render_snapshot()["flowers"][flower_cell]
+	assert_true(bool(flower["bloomed"]))
+
+
 func test_terminal_completion_clears_bloom_flourish_to_settled_bloomed_sprite() -> void:
 	var view: SgBoardView = _view()
 	view.set_board(_board_for(CARD_01))
@@ -594,7 +768,7 @@ func test_terminal_completion_clears_bloom_flourish_to_settled_bloomed_sprite() 
 	# A later non-terminal tick keeps the ground-up flourish playing.
 	view.apply_tick_events([reception])
 	assert_true(view.has_flourish(flower_cell))
-	view.advance_visual_time(BoardViewScript.FLOURISH_FRAME_DURATION)
+	view.advance_visual_time(0.12)
 	assert_eq(view.get_flourish_frame(flower_cell), 1)
 	var result: SgSimulation.RunResult = Sim.RunResult.new()
 	var bloomed_state: SgSimulation.FlowerRunState = Sim.FlowerRunState.new()
