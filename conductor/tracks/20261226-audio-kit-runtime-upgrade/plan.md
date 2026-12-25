@@ -61,11 +61,15 @@
 - **Covers:** FR-9, NFR-1, NFR-4, NFR-5, AC-10
 - **Touches:** `CREDITS.md`, `tools/audio/README.md`, `CHANGELOG.md`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Update `CREDITS.md`, `tools/audio/README.md`, and `CHANGELOG.md`** — covers: FR-9, NFR-5
-  - [ ] **P3.T1.1: Update `CREDITS.md` audio table (updated durations, Active RMS mastering targets, `24.0 s` ambient `-q:a 5`, CC BY 4.0 unchanged)**
-  - [ ] **P3.T1.2: Update `tools/audio/README.md` to document `--verify` DSP checks and updated `pulse_hum` (2.0 s) / `garden_ambience` (24.0 s) specs**
-  - [ ] **P3.T1.3: Add concise RM-11 entry under `## [0.1.0]` in `CHANGELOG.md` (do not add `## [Unreleased]`, per `tests/test_release_workflow.gd`) noting pending human listening check**
-- [ ] **P3.T2: Verify headless smoke boot and platform export packaging** — covers: NFR-1, NFR-4
-  - [ ] **P3.T2.1: Run headless smoke boot (`--quit-after 2`), confirm `tools/*` remains excluded in `export_presets.cfg`, and record results in phase evidence**
+- [x] **P3.T1: Update `CREDITS.md`, `tools/audio/README.md`, and `CHANGELOG.md`** — covers: FR-9, NFR-5
+  - [x] **P3.T1.1: Update `CREDITS.md` audio table (updated durations, Active RMS mastering targets, `24.0 s` ambient `-q:a 5`, CC BY 4.0 unchanged)**
+  - [x] **P3.T1.2: Update `tools/audio/README.md` to document `--verify` DSP checks and updated `pulse_hum` (2.0 s) / `garden_ambience` (24.0 s) specs**
+  - [x] **P3.T1.3: Add concise RM-11 entry under `## [0.1.0]` in `CHANGELOG.md` (do not add `## [Unreleased]`, per `tests/test_release_workflow.gd`) noting pending human listening check**
+- [x] **P3.T2: Verify headless smoke boot and platform export packaging** — covers: NFR-1, NFR-4
+  - [x] **P3.T2.1: Run headless smoke boot (`--quit-after 2`), confirm `tools/*` remains excluded in `export_presets.cfg`, and record results in phase evidence**
+
+**Result:** verified
+**Checkpoint:** f5528d7
+**Evidence:** conductor/tracks/20261226-audio-kit-runtime-upgrade/verification/phase-3.md
