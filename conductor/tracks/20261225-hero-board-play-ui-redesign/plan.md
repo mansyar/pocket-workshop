@@ -108,3 +108,16 @@
 **Result:** verified
 **Checkpoint:** da5b158
 **Evidence:** conductor/tracks/20261225-hero-board-play-ui-redesign/verification/phase-4.md
+
+## Phase R1: Review Fixes
+
+- **Goal:** Resolve review findings H1, H2, H3, H4, M1, M2, M3, L1, L2, L4, and L5, add regression tests for every live-layout label defect, and capture fresh 640×360 screenshots confirming every fix.
+- **Depends on:** Phase 4
+- **Covers:** H1, H2, H3, H4, M1, M2, M3, L1, L2, L4, L5
+- **Touches:** `games/signal_garden/ui/play_scene_builder.gd`, `games/signal_garden/ui/play_scene_refresh.gd`, `games/signal_garden/ui/garden_shed_page.gd`, `games/signal_garden/ui/postcards_page.gd`, `tests/test_sg_play_scene.gd`, `tests/test_sg_ui_9slice_contract.gd`
+- **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && C:\Godot\godot_console.exe --headless --path . --import && C:\Godot\godot_console.exe --headless --path . --quit-after 2`
+- **Status:** pending
+
+- [ ] **R1.T1: Fix High/Medium play scene layout regressions (H1–H4, M1, M2)** — covers: H1, H2, H3, H4, M1, M2
+- [ ] **R1.T2: Apply Low cleanups (L1, L2, L4) and add live-layout assertions (L5)** — covers: L1, L2, L4, L5
+- [ ] **R1.T3: Re-capture and visually inspect updated 640×360 screenshots (M3)** — covers: M3
