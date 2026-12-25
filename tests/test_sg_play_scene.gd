@@ -889,13 +889,13 @@ func test_scene_loads_headlessly_with_required_nodes_theme_variations_sizes_and_
 		"HeroGarden": Rect2(16, 16, 312, 328),
 		"BoardHeader": Rect2(16, 16, 312, 44),
 		"BoardView": Rect2(24, 60, 296, 264),
-		"StatusRow": Rect2(16, 324, 312, 20),
+		"StatusRow": Rect2(24, 324, 296, 20),
 		"Workbench": Rect2(336, 16, 288, 328),
 		"NavRow": Rect2(336, 16, 288, 44),
-		"HeaderPanel": Rect2(336, 64, 288, 68),
+		"HeaderPanel": Rect2(336, 64, 288, 76),
 		"CompletionPanel": Rect2(336, 64, 288, 128),
-		"TrayPanel": Rect2(336, 136, 288, 108),
-		"ContextRow": Rect2(336, 248, 288, 44),
+		"TrayPanel": Rect2(336, 144, 288, 104),
+		"ContextRow": Rect2(336, 252, 288, 44),
 		"ActionRow": Rect2(336, 300, 288, 44),
 		"SeedNotePanel": Rect2(160, 92, 320, 176),
 		"ErrorPanel": Rect2(120, 80, 400, 200),
@@ -2740,7 +2740,7 @@ func test_status_row_keeps_long_locale_context_button_and_side_info_in_safe_area
 	scene.apply_status_text(long_status)
 	await wait_process_frame()
 	_assert_status_row_fits(scene)
-	assert_eq(row.get_global_rect(), Rect2(16, 324, 312, 20))
+	assert_eq(row.get_global_rect(), Rect2(24, 324, 296, 20))
 	assert_lte(row.get_global_rect().end.y, 344.0)
 	assert_eq(context_button.text, long_context)
 	assert_eq(context_button.tooltip_text, long_context)
@@ -2765,7 +2765,7 @@ func test_status_row_wraps_long_localized_copy_without_clipping_or_overlap() -> 
 	var label: Label = _label(scene, "StatusLabel")
 	var context_button: Button = _button(scene, "ContextButton")
 	var short_rect: Rect2 = row.get_global_rect()
-	assert_eq(short_rect, Rect2(16, 324, 312, 20))
+	assert_eq(short_rect, Rect2(24, 324, 296, 20))
 	var long_text: String = (
 		"Streams rest while the garden waits for a gentle turn of the channel "
 		+ "and soft light reaches every flower today."
@@ -2778,7 +2778,7 @@ func test_status_row_wraps_long_localized_copy_without_clipping_or_overlap() -> 
 	assert_eq(label.text_overrun_behavior, TextServer.OVERRUN_TRIM_ELLIPSIS)
 	assert_eq(label.max_lines_visible, 1)
 	var strip_rect: Rect2 = row.get_global_rect()
-	assert_eq(strip_rect, Rect2(16, 324, 312, 20))
+	assert_eq(strip_rect, Rect2(24, 324, 296, 20))
 	assert_lte(strip_rect.end.x, 328.0)
 	assert_lte(strip_rect.end.y, 344.0)
 	assert_gte(context_button.get_global_rect().size.x, 44.0)
@@ -2786,7 +2786,7 @@ func test_status_row_wraps_long_localized_copy_without_clipping_or_overlap() -> 
 	_assert_status_row_fits(scene)
 	scene.apply_status_text(tr("SG_STATUS_IDLE"))
 	await wait_process_frame()
-	assert_eq(row.get_global_rect(), Rect2(16, 324, 312, 20))
+	assert_eq(row.get_global_rect(), Rect2(24, 324, 296, 20))
 	_assert_status_row_fits(scene)
 
 
@@ -3602,7 +3602,7 @@ func test_sandbox_header_clears_tray_for_all_seeds() -> void:
 			tray.get_global_rect().position.y,
 			"sandbox header clears tray: " + seed
 		)
-		assert_lte(header.size.y, 68.0, "sandbox header height: " + seed)
+		assert_lte(header.size.y, 76.0, "sandbox header height: " + seed)
 		assert_false(_label(scene, "ConstraintKeepLabel").visible)
 		assert_false(_label(scene, "ConstraintMaxLabel").visible)
 
@@ -3763,8 +3763,8 @@ func _assert_eight_tile_tray_fits(scene: SgPlayScene) -> void:
 	var slots: Dictionary = scene.get_tray_buttons()
 	assert_eq(slots.size(), 8)
 	var panel_rect: Rect2 = panel.get_global_rect()
-	assert_eq(panel_rect.position, Vector2(336, 136))
-	assert_eq(panel_rect.size, Vector2(288, 108))
+	assert_eq(panel_rect.position, Vector2(336, 144))
+	assert_eq(panel_rect.size, Vector2(288, 104))
 	assert_gte(panel_rect.position.x, float(SceneScript.SAFE_MARGIN))
 	assert_gte(panel_rect.position.y, float(SceneScript.SAFE_MARGIN))
 	assert_lte(panel_rect.end.x, 640.0 - float(SceneScript.SAFE_MARGIN))
@@ -4104,6 +4104,117 @@ func test_audio_card_complete_not_fired_on_profile_restore_with_completed_cards(
 	assert_true(store.get_completed_cards().has("fixture_01_valve"))
 	assert_eq(spy.count("card_complete"), 0)
 	assert_empty(spy.cues)
+
+
+func test_r1_live_layout_labels_tabs_constraints_and_overlays() -> void:
+	var scene: SgPlayScene = _new_scene(ControllerScript.discover_card_paths())
+	await wait_process_frame()
+	await wait_process_frame()
+
+	# M2: StatusRow shares BoardView's exact horizontal inset.
+	var board_rect: Rect2 = (_node(scene, "BoardView") as Control).get_global_rect()
+	var status_rect: Rect2 = (_node(scene, "StatusRow") as Control).get_global_rect()
+	assert_eq(status_rect.position.x, board_rect.position.x)
+	assert_eq(status_rect.size.x, board_rect.size.x)
+
+	# L4: Overlay dimmers aligned at 0.7 opacity.
+	assert_almost_eq((_node(scene, "SeedDim") as ColorRect).color.a, 0.7, 0.01)
+	assert_almost_eq((_node(scene, "ErrorDim") as ColorRect).color.a, 0.7, 0.01)
+
+	# H4: CardsTab and SandboxTab fit icon + margins + full text.
+	for tab_name: String in ["CardsTab", "SandboxTab"]:
+		var tab: Button = _button(scene, tab_name)
+		var style: StyleBox = tab.get_theme_stylebox("normal")
+		var font: Font = tab.get_theme_font("font")
+		var font_size: int = tab.get_theme_font_size("font_size")
+		var text_w: float = (
+			font.get_string_size(tab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		)
+		var icon_w: float = float(tab.get_theme_constant("icon_max_width"))
+		var h_sep: float = float(tab.get_theme_constant("h_separation"))
+		var needed: float = (
+			style.content_margin_left + icon_w + h_sep + text_w + style.content_margin_right
+		)
+		assert_gte(
+			tab.size.x,
+			needed,
+			"%s width %.1f fits needed %.1f for '%s'" % [tab_name, tab.size.x, needed, tab.text]
+		)
+
+	# H3: ConstraintKeepLabel (Card 20) and ConstraintMaxLabel (Card 14) render visibly.
+	assert_true(scene.controller.select_card(19).ok)
+	scene.refresh_view()
+	await wait_process_frame()
+	var keep_label: Label = _label(scene, "ConstraintKeepLabel")
+	assert_true(keep_label.visible)
+	assert_gt(keep_label.size.x, 0.0, "ConstraintKeepLabel width on Card 20")
+	assert_gt(keep_label.size.x, 120.0, "ConstraintKeepLabel fits 'Sleepy stays closed'")
+
+	assert_true(scene.controller.select_card(13).ok)
+	scene.refresh_view()
+	await wait_process_frame()
+	var max_label: Label = _label(scene, "ConstraintMaxLabel")
+	assert_true(max_label.visible)
+	assert_gt(max_label.size.x, 0.0, "ConstraintMaxLabel width on Card 14")
+	assert_gt(max_label.size.x, 70.0, "ConstraintMaxLabel fits 'Up to N tiles'")
+
+	# M1: All 20 shipped CARD_*_GOAL strings fit untruncated in GoalLabel.
+	var goal_label: Label = _label(scene, "GoalLabel")
+	for card_index: int in range(scene.controller.card_count()):
+		assert_true(scene.controller.select_card(card_index).ok)
+		scene.refresh_view()
+		await wait_process_frame()
+		assert_eq(
+			goal_label.get_visible_line_count(),
+			goal_label.get_line_count(),
+			"GoalLabel untruncated for card %d: '%s'" % [card_index + 1, goal_label.text]
+		)
+
+	# H2: All 20 shipped CARD_*_HINT strings fit untruncated in SeedNotePanel.
+	var hint_label: Label = _label(scene, "HintTextLabel")
+	for card_index: int in range(scene.controller.card_count()):
+		assert_true(scene.controller.select_card(card_index).ok)
+		if not scene.controller.hint_open():
+			scene.controller.toggle_hint()
+		scene.refresh_view()
+		await wait_process_frame()
+		assert_eq(
+			hint_label.get_visible_line_count(),
+			hint_label.get_line_count(),
+			"HintTextLabel untruncated for card %d: '%s'" % [card_index + 1, hint_label.text]
+		)
+	if scene.controller.hint_open():
+		scene.controller.toggle_hint()
+
+	# M1: All 4 SG_SANDBOX_*_NOTE strings fit untruncated in GoalLabel.
+	_press(scene, "SandboxTab")
+	await wait_process_frame()
+	for seed: String in ["blank", "two_brooks", "quiet_corner", "crossroads"]:
+		assert_true(scene.controller.set_sandbox_seed(seed).ok)
+		scene.refresh_view()
+		await wait_process_frame()
+		assert_eq(
+			goal_label.get_visible_line_count(),
+			goal_label.get_line_count(),
+			"GoalLabel untruncated for sandbox seed %s: '%s'" % [seed, goal_label.text]
+		)
+
+	# H1: ErrorDetailLabel has visible height and renders at least 1 line.
+	_store().set_last_active("cards", "")
+	var err_scene: SgPlayScene = _new_scene(
+		["res://project.godot", "res://missing_r1_card.json", CARD_FIXTURE_01]
+	)
+	await wait_process_frame()
+	await wait_process_frame()
+	var err_detail: Label = _label(err_scene, "ErrorDetailLabel")
+	assert_true(err_detail.is_visible_in_tree())
+	assert_gte(err_detail.size.y, 20.0, "ErrorDetailLabel height >= 20")
+	assert_gte(err_detail.get_visible_line_count(), 1, "ErrorDetailLabel visible lines >= 1")
+	assert_eq(
+		err_detail.get_visible_line_count(),
+		err_detail.get_line_count(),
+		"ErrorDetailLabel shows full message"
+	)
 
 
 class AudioSpy:

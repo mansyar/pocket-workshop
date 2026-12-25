@@ -141,7 +141,7 @@ func _build_interface() -> void:
 	var dim := ColorRect.new()
 	dim.name = "Dim"
 	var dim_color: Color = WarmGardenPalette.INK
-	dim_color.a = 0.55
+	dim_color.a = 0.7
 	dim.color = dim_color
 	dim.position = Vector2.ZERO
 	dim.size = VIEW_SIZE

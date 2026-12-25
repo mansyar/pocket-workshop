@@ -171,14 +171,16 @@ const SOFT_CORNER_OFFSETS: Array[int] = [3, 1, 1, 0, 0]
 
 func test_theme_margins_match_declared_nine_slice_contract() -> void:
 	var theme_margins: Dictionary = _theme_margins()
-	var runtime_unwired: Array[String] = [
+	# All four standalone 9-slice textures are wired directly at runtime
+	# (BoardView, PostcardsPage, SgShedSlider) rather than inside storybook_theme.tres.
+	var standalone_9slice: Array[String] = [
 		"ui_board_frame",
 		"ui_postcard_row",
 		"ui_slider_track",
 		"ui_slider_fill",
 	]
 	for texture_name: String in _in_scope_names():
-		if runtime_unwired.has(texture_name):
+		if standalone_9slice.has(texture_name):
 			continue
 		var png_name: String = texture_name + ".png"
 		assert_true(theme_margins.has(png_name), png_name)
@@ -188,7 +190,7 @@ func test_theme_margins_match_declared_nine_slice_contract() -> void:
 			"%s theme margins match declared 9-slice margins" % texture_name
 		)
 	for compact_name: String in COMPACT_9SLICE.keys():
-		if runtime_unwired.has(compact_name):
+		if standalone_9slice.has(compact_name):
 			continue
 		var png_name: String = compact_name + ".png"
 		assert_true(theme_margins.has(png_name), png_name)

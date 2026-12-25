@@ -51,7 +51,7 @@ static func _refresh_header(scene: SgPlayScene, sandbox: bool, has_valid: bool) 
 	if scene._header_panel.theme_type_variation != panel_variation:
 		scene._header_panel.theme_type_variation = panel_variation
 		SceneBuilder._apply_panel_content_margins(
-			scene._header_panel, panel_variation, 14.0, 6.0, 14.0, 6.0
+			scene._header_panel, panel_variation, 12.0, 6.0, 12.0, 6.0
 		)
 	if sandbox:
 		scene._title_label.text = scene.tr(scene.controller.sandbox_title_key())
@@ -81,13 +81,16 @@ static func _refresh_header(scene: SgPlayScene, sandbox: bool, has_valid: bool) 
 	scene._constraint_keep_icon.visible = show_keep
 	scene._constraint_keep_label.visible = show_keep
 	scene._constraint_keep_label.text = scene.tr(scene.KEY_CONSTRAINT_KEEP_CLOSED)
+	scene._constraint_keep_label.tooltip_text = scene._constraint_keep_label.text
 	var show_max: bool = not sandbox and card != null and card.has_max_tiles
 	scene._constraint_max_icon.visible = show_max
 	scene._constraint_max_label.visible = show_max
 	scene._constraint_row.visible = show_keep or show_max
+	scene._goal_label.max_lines_visible = 2 if scene._constraint_row.visible else 3
 	scene._constraint_max_label.text = (
 		scene.tr(scene.KEY_CONSTRAINT_MAX_TILES) % (card.max_tiles if card != null else 0)
 	)
+	scene._constraint_max_label.tooltip_text = scene._constraint_max_label.text
 	scene._prev_seed_button.visible = sandbox
 	scene._next_seed_button.visible = sandbox
 	scene._prev_seed_button.disabled = not sandbox
@@ -284,8 +287,8 @@ static func apply_status_text(scene: SgPlayScene, new_text: String) -> void:
 static func _layout_status_row(scene: SgPlayScene) -> void:
 	if scene._status_row == null or scene._status_label == null:
 		return
-	scene._status_row.position = Vector2(0.0, 308.0)
-	scene._status_row.size = Vector2(312.0, 20.0)
+	scene._status_row.position = Vector2(8.0, 308.0)
+	scene._status_row.size = Vector2(296.0, 20.0)
 	scene._status_label.tooltip_text = scene._status_label.text
 	if scene._selection_label != null:
 		scene._selection_label.visible = scene._selection_label.text.strip_edges() != ""

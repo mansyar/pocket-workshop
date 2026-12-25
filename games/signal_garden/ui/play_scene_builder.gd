@@ -180,7 +180,7 @@ static func _build_board_area(scene: SgPlayScene) -> void:
 static func _build_context_row(scene: SgPlayScene) -> void:
 	scene._context_row = HBoxContainer.new()
 	scene._context_row.name = "ContextRow"
-	scene._context_row.position = Vector2(0, 232)
+	scene._context_row.position = Vector2(0, 236)
 	scene._context_row.size = Vector2(288, 44)
 	scene._context_row.add_theme_constant_override("separation", 6)
 	scene._workbench.add_child(scene._context_row)
@@ -213,9 +213,9 @@ static func _build_header_panel(scene: SgPlayScene) -> void:
 	scene._header_panel.name = "HeaderPanel"
 	scene._header_panel.theme_type_variation = "HeaderPanel"
 	scene._header_panel.position = Vector2(0, 48)
-	scene._header_panel.size = Vector2(288, 68)
+	scene._header_panel.size = Vector2(288, 76)
 	scene._workbench.add_child(scene._header_panel)
-	_apply_panel_content_margins(scene._header_panel, "HeaderPanel", 14.0, 6.0, 14.0, 6.0)
+	_apply_panel_content_margins(scene._header_panel, "HeaderPanel", 12.0, 6.0, 12.0, 6.0)
 
 	var content: VBoxContainer = VBoxContainer.new()
 	content.name = "HeaderContent"
@@ -224,6 +224,7 @@ static func _build_header_panel(scene: SgPlayScene) -> void:
 	scene._header_panel.add_child(content)
 
 	scene._goal_label = scene._make_label("GoalLabel", "BodyLabel")
+	scene._goal_label.add_theme_constant_override("line_spacing", 0)
 	scene._goal_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	scene._goal_label.custom_minimum_size = Vector2(240, 20)
 	scene._goal_label.max_lines_visible = 2
@@ -235,7 +236,7 @@ static func _build_header_panel(scene: SgPlayScene) -> void:
 
 	scene._constraint_row = HBoxContainer.new()
 	scene._constraint_row.name = "ConstraintRow"
-	scene._constraint_row.custom_minimum_size = Vector2(0, 16)
+	scene._constraint_row.custom_minimum_size = Vector2(0, 20)
 	scene._constraint_row.add_theme_constant_override("separation", 4)
 	content.add_child(scene._constraint_row)
 	scene._constraint_keep_icon = scene._make_icon(
@@ -243,8 +244,7 @@ static func _build_header_panel(scene: SgPlayScene) -> void:
 	)
 	scene._constraint_row.add_child(scene._constraint_keep_icon)
 	scene._constraint_keep_label = scene._make_label("ConstraintKeepLabel", "SubtleLabel")
-	scene._constraint_keep_label.clip_text = true
-	scene._constraint_keep_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	scene._constraint_keep_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	scene._constraint_row.add_child(scene._constraint_keep_label)
 	var spacer: Control = Control.new()
 	spacer.name = "ConstraintSpacer"
@@ -256,8 +256,7 @@ static func _build_header_panel(scene: SgPlayScene) -> void:
 	)
 	scene._constraint_row.add_child(scene._constraint_max_icon)
 	scene._constraint_max_label = scene._make_label("ConstraintMaxLabel", "SubtleLabel")
-	scene._constraint_max_label.clip_text = true
-	scene._constraint_max_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	scene._constraint_max_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	scene._constraint_row.add_child(scene._constraint_max_label)
 
 
@@ -265,8 +264,8 @@ static func _build_tray_panel(scene: SgPlayScene) -> void:
 	scene._tray_panel = PanelContainer.new()
 	scene._tray_panel.name = "TrayPanel"
 	scene._tray_panel.theme_type_variation = "TrayPanel"
-	scene._tray_panel.position = Vector2(0, 120)
-	scene._tray_panel.size = Vector2(288, 108)
+	scene._tray_panel.position = Vector2(0, 128)
+	scene._tray_panel.size = Vector2(288, 104)
 	scene._workbench.add_child(scene._tray_panel)
 	_apply_panel_content_margins(scene._tray_panel, "TrayPanel", 8.0, 6.0, 8.0, 6.0)
 
@@ -327,8 +326,8 @@ static func _build_action_row(scene: SgPlayScene) -> void:
 static func _build_status_row(scene: SgPlayScene) -> void:
 	scene._status_row = HBoxContainer.new()
 	scene._status_row.name = "StatusRow"
-	scene._status_row.position = Vector2(0, 308)
-	scene._status_row.size = Vector2(312, 20)
+	scene._status_row.position = Vector2(8, 308)
+	scene._status_row.size = Vector2(296, 20)
 	scene._status_row.add_theme_constant_override("separation", 6)
 	scene._status_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scene._hero_garden.add_child(scene._status_row)
@@ -454,26 +453,28 @@ static func _build_nav_row(scene: SgPlayScene) -> void:
 		"CardsTab", "TabButton", "", scene.ART_UI + "ui_icon_cards.png"
 	)
 	scene._cards_tab.toggle_mode = true
-	scene._cards_tab.custom_minimum_size = Vector2(72, 44)
+	scene._cards_tab.custom_minimum_size = Vector2(82, 44)
 	scene._cards_tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scene._cards_tab.size_flags_stretch_ratio = 0.85
 	scene._cards_tab.clip_text = true
 	scene._cards_tab.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	scene._cards_tab.add_theme_constant_override("h_separation", 4)
+	scene._cards_tab.add_theme_constant_override("h_separation", 3)
 	scene._cards_tab.add_theme_constant_override("icon_max_width", 16)
-	_apply_button_content_margins(scene._cards_tab, "TabButton", 8.0, 10.0, 8.0, 10.0)
+	_apply_button_content_margins(scene._cards_tab, "TabButton", 6.0, 10.0, 6.0, 10.0)
 	scene._nav_row.add_child(scene._cards_tab)
 
 	scene._sandbox_tab = scene._make_button(
 		"SandboxTab", "TabButton", "", scene.ART_UI + "ui_icon_sandbox.png"
 	)
 	scene._sandbox_tab.toggle_mode = true
-	scene._sandbox_tab.custom_minimum_size = Vector2(84, 44)
+	scene._sandbox_tab.custom_minimum_size = Vector2(102, 44)
 	scene._sandbox_tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scene._sandbox_tab.size_flags_stretch_ratio = 1.15
 	scene._sandbox_tab.clip_text = true
 	scene._sandbox_tab.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	scene._sandbox_tab.add_theme_constant_override("h_separation", 4)
+	scene._sandbox_tab.add_theme_constant_override("h_separation", 3)
 	scene._sandbox_tab.add_theme_constant_override("icon_max_width", 16)
-	_apply_button_content_margins(scene._sandbox_tab, "TabButton", 8.0, 10.0, 8.0, 10.0)
+	_apply_button_content_margins(scene._sandbox_tab, "TabButton", 6.0, 10.0, 6.0, 10.0)
 	scene._nav_row.add_child(scene._sandbox_tab)
 
 	scene._postcards_button = scene._make_button(
@@ -501,7 +502,7 @@ static func _build_seed_overlay(scene: SgPlayScene) -> void:
 	scene.add_child(scene._seed_overlay)
 	var dim: ColorRect = ColorRect.new()
 	dim.name = "SeedDim"
-	dim.color = Color(WarmGardenPalette.INK, 0.45)
+	dim.color = Color(WarmGardenPalette.INK, 0.7)
 	dim.position = Vector2.ZERO
 	dim.size = scene.VIEW_SIZE
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -517,9 +518,31 @@ static func _build_seed_overlay(scene: SgPlayScene) -> void:
 	content.name = "SeedContent"
 	content.add_theme_constant_override("separation", 4)
 	scene._seed_panel.add_child(content)
+	var header_row: HBoxContainer = HBoxContainer.new()
+	header_row.name = "SeedHeaderRow"
+	header_row.add_theme_constant_override("separation", 8)
+	content.add_child(header_row)
+	var header_text: VBoxContainer = VBoxContainer.new()
+	header_text.name = "SeedHeaderText"
+	header_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_text.alignment = BoxContainer.ALIGNMENT_CENTER
+	header_text.add_theme_constant_override("separation", 0)
+	header_row.add_child(header_text)
 	scene._seed_title = scene._make_label("SeedTitle", "HeadingLabel")
 	scene._seed_title.add_theme_font_size_override("font_size", 16)
-	content.add_child(scene._seed_title)
+	scene._seed_title.add_theme_constant_override("line_spacing", 0)
+	header_text.add_child(scene._seed_title)
+	scene._hint_icon_label = scene._make_label("HintIconLabel", "SubtleLabel")
+	scene._hint_icon_label.add_theme_constant_override("line_spacing", 0)
+	header_text.add_child(scene._hint_icon_label)
+	scene._seed_close_button = scene._make_button("SeedCloseButton", "SecondaryButton", "")
+	scene._seed_close_button.custom_minimum_size = Vector2(88, 44)
+	_apply_button_content_margins(
+		scene._seed_close_button, "SecondaryButton", 14.0, 8.0, 14.0, 10.0
+	)
+	scene._seed_close_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	scene._seed_close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header_row.add_child(scene._seed_close_button)
 	var body_row: HBoxContainer = HBoxContainer.new()
 	body_row.name = "SeedBodyRow"
 	body_row.add_theme_constant_override("separation", 8)
@@ -533,28 +556,16 @@ static func _build_seed_overlay(scene: SgPlayScene) -> void:
 	scene._hint_pictogram.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	scene._hint_pictogram.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	body_row.add_child(scene._hint_pictogram)
-	var text_column: VBoxContainer = VBoxContainer.new()
-	text_column.name = "SeedTextColumn"
-	text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text_column.alignment = BoxContainer.ALIGNMENT_CENTER
-	text_column.add_theme_constant_override("separation", 2)
-	body_row.add_child(text_column)
-	scene._hint_icon_label = scene._make_label("HintIconLabel", "SubtleLabel")
-	text_column.add_child(scene._hint_icon_label)
 	scene._hint_text_label = scene._make_label("HintTextLabel", "BodyLabel")
 	scene._hint_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	scene._hint_text_label.add_theme_constant_override("line_spacing", 0)
 	scene._hint_text_label.custom_minimum_size = Vector2(180, 40)
-	scene._hint_text_label.max_lines_visible = 4
-	scene._hint_text_label.clip_text = true
+	scene._hint_text_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scene._hint_text_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scene._hint_text_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	scene._hint_text_label.max_lines_visible = 5
 	scene._hint_text_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	text_column.add_child(scene._hint_text_label)
-	scene._seed_close_button = scene._make_button("SeedCloseButton", "SecondaryButton", "")
-	scene._seed_close_button.custom_minimum_size = Vector2(88, 44)
-	_apply_button_content_margins(
-		scene._seed_close_button, "SecondaryButton", 14.0, 8.0, 14.0, 10.0
-	)
-	scene._seed_close_button.size_flags_horizontal = Control.SIZE_SHRINK_END
-	content.add_child(scene._seed_close_button)
+	body_row.add_child(scene._hint_text_label)
 
 
 static func _build_error_overlay(scene: SgPlayScene) -> void:
@@ -567,7 +578,7 @@ static func _build_error_overlay(scene: SgPlayScene) -> void:
 	scene.add_child(scene._error_overlay)
 	var dim: ColorRect = ColorRect.new()
 	dim.name = "ErrorDim"
-	dim.color = Color(WarmGardenPalette.INK, 0.45)
+	dim.color = Color(WarmGardenPalette.INK, 0.7)
 	dim.position = Vector2.ZERO
 	dim.size = scene.VIEW_SIZE
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -585,6 +596,7 @@ static func _build_error_overlay(scene: SgPlayScene) -> void:
 	content.add_theme_constant_override("separation", 4)
 	scene._error_panel.add_child(content)
 	scene._error_message_label = scene._make_label("ErrorMessageLabel", "BodyLabel")
+	scene._error_message_label.add_theme_constant_override("line_spacing", 0)
 	scene._error_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	scene._error_message_label.custom_minimum_size = Vector2(340, 36)
 	scene._error_message_label.max_lines_visible = 3
@@ -597,9 +609,10 @@ static func _build_error_overlay(scene: SgPlayScene) -> void:
 	scene._error_queue_status_label.max_lines_visible = 1
 	content.add_child(scene._error_queue_status_label)
 	scene._error_detail_label = scene._make_label("ErrorDetailLabel", "SubtleLabel")
+	scene._error_detail_label.add_theme_constant_override("line_spacing", 0)
+	scene._error_detail_label.custom_minimum_size = Vector2(340, 40)
 	scene._error_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	scene._error_detail_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	scene._error_detail_label.clip_text = true
 	scene._error_detail_label.max_lines_visible = 2
 	content.add_child(scene._error_detail_label)
 	var queue_row: HBoxContainer = HBoxContainer.new()

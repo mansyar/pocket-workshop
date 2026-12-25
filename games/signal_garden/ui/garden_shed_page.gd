@@ -361,6 +361,7 @@ func _build_interface() -> void:
 	_display_hint.theme_type_variation = "SubtleLabel"
 	_display_hint.custom_minimum_size = Vector2(0.0, 20.0)
 	_display_hint.clip_text = true
+	_display_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_display_section.add_child(_display_hint)
 
 	_shortcuts_legend_label = Label.new()
@@ -547,6 +548,7 @@ func _apply_copy() -> void:
 		tr(KEY_DISPLAY_MODE), tr(KEY_DISPLAY_WINDOWED), tr(KEY_DISPLAY_BORDERLESS)
 	)
 	_display_hint.text = tr(KEY_DISPLAY_HINT)
+	_display_hint.tooltip_text = tr(KEY_DISPLAY_HINT)
 	_resume_button.text = tr(KEY_RESUME)
 	_resume_button.tooltip_text = tr(KEY_RESUME)
 	_back_button.text = tr(KEY_BACK)
