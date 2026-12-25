@@ -43,3 +43,12 @@
 - All `play_scene*.gd` files remain untouched for Phase 3. When Phase 3 places `SgBoardView` into the `(16, 16, 312, 328)` Hero Garden at `296×264`, it should also wire `scene._board_view.set_sandbox(sandbox)` (or `scene._board_view.is_sandbox = sandbox`) inside `play_scene_refresh.gd`.
 - `FLOURISH_TIME_EPSILON_MS = 0.0001` (`0.0000001 s`) guards IEEE-754 cumulative float rounding at exact `120 / 240 / 380 / 540 / 740 ms` step boundaries without shifting frame cadence.
 - Existing `test_geometry_layouts_cover_1x1_4x3_7x7_and_12x12_without_clipping` in `tests/test_sg_board_view.gd` was updated to pass the explicit legacy `208×208` view size and accept `64×64` (`2×`) integer zoom for `1×1` grids.
+
+## Primary verification
+
+- **Command:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
+- **Exit code:** `0`
+- **Result:** `verified` — format and lint passed (`0` issues); `461/461` tests passed (`92.4%` line coverage, `83.1%` branch coverage); Godot headless import exited `0`.
+- **Guard check:** Deterministic guard clean (`0` state violations, `0` secret violations, `0` files outside `Touches`).
+- **Accepted deviations:** (1) `locked_marker_rect()` uses exact `1:2` (`16×16`) on `1×` (`32×32`) tiles so conduits remain legible and native `32×32` on `2×` (`64×64`) tiles; (2) `custom_minimum_size = Vector2.ZERO` until Phase 3 resizes `play_scene_builder.gd`; (3) helper method placement to respect `max-public-methods` lint policy with zero suppressions.
+- **Checkpoint:** `3e4c939`

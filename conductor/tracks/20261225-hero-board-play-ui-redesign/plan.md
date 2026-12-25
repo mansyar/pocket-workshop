@@ -40,17 +40,21 @@
 - **Covers:** FR-3, FR-11, NFR-2, AC-3, AC-11
 - **Touches:** `games/signal_garden/ui/board_view_art.gd`, `games/signal_garden/ui/board_view_painter.gd`, `games/signal_garden/ui/board_view_snapshot.gd`, `games/signal_garden/ui/board_view.gd`, `tests/test_sg_board_view.gd`, `tests/test_sg_art_contract.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Add failing tests for integer scaling and RM-16 per-frame flourish durations** — covers: FR-3, FR-11, AC-3, AC-11
-  - [ ] **P2.T1.1: Assert `compute_layout()` integer zoom** (`64×64` on 3×3/4×4, `32×32` on 5×5–7×7) and native/integer pulse and marker draw rects
-  - [ ] **P2.T1.2: Assert flourish durations `[120, 120, 140, 160, 200]` ms**, frame stepping at `0/120/240/380/540/740 ms`, settlement at `740 ms`, Reduced Motion skip, and metadata sync against `assets/art/sg/sg_flower_bloom_flourish.sheet.json`
-- [ ] **P2.T2: Implement integer scaling and textured board framing in `board_view*.gd`** — covers: FR-3, FR-5, NFR-2
-  - [ ] **P2.T2.1: Update `board_view_art.gd` and `board_view_snapshot.gd`** to support `2×` starter scaling inside the `296×260` hero plot and expose `is_sandbox` frame variant
-  - [ ] **P2.T2.2: Replace procedural `draw_rect`/`draw_circle` frame drawing in `board_view_painter.gd`** with 9-sliced `ui_board_frame.png` / `ui_sandbox_frame.png` and draw pulses/locked markers without fractional downscaling
-- [ ] **P2.T3: Implement per-frame bloom flourish timing (`RM-16`)** — covers: FR-11, AC-11
-  - [ ] **P2.T3.1: Add `FLOURISH_FRAME_DURATIONS_MS` and cumulative lookup helper** (`[120, 120, 140, 160, 200]` ms, total `740 ms`) with bounds safety in `board_view_art.gd`
-  - [ ] **P2.T3.2: Update `SgBoardView.FlourishVisual`, `advance_visual_time()`, and frame index selection** in `board_view.gd` / `board_view_painter.gd` to use cumulative per-frame durations while preserving Reduced Motion instant-bloom
+- [x] **P2.T1: Add failing tests for integer scaling and RM-16 per-frame flourish durations** — covers: FR-3, FR-11, AC-3, AC-11
+  - [x] **P2.T1.1: Assert `compute_layout()` integer zoom** (`64×64` on 3×3/4×4, `32×32` on 5×5–7×7) and native/integer pulse and marker draw rects
+  - [x] **P2.T1.2: Assert flourish durations `[120, 120, 140, 160, 200]` ms**, frame stepping at `0/120/240/380/540/740 ms`, settlement at `740 ms`, Reduced Motion skip, and metadata sync against `assets/art/sg/sg_flower_bloom_flourish.sheet.json`
+- [x] **P2.T2: Implement integer scaling and textured board framing in `board_view*.gd`** — covers: FR-3, FR-5, NFR-2
+  - [x] **P2.T2.1: Update `board_view_art.gd` and `board_view_snapshot.gd`** to support `2×` starter scaling inside the `296×260` hero plot and expose `is_sandbox` frame variant
+  - [x] **P2.T2.2: Replace procedural `draw_rect`/`draw_circle` frame drawing in `board_view_painter.gd`** with 9-sliced `ui_board_frame.png` / `ui_sandbox_frame.png` and draw pulses/locked markers without fractional downscaling
+- [x] **P2.T3: Implement per-frame bloom flourish timing (`RM-16`)** — covers: FR-11, AC-11
+  - [x] **P2.T3.1: Add `FLOURISH_FRAME_DURATIONS_MS` and cumulative lookup helper** (`[120, 120, 140, 160, 200]` ms, total `740 ms`) with bounds safety in `board_view_art.gd`
+  - [x] **P2.T3.2: Update `SgBoardView.FlourishVisual`, `advance_visual_time()`, and frame index selection** in `board_view.gd` / `board_view_painter.gd` to use cumulative per-frame durations while preserving Reduced Motion instant-bloom
+
+**Result:** verified
+**Checkpoint:** 3e4c939
+**Evidence:** conductor/tracks/20261225-hero-board-play-ui-redesign/verification/phase-2.md
 
 ## Phase 3: Hero-Board 640×360 Play Scene, Sandbox Shortcuts & Overlays
 
