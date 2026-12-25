@@ -10,5 +10,5 @@
 - [x] **Track: Stabilize the MVP with cross-platform QA, playtest fixes, and the v0.1.0 release** - [20261222-signal-garden-mvp-release](./archive/20261222-signal-garden-mvp-release/index.md) - chore - high
 - [x] **Track: Rework Signal Garden pixel-art recipes for readability, seam-free 9-slices, and animation** — [20261222-signal-garden-pixel-art-rework](./archive/20261222-signal-garden-pixel-art-rework/index.md) — bug — high
 - [x] **Track: Redesign the 640x360 play UI around a hero garden board and compact storybook workbench** — [20261225-hero-board-play-ui-redesign](./archive/20261225-hero-board-play-ui-redesign/index.md) — feature — high
-- [ ] **Track: Upgrade the synthesized audio kit and runtime cue behavior for balanced, mobile-audible, seamless sound** — [20261226-audio-kit-runtime-upgrade](./tracks/20261226-audio-kit-runtime-upgrade/index.md) — bug — high
+- [~] **Track: Upgrade the synthesized audio kit and runtime cue behavior for balanced, mobile-audible, seamless sound** — [20261226-audio-kit-runtime-upgrade](./tracks/20261226-audio-kit-runtime-upgrade/index.md) — bug — high
 
