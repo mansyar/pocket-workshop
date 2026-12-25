@@ -38,17 +38,21 @@
 - **Covers:** FR-5, FR-6, FR-7, FR-8, NFR-3, AC-6, AC-7, AC-8, AC-9
 - **Touches:** `autoload/audio_director.gd`, `games/signal_garden/ui/play_scene.gd`, `games/signal_garden/ui/play_scene_audio.gd`, `games/signal_garden/ui/play_scene_builder.gd`, `games/signal_garden/ui/play_scene_handlers.gd`, `games/signal_garden/ui/play_scene_refresh.gd`, `tests/test_audio_director.gd`, `tests/test_sg_play_scene.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Enhance `AudioDirector` with 30 ms `pulse_hum` fade and optional `play_cue` gain/pitch overrides** — covers: FR-5, FR-6, NFR-3
-  - [ ] **P2.T1.1: Implement 30 ms fade-in/out tween on `start_pulse_hum()` / `stop_pulse_hum(immediate: bool = false)`, killing conflicting tweens on rapid toggle, immediate stop on `_exit_tree()`, and accurate `is_pulse_hum_active()`**
-  - [ ] **P2.T1.2: Extend `play_cue(cue, volume_db = 0.0, pitch_scale = 1.0)` with safe clamping/finite checks and reset `voice.volume_db` / `voice.pitch_scale` on every voice reuse**
-  - [ ] **P2.T1.3: Add unit tests in `tests/test_audio_director.gd` covering fade lifecycle, rapid toggle, `_exit_tree()` immediate stop, optional gain/pitch overrides, and voice-pool reset**
-- [ ] **P2.T2: Suppress double-fired `ui_click` and add wood-lift cue on tile removal** — covers: FR-7, FR-8
-  - [ ] **P2.T2.1: Forward optional `volume_db`/`pitch_scale` through `play_scene.gd` and `play_scene_audio.gd` (passing 1 arg when defaults are used for spy compatibility)**
-  - [ ] **P2.T2.2: Add `connect_ui_click: bool = true` to `_make_button()` in `play_scene_builder.gd` and omit auto `ui_click` on `RotateButton`, `RemoveButton`, `ContextButton`, and action buttons (`GrowButton`, `UndoButton`, `ResetButton`, `PrevButton`, `NextButton`, `PrevSeedButton`, `NextSeedButton`, `ErrorContinueButton`) plus `TraySlot_*` in `play_scene_refresh.gd`**
-  - [ ] **P2.T2.3: Update `play_scene_handlers.gd` so valid action/nav/tray presses emit `ui_click` (never paired with `invalid`), `Rotate`/`Context` emit only their dedicated cue, and successful `remove_selected_tile()` emits `play_audio_cue("ui_click", -3.0, 0.82)`**
-  - [ ] **P2.T2.4: Update `AudioSpy` and cue-sequence assertions in `tests/test_sg_play_scene.gd` (covering `["rotate"]`, `["valve_toggle"]`, no `ui_click` + `invalid` overlap, and soft lift cue on remove)**
+- [x] **P2.T1: Enhance `AudioDirector` with 30 ms `pulse_hum` fade and optional `play_cue` gain/pitch overrides** — covers: FR-5, FR-6, NFR-3
+  - [x] **P2.T1.1: Implement 30 ms fade-in/out tween on `start_pulse_hum()` / `stop_pulse_hum(immediate: bool = false)`, killing conflicting tweens on rapid toggle, immediate stop on `_exit_tree()`, and accurate `is_pulse_hum_active()`**
+  - [x] **P2.T1.2: Extend `play_cue(cue, volume_db = 0.0, pitch_scale = 1.0)` with safe clamping/finite checks and reset `voice.volume_db` / `voice.pitch_scale` on every voice reuse**
+  - [x] **P2.T1.3: Add unit tests in `tests/test_audio_director.gd` covering fade lifecycle, rapid toggle, `_exit_tree()` immediate stop, optional gain/pitch overrides, and voice-pool reset**
+- [x] **P2.T2: Suppress double-fired `ui_click` and add wood-lift cue on tile removal** — covers: FR-7, FR-8
+  - [x] **P2.T2.1: Forward optional `volume_db`/`pitch_scale` through `play_scene.gd` and `play_scene_audio.gd` (passing 1 arg when defaults are used for spy compatibility)**
+  - [x] **P2.T2.2: Add `connect_ui_click: bool = true` to `_make_button()` in `play_scene_builder.gd` and omit auto `ui_click` on `RotateButton`, `RemoveButton`, `ContextButton`, and action buttons (`GrowButton`, `UndoButton`, `ResetButton`, `PrevButton`, `NextButton`, `PrevSeedButton`, `NextSeedButton`, `ErrorContinueButton`) plus `TraySlot_*` in `play_scene_refresh.gd`**
+  - [x] **P2.T2.3: Update `play_scene_handlers.gd` so valid action/nav/tray presses emit `ui_click` (never paired with `invalid`), `Rotate`/`Context` emit only their dedicated cue, and successful `remove_selected_tile()` emits `play_audio_cue("ui_click", -3.0, 0.82)`**
+  - [x] **P2.T2.4: Update `AudioSpy` and cue-sequence assertions in `tests/test_sg_play_scene.gd` (covering `["rotate"]`, `["valve_toggle"]`, no `ui_click` + `invalid` overlap, and soft lift cue on remove)**
+
+**Result:** verified
+**Checkpoint:** 218b43c
+**Evidence:** conductor/tracks/20261226-audio-kit-runtime-upgrade/verification/phase-2.md
 
 ## Phase 3: Documentation, Attribution & Export Parity Check
 
