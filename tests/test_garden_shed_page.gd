@@ -13,6 +13,8 @@ const MIN_TARGET: float = 44.0
 
 const NEW_COPY: Dictionary = {
 	"SG_SHED_TITLE": "Garden shed",
+	"SG_SHED_SHORTCUTS_LEGEND":
+	"Space: Grow · Ctrl+Z: Undo · H: Hint · Esc: Pause · F11/Alt+Enter: Fullscreen",
 	"SG_SHED_SUBTITLE": "Pause and settings",
 	"SG_SHED_AUDIO_TITLE": "Sound",
 	"SG_SHED_MASTER": "Master",
@@ -107,7 +109,7 @@ func test_page_builds_storybook_layout_targets_and_copy() -> void:
 		"Dim",
 		"WordmarkTexture",
 		"TitleLabel",
-		"SubtitleLabel",
+		"ShortcutsLegendLabel",
 		"AudioTitle",
 		"MasterLabel",
 		"MasterValue",
@@ -128,7 +130,7 @@ func test_page_builds_storybook_layout_targets_and_copy() -> void:
 
 	var expected_copy_nodes: Dictionary = {
 		"TitleLabel": "SG_SHED_TITLE",
-		"SubtitleLabel": "SG_SHED_SUBTITLE",
+		"ShortcutsLegendLabel": "SG_SHED_SHORTCUTS_LEGEND",
 		"AudioTitle": "SG_SHED_AUDIO_TITLE",
 		"MasterLabel": "SG_SHED_MASTER",
 		"SfxLabel": "SG_SHED_SFX",
@@ -157,7 +159,17 @@ func test_page_builds_storybook_layout_targets_and_copy() -> void:
 	assert_eq(
 		(_node(page, "ResetProgressButton") as Button).theme_type_variation, &"SecondaryButton"
 	)
-	assert_eq((_node(page, "ResetConfirmButton") as Button).theme_type_variation, &"PrimaryButton")
+	assert_eq(
+		(_node(page, "ResetConfirmButton") as Button).theme_type_variation, &"DestructiveButton"
+	)
+	assert_null(page.find_child("SubtitleLabel", true, false), "header decluttered")
+	var dim: ColorRect = _node(page, "Dim") as ColorRect
+	var confirm_dim: ColorRect = _node(page, "ConfirmDim") as ColorRect
+	assert_gte(dim.color.a, 0.65, "dimmer alpha >= 0.65")
+	assert_gte(confirm_dim.color.a, 0.65, "confirm dimmer alpha >= 0.65")
+	var legend: Label = _node(page, "ShortcutsLegendLabel") as Label
+	for shortcut_token: String in ["Space", "Ctrl+Z", "H:", "Esc", "F11", "Alt+Enter"]:
+		assert_string_contains(legend.text, shortcut_token, "legend lists " + shortcut_token)
 	var reset_icon: Texture2D = (_node(page, "ResetProgressButton") as Button).icon
 	assert_not_null(reset_icon)
 	assert_true(reset_icon.resource_path.ends_with("ui_icon_reset.png"))
@@ -209,8 +221,8 @@ func test_page_builds_storybook_layout_targets_and_copy() -> void:
 	_assert_new_copy_keys()
 
 
-func test_header_shows_wordmark_with_readable_title_and_subtitle() -> void:
-	var page: SgGardenShedPage = _page()
+func test_header_shows_wordmark_with_readable_title_and_aligned_controls() -> void:
+	var page: SgGardenShedPage = _page(1)
 	page.open_page()
 	await wait_process_frame()
 	var wordmark: TextureRect = _node(page, "WordmarkTexture") as TextureRect
@@ -224,26 +236,78 @@ func test_header_shows_wordmark_with_readable_title_and_subtitle() -> void:
 	assert_eq(wordmark.stretch_mode, TextureRect.STRETCH_KEEP)
 	assert_eq(wordmark.size, Vector2(208.0, 32.0), "wordmark rendered 1:1 without stretching")
 	var title_label: Label = _node(page, "TitleLabel") as Label
-	var subtitle_label: Label = _node(page, "SubtitleLabel") as Label
 	assert_true(title_label.visible and title_label.is_visible_in_tree())
-	assert_true(subtitle_label.visible and subtitle_label.is_visible_in_tree())
 	assert_eq(title_label.text, tr("SG_SHED_TITLE"))
-	assert_eq(subtitle_label.text, tr("SG_SHED_SUBTITLE"))
 	assert_gte(title_label.size.x, title_label.get_minimum_size().x)
-	assert_gte(subtitle_label.size.x, subtitle_label.get_minimum_size().x)
+	assert_null(page.find_child("SubtitleLabel", true, false), "redundant subtitle removed")
 	var panel: Control = _node(page, "GardenShedPanel") as Control
 	var wordmark_rect: Rect2 = wordmark.get_global_rect()
 	var title_rect: Rect2 = title_label.get_global_rect()
-	var subtitle_rect: Rect2 = subtitle_label.get_global_rect()
 	_assert_within_safe_area(panel.get_global_rect())
-	for child_rect: Rect2 in [wordmark_rect, title_rect, subtitle_rect]:
+	for child_rect: Rect2 in [wordmark_rect, title_rect]:
 		assert_gte(child_rect.position.x, panel.get_global_rect().position.x)
 		assert_lte(child_rect.end.x, panel.get_global_rect().end.x)
 		assert_gte(child_rect.position.y, panel.get_global_rect().position.y)
 		assert_lte(child_rect.end.y, panel.get_global_rect().end.y)
 	assert_false(wordmark_rect.intersects(title_rect), "wordmark does not overlap title")
-	assert_false(title_rect.intersects(subtitle_rect), "title does not overlap subtitle")
-	assert_false(wordmark_rect.intersects(subtitle_rect), "wordmark does not overlap subtitle")
+
+	# Verify slider label alignment (>= 116 px) and shared vertical track left edge.
+	var master_label: Label = _node(page, "MasterLabel") as Label
+	var sfx_label: Label = _node(page, "SfxLabel") as Label
+	var ambient_label: Label = _node(page, "AmbientLabel") as Label
+	for lbl: Label in [master_label, sfx_label, ambient_label]:
+		assert_gte(lbl.custom_minimum_size.x, 116.0, lbl.name + " min width")
+		assert_true(lbl.clip_text, lbl.name + " clips cleanly")
+		assert_eq(lbl.tooltip_text, lbl.text, lbl.name + " tooltip")
+	var master_slider: Control = _node(page, "MasterSlider") as Control
+	var sfx_slider: Control = _node(page, "SfxSlider") as Control
+	var ambient_slider: Control = _node(page, "AmbientSlider") as Control
+	assert_eq(master_slider.get_global_rect().position.x, sfx_slider.get_global_rect().position.x)
+	assert_eq(
+		master_slider.get_global_rect().position.x, ambient_slider.get_global_rect().position.x
+	)
+
+	# Verify toggle state width, gap, clip_text, tooltip, hover handlers, and textured chrome.
+	assert_gte(SgShedToggle.STATE_WIDTH, 96.0)
+	assert_gte(SgShedToggle.STATE_SWITCH_GAP, 8.0)
+	var display_toggle: SgShedToggle = _node(page, "DisplayModeToggle") as SgShedToggle
+	var state_label: Label = _node(display_toggle, "ToggleStateLabel") as Label
+	assert_true(state_label.clip_text)
+	assert_eq(state_label.tooltip_text, tr("SG_SHED_DISPLAY_BORDERLESS"))
+	assert_gte(state_label.size.x, 96.0)
+	assert_true(
+		(
+			SgShedSlider.TEX_TRACK.resource_path.ends_with("ui_slider_track.png")
+			and SgShedSlider.TEX_FILL.resource_path.ends_with("ui_slider_fill.png")
+			and SgShedSlider.TEX_THUMB.resource_path.ends_with("ui_slider_thumb.png")
+		)
+	)
+	assert_true(
+		(
+			SgShedToggle.TEX_TOGGLE_OFF.resource_path.ends_with("ui_toggle_off.png")
+			and SgShedToggle.TEX_TOGGLE_ON.resource_path.ends_with("ui_toggle_on.png")
+		)
+	)
+	assert_false(
+		(
+			FileAccess
+			. get_file_as_string("res://games/signal_garden/ui/garden_shed_slider.gd")
+			. contains("draw_rect")
+		),
+		"SgShedSlider must not use raw draw_rect"
+	)
+	assert_false(
+		(
+			FileAccess
+			. get_file_as_string("res://games/signal_garden/ui/garden_shed_toggle.gd")
+			. contains("draw_rect")
+		),
+		"SgShedToggle must not use raw draw_rect"
+	)
+	master_slider.call("_on_mouse_entered")
+	master_slider.call("_on_mouse_exited")
+	display_toggle.call("_on_mouse_entered")
+	display_toggle.call("_on_mouse_exited")
 
 
 func test_open_close_focus_chain_and_navigation_signals() -> void:
@@ -377,14 +441,26 @@ func test_audio_controls_persist_and_sync_from_profile() -> void:
 	assert_eq(sfx_value.text, "0%")
 	_press_key(ambient_slider, KEY_END)
 	_assert_close(float(store.call("get_ambient_volume")), 1.0)
+	# KEY_UP / KEY_DOWN must NOT adjust slider value so vertical row traversal works.
 	_press_key(ambient_slider, KEY_DOWN)
-	_press_key(ambient_slider, KEY_DOWN)
-	_assert_close(float(store.call("get_ambient_volume")), 0.9)
-	assert_eq(ambient_value.text, "90%")
+	_assert_close(float(store.call("get_ambient_volume")), 1.0)
+	assert_eq(ambient_value.text, "100%")
+	_press_key(ambient_slider, KEY_LEFT)
+	_assert_close(float(store.call("get_ambient_volume")), 0.95)
+	assert_eq(ambient_value.text, "95%")
 	_press_key(ambient_slider, KEY_UP)
+	_assert_close(float(store.call("get_ambient_volume")), 0.95)
 	assert_eq(ambient_value.text, "95%")
 	_press_key(ambient_slider, KEY_RIGHT)
 	_assert_close(float(store.call("get_ambient_volume")), 1.0)
+	assert_eq(
+		sfx_slider.focus_neighbor_top, sfx_slider.get_path_to(master_slider), "KEY_UP neighbor"
+	)
+	assert_eq(
+		sfx_slider.focus_neighbor_bottom,
+		sfx_slider.get_path_to(ambient_slider),
+		"KEY_DOWN neighbor"
+	)
 	_press_key(master_slider, KEY_SPACE)
 	assert_eq(master_value.text, "95%")
 

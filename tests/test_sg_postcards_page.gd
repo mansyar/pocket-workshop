@@ -136,11 +136,20 @@ func test_page_lists_twenty_postcards_in_card_order_with_scrapbook_layout() -> v
 	assert_eq(scroll.horizontal_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED)
 	assert_eq(scroll.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_AUTO)
 	var list: Control = _node(page, "EntriesList") as Control
+	var error_row: Control = _node(page, "PostcardsErrorQueueRow") as Control
 	page.open_page()
 	await wait_process_frame()
+	assert_false(error_row.visible, "empty error queue row stays hidden")
 	assert_gt(list.get_combined_minimum_size().y, scroll.size.y)
 	assert_lte(scroll.get_global_rect().end.y, page_rect.end.y)
-	assert_gte(scroll.get_global_rect().end.y - page_rect.position.y, 60.0)
+	assert_gte(scroll.size.y, 236.0, "scroll viewport fits 3 full postcard rows")
+	var widgets_src: String = FileAccess.get_file_as_string(
+		"res://games/signal_garden/ui/postcards_page_widgets.gd"
+	)
+	assert_true(widgets_src.contains("ui_postcard_row.png"))
+	assert_true(widgets_src.contains("ui_stamp_locked.png"))
+	assert_false(widgets_src.contains("draw_rect"), "no raw draw_rect postcard chrome")
+	assert_false(widgets_src.contains("draw_arc"), "no anti-aliased draw_arc stamp")
 	page.close_page()
 
 
@@ -222,8 +231,21 @@ func test_unlocked_entries_reveal_art_title_and_big_idea_and_refresh_on_open() -
 		)
 		assert_true(title_label.visible)
 		assert_true(big_label.visible)
-		assert_eq(big_label.max_lines_visible, 1)
+		assert_eq(big_label.autowrap_mode, TextServer.AUTOWRAP_WORD_SMART)
+		assert_eq(big_label.max_lines_visible, 2)
 		assert_false(str(page.entry_node_at(index).tooltip_text).is_empty())
+	# Verify a 16-word Big Idea wraps across 2 lines without clipping inside row height.
+	var first_big: Label = page.entry_node_at(0).find_child("EntryBigIdea", true, false) as Label
+	var saved_text: String = first_big.text
+	first_big.text = (
+		"Small garden pieces arranged with calm care can guide every gentle signal"
+		+ " to help the flowers bloom."
+	)
+	await wait_process_frame()
+	assert_gte(first_big.get_line_count(), 1)
+	assert_lte(first_big.get_line_count(), 2)
+	assert_lte(first_big.get_combined_minimum_size().y, 44.0)
+	first_big.text = saved_text
 	for index: int in [1, 18]:
 		assert_false(page.is_entry_unlocked(index))
 		assert_eq(page.entry_title_text(index), "")
@@ -323,9 +345,13 @@ func test_postcard_load_error_queue_navigates_in_order_and_preserves_reload() ->
 	assert_eq(page.entry_count(), 1)
 	var status: Label = _node(page, "PostcardsErrorStatusLabel") as Label
 	var detail: Label = _node(page, "PostcardsErrorDetailLabel") as Label
+	var error_row: Control = _node(page, "PostcardsErrorQueueRow") as Control
 	var previous_button: Button = _node(page, "PostcardsErrorPreviousButton") as Button
 	var next_button: Button = _node(page, "PostcardsErrorNextButton") as Button
 	var dismiss_button: Button = _node(page, "PostcardsErrorDismissButton") as Button
+	assert_true(error_row.visible, "error queue row shows when errors exist")
+	assert_eq(detail.autowrap_mode, TextServer.AUTOWRAP_WORD_SMART)
+	assert_eq(detail.max_lines_visible, 2)
 	assert_eq(status.text, tr("SG_LOAD_ERROR_QUEUE_POSITION") % [1, 2])
 	assert_string_contains(detail.text, "a_invalid.json")
 	assert_string_contains(detail.text, tr("SG_LOAD_ERROR_POSTCARD"))
@@ -359,6 +385,7 @@ func test_postcard_load_error_queue_navigates_in_order_and_preserves_reload() ->
 	await wait_process_frame()
 	assert_eq(page.load_error_count(), 0)
 	assert_null(page.active_load_error())
+	assert_false(error_row.visible, "error queue row hides again after dismiss")
 	assert_eq(status.text, tr(page.load_error_queue_empty_key()))
 	assert_eq(detail.text, "")
 	assert_false(previous_button.visible)
@@ -393,9 +420,11 @@ func test_postcard_single_load_error_hides_navigation_and_dismisses_to_empty_sta
 	assert_eq(page.active_load_error().path, invalid_path)
 	var status: Label = _node(page, "PostcardsErrorStatusLabel") as Label
 	var detail: Label = _node(page, "PostcardsErrorDetailLabel") as Label
+	var error_row: Control = _node(page, "PostcardsErrorQueueRow") as Control
 	var previous_button: Button = _node(page, "PostcardsErrorPreviousButton") as Button
 	var next_button: Button = _node(page, "PostcardsErrorNextButton") as Button
 	var dismiss_button: Button = _node(page, "PostcardsErrorDismissButton") as Button
+	assert_true(error_row.visible, "error queue row shows for single error")
 	assert_eq(status.text, tr("SG_LOAD_ERROR_QUEUE_POSITION") % [1, 1])
 	assert_string_contains(detail.text, "only_invalid.json")
 	assert_string_contains(detail.text, tr("SG_LOAD_ERROR_POSTCARD"))
@@ -409,6 +438,7 @@ func test_postcard_single_load_error_hides_navigation_and_dismisses_to_empty_sta
 	await wait_process_frame()
 	assert_eq(page.load_error_count(), 0)
 	assert_null(page.active_load_error())
+	assert_false(error_row.visible, "error queue row hides again after dismiss")
 	assert_eq(status.text, tr(page.load_error_queue_empty_key()))
 	assert_eq(detail.text, "")
 	assert_false(dismiss_button.visible)

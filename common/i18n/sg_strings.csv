@@ -194,6 +194,7 @@ SG_BLOCK_CLOSED_VALVE,Valve is closed
 SG_BLOCK_FILTERED,Filtered here
 SG_BLOCK_GATE_CLOSED,Gate is waiting
 SG_SHED_TITLE,Garden shed
+SG_SHED_SHORTCUTS_LEGEND,Space: Grow · Ctrl+Z: Undo · H: Hint · Esc: Pause · F11/Alt+Enter: Fullscreen
 SG_SHED_SUBTITLE,Pause and settings
 SG_SHED_AUDIO_TITLE,Sound
 SG_SHED_MASTER,Master
