@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "meta": {
+    "name": "ui_stamp_locked",
+    "width": 48,
+    "height": 48,
+    "alpha_mode": "binary"
+  },
+  "palette": {
+    "main": {
+      "colors": [
+        "#2b2119",
+        "#4a3324",
+        "#6e4b33",
+        "#8b5e3c",
+        "#f9efd7",
+        "#f0dfbb",
+        "#d8be92",
+        "#b9583a",
+        "#d97850",
+        "#f09d72",
+        "#2f5b3d",
+        "#4b8a4e",
+        "#7cb45c",
+        "#b9d97e",
+        "#2c6e9e",
+        "#4fa3d9",
+        "#9bd6ef",
+        "#c07f2c",
+        "#f2b544",
+        "#ffe08a"
+      ]
+    }
+  },
+  "anchors": {
+    "pivot": [
+      24,
+      24
+    ]
+  },
+  "layers": [
+    {
+      "id": "base",
+      "ops": [
+        {
+          "op": "ascii_blit",
+          "x": 0,
+          "y": 0,
+          "grid": [
+            "................................................",
+            "................................................",
+            "................................................",
+            "................................................",
+            "....BBBB..BBBB..BBBB..BBBB..BBBB..BBBB.BBBB.....",
+            "....BWWWBBWWWWBBWWWWBBWWWWBBWWWWBBWWWWBBWWB.....",
+            "....BWCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCsBbb...",
+            "....BWCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCsBbb...",
+            ".....BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB......",
+            ".....BCCCbCCbbCCbbCCbbCCbbCCbbCCbbCCbbCCCB......",
+            "....BWCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCsBbb...",
+            "....BWCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCsBbb...",
+            "....BWCCCbCCCCCCCCCCCCCCCCCCCCCCCCCCCbCCCsBbb...",
+            "....BWCCCbCCCCCCCCCBBBBBBBBCCCCCCCCCCbCCCsBbb...",
+            ".....BCCCCCCCCCCCCBssssssssBCCCCCCCCCCCCCB......",
+            ".....BCCCCCCCCCCCBsBCCCCCCBsBCCCCCCCCCCCCB......",
+            "....BWCCCbCCCCCCCBsBCCCCCCBsBCCCCCCCCbCCCsBbb...",
+            "....BWCCCbCCCCCCCBsBCCCCCCBsBCCCCCCCCbCCCsBbb...",
+            "....BWCCCCCCCCCCCBsBCCCCCCBsBCCCCCCCCCCCCsBbb...",
+            "....BWCCCCCCCCCCCBsBCCCCCCBsBCCCCCCCCCCCCsBbb...",
+            ".....BCCCbCCCCCCBBBBBBBBBBBBBBCCCCCCCbCCCB......",
+            ".....BCCCbCCCCCBKWWWWWWWWWWWWKBCCCCCCbCCCB......",
+            "....BWCCCCCCCCCBKssssssssssssKBCCCCCCCCCCsBbb...",
+            "....BWCCCCCCCCCBKsbbbbbbbbbbCKBCCCCCCCCCCsBbb...",
+            "....BWCCCbCCCCCBKsbbbbBBbbbbCKBCCCCCCbCCCsBbb...",
+            "....BWCCCbCCCCCBKsbbbBKKBbbbCKBCCCCCCbCCCsBbb...",
+            ".....BCCCCCCCCCBKsbbbBKKBbbbCKBCCCCCCCCCCB......",
+            ".....BCCCCCCCCCBKsbbbbBBbbbbCKBCCCCCCCCCCB......",
+            "....BWCCCbCCCCCBKsbbbbBBbbbbCKBCCCCCCbCCCsBbb...",
+            "....BWCCCbCCCCCBKsbbbbBBbbbbCKBCCCCCCbCCCsBbb...",
+            "....BWCCCCCCCCCBKsCCCCCCCCCCCKBCCCCCCCCCCsBbb...",
+            "....BWCCCCCCCCCBKKKKKKKKKKKKKKBCCCCCCCCCCsBbb...",
+            ".....BCCCbCCCCCCBBBBBBBBBBBBBBCCCCCCCbCCCB......",
+            ".....BCCCbCCCCCCCCCCCCCCCCCCCCCCCCCCCbCCCB......",
+            "....BWCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCsBbb...",
+            "....BWCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCsBbb...",
+            "....BWCCCbCCCCCCCCCCCCCCCCCCCCCCCCCCCbCCCsBbb...",
+            "....BWCCCbCCbbCCbbCCbbCCbbCCbbCCbbCCbbCCCsBbb...",
+            ".....BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCB......",
+            "....BBCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCBBbb...",
+            "....BWCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCsBbb...",
+            "....BWssBBssssBBssssBBssssBBssssBBssssBBssBbb...",
+            "....BBBB..BBBB..BBBB..BBBB..BBBB..BBBB.BBBBbb...",
+            "......bb..bbbb..bbbb..bbbb..bbbb..bbbb.bbbb.....",
+            "......bb..bbbb..bbbb..bbbb..bbbb..bbbb.bbbb.....",
+            "................................................",
+            "................................................",
+            "................................................"
+          ],
+          "legend": {
+            "B": "main.1",
+            "C": "main.6",
+            "K": "main.0",
+            "W": "main.4",
+            "b": "main.2",
+            "s": "main.3"
+          }
+        }
+      ]
+    }
+  ]
+}

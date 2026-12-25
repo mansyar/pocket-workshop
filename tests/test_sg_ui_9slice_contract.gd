@@ -18,8 +18,30 @@ const UI_PANELS: Array[String] = [
 	"ui_frame_completion",
 	"ui_frame_error",
 	"ui_sandbox_frame",
+	"ui_board_frame",
+	"ui_postcard_row",
 ]
-const BUTTON_PREFIXES: Array[String] = ["ui_btn_primary_", "ui_btn_secondary_", "ui_btn_grow_"]
+const COMPACT_9SLICE: Dictionary = {
+	"ui_scroll_track": Vector2i(24, 24),
+	"ui_scroll_grabber": Vector2i(24, 24),
+	"ui_scroll_grabber_hover": Vector2i(24, 24),
+	"ui_scroll_grabber_pressed": Vector2i(24, 24),
+	"ui_slider_track": Vector2i(24, 12),
+	"ui_slider_fill": Vector2i(24, 12),
+}
+const STATIC_UI_SPRITES: Dictionary = {
+	"ui_slider_thumb": Vector2i(16, 24),
+	"ui_toggle_off": Vector2i(48, 24),
+	"ui_toggle_on": Vector2i(48, 24),
+	"ui_backdrop_desk": Vector2i(160, 90),
+	"ui_stamp_locked": Vector2i(48, 48),
+}
+const BUTTON_PREFIXES: Array[String] = [
+	"ui_btn_primary_",
+	"ui_btn_secondary_",
+	"ui_btn_destructive_",
+	"ui_btn_grow_",
+]
 const BUTTON_STATES: Array[String] = ["normal", "hover", "pressed", "focus", "disabled"]
 const TAB_STATES: Array[String] = ["active", "inactive", "hover", "focus", "disabled"]
 const SLOT_STATES: Array[String] = ["normal", "hover", "selected", "focus", "disabled"]
@@ -39,6 +61,14 @@ const EXPECTED_MARGINS: Dictionary = {
 	"ui_frame_completion": [20, 20, 20, 20],
 	"ui_frame_error": [20, 20, 20, 20],
 	"ui_sandbox_frame": [18, 18, 18, 18],
+	"ui_board_frame": [18, 18, 18, 18],
+	"ui_postcard_row": [12, 12, 12, 12],
+	"ui_scroll_track": [4, 4, 4, 4],
+	"ui_scroll_grabber": [4, 4, 4, 4],
+	"ui_scroll_grabber_hover": [4, 4, 4, 4],
+	"ui_scroll_grabber_pressed": [4, 4, 4, 4],
+	"ui_slider_track": [4, 4, 4, 4],
+	"ui_slider_fill": [4, 4, 4, 4],
 	"ui_btn_primary_normal": [14, 14, 14, 14],
 	"ui_btn_primary_hover": [14, 14, 14, 14],
 	"ui_btn_primary_pressed": [14, 14, 14, 14],
@@ -49,11 +79,16 @@ const EXPECTED_MARGINS: Dictionary = {
 	"ui_btn_secondary_pressed": [14, 14, 14, 14],
 	"ui_btn_secondary_focus": [14, 14, 14, 14],
 	"ui_btn_secondary_disabled": [14, 14, 14, 14],
-	"ui_btn_grow_normal": [35, 38, 13, 8],
-	"ui_btn_grow_hover": [35, 38, 13, 8],
-	"ui_btn_grow_pressed": [35, 38, 13, 8],
-	"ui_btn_grow_focus": [35, 38, 13, 8],
-	"ui_btn_grow_disabled": [35, 38, 13, 8],
+	"ui_btn_destructive_normal": [14, 14, 14, 14],
+	"ui_btn_destructive_hover": [14, 14, 14, 14],
+	"ui_btn_destructive_pressed": [14, 14, 14, 14],
+	"ui_btn_destructive_focus": [14, 14, 14, 14],
+	"ui_btn_destructive_disabled": [14, 14, 14, 14],
+	"ui_btn_grow_normal": [35, 32, 13, 8],
+	"ui_btn_grow_hover": [35, 32, 13, 8],
+	"ui_btn_grow_pressed": [35, 32, 13, 8],
+	"ui_btn_grow_focus": [35, 32, 13, 8],
+	"ui_btn_grow_disabled": [35, 32, 13, 8],
 	"ui_tab_active": [14, 14, 14, 12],
 	"ui_tab_inactive": [14, 14, 14, 12],
 	"ui_tab_hover": [14, 14, 14, 12],
@@ -76,6 +111,8 @@ const ORNAMENT_ACCENTS: Dictionary = {
 	"ui_frame_completion": [LEAF_ACCENT],
 	"ui_frame_error": [GOLD_ACCENT],
 	"ui_sandbox_frame": [GOLD_ACCENT],
+	"ui_board_frame": [LEAF_ACCENT, GOLD_ACCENT],
+	"ui_postcard_row": [LEAF_ACCENT, GOLD_ACCENT],
 	"ui_btn_primary_normal": [LEAF_ACCENT],
 	"ui_btn_primary_hover": [LEAF_ACCENT],
 	"ui_btn_primary_pressed": [LEAF_ACCENT],
@@ -84,6 +121,10 @@ const ORNAMENT_ACCENTS: Dictionary = {
 	"ui_btn_secondary_hover": [LEAF_ACCENT],
 	"ui_btn_secondary_pressed": [LEAF_ACCENT],
 	"ui_btn_secondary_focus": [GOLD_ACCENT],
+	"ui_btn_destructive_normal": [GOLD_ACCENT],
+	"ui_btn_destructive_hover": [GOLD_ACCENT],
+	"ui_btn_destructive_pressed": [GOLD_ACCENT],
+	# ui_btn_destructive_focus uses a uniform full-perimeter GOLD_LIGHT focus ring.
 	"ui_btn_grow_normal": [LEAF_ACCENT],
 	"ui_btn_grow_hover": [LEAF_ACCENT],
 	"ui_btn_grow_pressed": [LEAF_ACCENT],
@@ -101,6 +142,7 @@ const ORNAMENT_ACCENTS: Dictionary = {
 const DISABLED_TEXTURES: Array[String] = [
 	"ui_btn_primary_disabled",
 	"ui_btn_secondary_disabled",
+	"ui_btn_destructive_disabled",
 	"ui_btn_grow_disabled",
 	"ui_tab_disabled",
 	"ui_slot_disabled",
@@ -115,10 +157,13 @@ const EXPECTED_DIMENSIONS: Dictionary = {
 	"ui_frame_completion": Vector2i(64, 64),
 	"ui_frame_error": Vector2i(64, 64),
 	"ui_sandbox_frame": Vector2i(64, 64),
+	"ui_board_frame": Vector2i(64, 64),
+	"ui_postcard_row": Vector2i(48, 48),
 }
 const BUTTON_DIMENSIONS: Dictionary = {
 	"ui_btn_primary_": Vector2i(48, 48),
 	"ui_btn_secondary_": Vector2i(48, 48),
+	"ui_btn_destructive_": Vector2i(48, 48),
 	"ui_btn_grow_": Vector2i(64, 48),
 }
 const SOFT_CORNER_OFFSETS: Array[int] = [3, 1, 1, 0, 0]
@@ -126,7 +171,15 @@ const SOFT_CORNER_OFFSETS: Array[int] = [3, 1, 1, 0, 0]
 
 func test_theme_margins_match_declared_nine_slice_contract() -> void:
 	var theme_margins: Dictionary = _theme_margins()
+	var runtime_unwired: Array[String] = [
+		"ui_board_frame",
+		"ui_postcard_row",
+		"ui_slider_track",
+		"ui_slider_fill",
+	]
 	for texture_name: String in _in_scope_names():
+		if runtime_unwired.has(texture_name):
+			continue
 		var png_name: String = texture_name + ".png"
 		assert_true(theme_margins.has(png_name), png_name)
 		assert_eq(
@@ -134,6 +187,12 @@ func test_theme_margins_match_declared_nine_slice_contract() -> void:
 			EXPECTED_MARGINS[texture_name],
 			"%s theme margins match declared 9-slice margins" % texture_name
 		)
+	for compact_name: String in COMPACT_9SLICE.keys():
+		if runtime_unwired.has(compact_name):
+			continue
+		var png_name: String = compact_name + ".png"
+		assert_true(theme_margins.has(png_name), png_name)
+		assert_eq(theme_margins[png_name], EXPECTED_MARGINS[compact_name], compact_name)
 
 
 func test_every_ui_9slice_texture_has_uniform_stretch_bands_and_flat_center() -> void:
@@ -392,6 +451,57 @@ func test_ui_9slice_renders_are_binary_alpha_and_palette_only() -> void:
 				assert_true(
 					hexes.has("#" + pixel.to_html(false)),
 					"%s (%d,%d) palette-only" % [texture_name, x, y]
+				)
+
+
+func test_compact_9slice_and_static_ui_sprites_are_valid() -> void:
+	var hexes: Dictionary = {}
+	for color: Color in Palette.COLORS:
+		hexes["#" + color.to_html(false)] = true
+	for texture_name: String in COMPACT_9SLICE.keys():
+		_assert_static_ui_texture(texture_name, COMPACT_9SLICE[texture_name])
+		var margins: Array[int] = _margins_for(texture_name)
+		var img: Image = _load_png(UI_ART_DIR + texture_name + ".png")
+		var width: int = img.get_width()
+		var height: int = img.get_height()
+		var ml: int = margins[0]
+		var mt: int = margins[1]
+		var mr: int = margins[2]
+		var mb: int = margins[3]
+		for y: int in range(0, mt):
+			_assert_row_uniform_horizontal(img, y, ml, width - mr, texture_name + " top")
+		for y: int in range(height - mb, height):
+			_assert_row_uniform_horizontal(img, y, ml, width - mr, texture_name + " bot")
+		for x: int in range(0, ml):
+			_assert_column_uniform_vertical(img, x, mt, height - mb, texture_name + " left")
+		for x: int in range(width - mr, width):
+			_assert_column_uniform_vertical(img, x, mt, height - mb, texture_name + " right")
+		var center_color: int = img.get_pixel(ml, mt).to_rgba32()
+		for y: int in range(mt, height - mb):
+			for x: int in range(ml, width - mr):
+				assert_eq(img.get_pixel(x, y).to_rgba32(), center_color, texture_name + " center")
+		for y: int in range(height):
+			for x: int in range(width):
+				var pixel: Color = img.get_pixel(x, y)
+				if pixel.a == 0.0:
+					continue
+				assert_eq(pixel.a, 1.0, "%s (%d,%d) binary alpha" % [texture_name, x, y])
+				assert_true(
+					hexes.has("#" + pixel.to_html(false)),
+					"%s (%d,%d) palette-only" % [texture_name, x, y]
+				)
+	for sprite_name: String in STATIC_UI_SPRITES.keys():
+		_assert_static_ui_texture(sprite_name, STATIC_UI_SPRITES[sprite_name])
+		var img: Image = _load_png(UI_ART_DIR + sprite_name + ".png")
+		for y: int in range(img.get_height()):
+			for x: int in range(img.get_width()):
+				var pixel: Color = img.get_pixel(x, y)
+				if pixel.a == 0.0:
+					continue
+				assert_eq(pixel.a, 1.0, "%s (%d,%d) binary alpha" % [sprite_name, x, y])
+				assert_true(
+					hexes.has("#" + pixel.to_html(false)),
+					"%s (%d,%d) palette-only" % [sprite_name, x, y]
 				)
 
 

@@ -28,9 +28,19 @@ const BUTTON_PREFIXES: Dictionary = {
 	"Button": "ui_btn_secondary",
 	"SecondaryButton": "ui_btn_secondary",
 	"PrimaryButton": "ui_btn_primary",
+	"DestructiveButton": "ui_btn_destructive",
 	"GrowButton": "ui_btn_grow",
 	"IconButton": "ui_btn_secondary",
 }
+const SCROLLBAR_STYLES: Dictionary = {
+	"scroll": "ui_scroll_track.png",
+	"scroll_focus": "ui_scroll_track.png",
+	"grabber": "ui_scroll_grabber.png",
+	"grabber_highlight": "ui_scroll_grabber_hover.png",
+	"grabber_pressed": "ui_scroll_grabber_pressed.png",
+}
+const OPENTYPE_LIGA := "1818847073"
+const OPENTYPE_CLIG := "1668049249"
 const TAB_STATES: Array[String] = [
 	"normal", "hover", "pressed", "hover_pressed", "disabled", "focus", "selected"
 ]
@@ -45,14 +55,41 @@ func test_theme_text_keeps_boot_font_invariants() -> void:
 	var text: String = FileAccess.get_file_as_string(THEME_PATH)
 	assert_string_contains(text, 'type="Theme"')
 	assert_string_contains(text, "res://assets/fonts/PixelifySans-Regular.ttf")
+	assert_string_contains(text, 'type="FontVariation"')
 	assert_string_contains(text, "default_font =")
 	assert_string_contains(text, "default_font_size = 16")
 	var theme: Dictionary = _theme()
-	var font_ref: String = _ref_id(String(theme["props"]["default_font"]), "ExtResource")
-	assert_eq(String(theme["ext"][font_ref]["path"]), FONT_PATH)
+	var font_sub_id: String = _ref_id(String(theme["props"]["default_font"]), "SubResource")
+	assert_true((theme["subs"] as Dictionary).has(font_sub_id), "FontVariation sub_resource")
+	var font_sub: Dictionary = theme["subs"][font_sub_id]
+	assert_eq(String(font_sub["type"]), "FontVariation")
+	var base_ref: String = _ref_id(String(font_sub["props"]["base_font"]), "ExtResource")
+	assert_eq(String(theme["ext"][base_ref]["path"]), FONT_PATH)
+	var features_text: String = _subresource_block_text(text, font_sub_id)
+	assert_string_contains(features_text, OPENTYPE_LIGA + ": 0", "liga disabled")
+	assert_string_contains(features_text, OPENTYPE_CLIG + ": 0", "clig disabled")
 	assert_eq(int(String(theme["props"]["default_font_size"])), 16)
 	assert_true(FileAccess.file_exists(FONT_PATH))
 	assert_gte(FileAccess.get_file_as_bytes(FONT_PATH).size(), 1000)
+
+
+func test_scrollbars_and_destructive_button_styles_are_themed() -> void:
+	var theme: Dictionary = _theme()
+	for sb_type: String in ["VScrollBar", "HScrollBar"]:
+		for key: String in SCROLLBAR_STYLES.keys():
+			assert_stylebox_texture(theme, sb_type, key, String(SCROLLBAR_STYLES[key]))
+	assert_eq(_variation_base(theme, "DestructiveButton"), "Button")
+	# Verify DestructiveButton WCAG AA >= 4.5:1 text contrast on interior fills.
+	assert_gte(_contrast(Palette.INK, Palette.TERRACOTTA), 4.5, "INK on TERRA")
+	assert_gte(_contrast(Palette.INK, Palette.TERRACOTTA_LIGHT), 4.5, "INK on TERRA_LIGHT")
+	assert_gte(_contrast(Palette.BARK, Palette.CREAM_SHADOW), 4.5, "BARK on CREAM_SHADOW")
+	# Verify GrowButton vertical margins fit <= 44px CTA height without bevel warping.
+	for state: String in BUTTON_STATES:
+		var grow_sb: Dictionary = _stylebox_for(theme, "GrowButton", state)
+		var mt: float = float(grow_sb["props"]["texture_margin_top"])
+		var mb: float = float(grow_sb["props"]["texture_margin_bottom"])
+		assert_lte(mt + mb, 44.0, "GrowButton " + state + " margins fit 44px")
+		assert_eq(mt, 32.0, "GrowButton " + state + " top margin")
 
 
 func test_panels_and_named_panel_variations_are_9_slice_textured() -> void:
@@ -225,6 +262,7 @@ func test_button_icon_colors_keep_art_untinted_and_fade_when_disabled() -> void:
 		"Button",
 		"PrimaryButton",
 		"SecondaryButton",
+		"DestructiveButton",
 		"GrowButton",
 		"TabButton",
 		"SlotButton",
@@ -328,6 +366,7 @@ func test_theme_colors_are_palette_only_and_meet_wcag_contrast() -> void:
 		"Button",
 		"PrimaryButton",
 		"SecondaryButton",
+		"DestructiveButton",
 		"GrowButton",
 		"TabButton",
 		"SlotButton",
@@ -418,10 +457,26 @@ func test_theme_runtime_resource_lookup_when_import_cache_available() -> void:
 	var theme: Theme = loaded as Theme
 	assert_not_null(theme.default_font)
 	assert_eq(theme.default_font_size, 16)
+	assert_true(theme.default_font is FontVariation, "default_font is FontVariation")
+	var font_var: FontVariation = theme.default_font as FontVariation
+	assert_not_null(font_var.base_font)
+	assert_eq(font_var.base_font.resource_path, FONT_PATH)
+	assert_eq(int(font_var.opentype_features.get(int(OPENTYPE_LIGA), -1)), 0, "liga == 0")
+	assert_eq(int(font_var.opentype_features.get(int(OPENTYPE_CLIG), -1)), 0, "clig == 0")
 	var primary: StyleBoxTexture = theme.get_stylebox("normal", "PrimaryButton") as StyleBoxTexture
 	assert_not_null(primary)
 	assert_not_null(primary.texture)
 	assert_string_contains(primary.texture.resource_path, "res://assets/art/ui/")
+	var destructive: StyleBoxTexture = (
+		theme.get_stylebox("normal", "DestructiveButton") as StyleBoxTexture
+	)
+	assert_not_null(destructive)
+	assert_not_null(destructive.texture)
+	assert_string_contains(destructive.texture.resource_path, "ui_btn_destructive_normal.png")
+	assert_not_null(theme.get_stylebox("scroll", "VScrollBar") as StyleBoxTexture)
+	assert_not_null(theme.get_stylebox("grabber", "VScrollBar") as StyleBoxTexture)
+	assert_not_null(theme.get_stylebox("scroll", "HScrollBar") as StyleBoxTexture)
+	assert_not_null(theme.get_stylebox("grabber", "HScrollBar") as StyleBoxTexture)
 	var grow: StyleBoxTexture = theme.get_stylebox("normal", "GrowButton") as StyleBoxTexture
 	assert_not_null(grow)
 	assert_eq(theme.get_font_size("font_size", "GrowButton"), 24)
@@ -444,9 +499,14 @@ func _theme() -> Dictionary:
 	var props: Dictionary = {}
 	var in_resource: bool = false
 	var current_sub: String = ""
+	var in_multiline_dict: bool = false
 	for raw_line: String in text.split("\n"):
 		var line: String = raw_line.strip_edges()
 		if line.is_empty():
+			continue
+		if in_multiline_dict:
+			if line == "}":
+				in_multiline_dict = false
 			continue
 		if line.begins_with("[ext_resource"):
 			var attrs: Dictionary = _attrs(line)
@@ -466,6 +526,8 @@ func _theme() -> Dictionary:
 			assert_gt(eq, 0, line)
 			var key: String = line.substr(0, eq).strip_edges()
 			var value: String = line.substr(eq + 1).strip_edges()
+			if value == "{":
+				in_multiline_dict = true
 			props[key] = value
 			if current_sub != "":
 				(subs[current_sub]["props"] as Dictionary)[key] = value
@@ -473,6 +535,16 @@ func _theme() -> Dictionary:
 	_parse_cache["subs"] = subs
 	_parse_cache["props"] = props
 	return _parse_cache
+
+
+func _subresource_block_text(text: String, sub_id: String) -> String:
+	var header: String = 'id="' + sub_id + '"'
+	var start: int = text.find(header)
+	assert_gte(start, 0, sub_id)
+	var next_section: int = text.find("\n[", start)
+	if next_section < 0:
+		return text.substr(start)
+	return text.substr(start, next_section - start)
 
 
 func _attrs(line: String) -> Dictionary:
