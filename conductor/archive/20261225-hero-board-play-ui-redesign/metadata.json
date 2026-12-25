@@ -2,13 +2,13 @@
   "id": "20261225-hero-board-play-ui-redesign",
   "title": "Redesign the 640x360 play UI around a hero garden board and compact storybook workbench",
   "type": "feature",
-  "status": "in_progress",
+  "status": "complete",
   "priority": "high",
   "depends_on": [
     "20261222-signal-garden-pixel-art-rework"
   ],
   "created_at": "2026-12-25T19:11:21+11:00",
-  "updated_at": "2026-12-26T08:06:00+11:00",
+  "updated_at": "2026-12-26T08:08:00+11:00",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261225-hero-board-play-ui-redesign",
@@ -24,10 +24,10 @@
   "review_verdict": "PASS",
   "review_rounds": 2,
   "doc_sync": "none",
-  "pr_url": null,
+  "pr_url": "https://github.com/mansyar/pocket-workshop/pull/10",
   "reverted_at": null,
   "revert_commit": null,
   "revert_pr_url": null,
-  "archived_at": null,
-  "archive_path": null
+  "archived_at": "2026-12-26T08:08:00+11:00",
+  "archive_path": "conductor/archive/20261225-hero-board-play-ui-redesign"
 }
