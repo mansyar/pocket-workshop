@@ -50,3 +50,12 @@
 - First test run caught 1 false-positive in `test_sg_ui_9slice_contract.gd` where `ui_btn_destructive_focus` had been listed under corner-only `[GOLD_ACCENT]` ornaments despite drawing a uniform full-perimeter `GOLD_LIGHT` focus ring. Removed `ui_btn_destructive_focus` from `ORNAMENT_ACCENTS` (with inline comment) and re-ran the full verification command cleanly (458/458 passing).
 - `ui_board_frame`, `ui_postcard_row`, `ui_slider_track`, and `ui_slider_fill` are validated in `test_sg_ui_9slice_contract.gd` as standalone 9-slice textures; they will be wired into `SgBoardView`, `SgShedSlider`, and `PostcardsPage` in Phases 2–4.
 - No out-of-scope files were modified (audio, existing 24x24 icons, brand/boot art, and `games/signal_garden/**` untouched).
+
+## Primary verification
+
+- **Command:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
+- **Exit code:** `0`
+- **Result:** `verified` — format and lint passed with no issues; `458/458` tests passed (`92.4%` line coverage, `83.1%` branch coverage); Godot headless import exited `0`.
+- **Guard & visual inspection:** Deterministic guard clean (`0` state violations, `0` secret violations, `0` files outside `Touches`). Visually inspected `.conductor/evidence/phase-1/ui_chrome_sheet.png`: all 18 assets match Warm Garden Morning storybook styling, `ui_toggle_off`/`on` show clear non-color `○`/`✓` glyphs, `ui_btn_grow_normal` renders cleanly at `120×44` and `120×48` (`m=35,32,13,8`), and `ui_board_frame`/`ui_postcard_row` stretch seamlessly.
+- **Accepted deviations:** `ui_backdrop_desk.px.json` at `160×90` (exact 4× integer scale for `640×360`, required by `px` CLI 256 px max canvas); Godot-generated `assets/art/ui/*.png.import` sidecars.
+- **Checkpoint:** `cd7ea78`

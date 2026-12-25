@@ -14,20 +14,24 @@
 - **Covers:** FR-1, FR-4, FR-12, NFR-1, NFR-3, AC-1, AC-4, AC-12
 - **Touches:** `art/recipes/ui/*`, `assets/art/ui/*`, `common/ui/storybook_theme.tres`, `tests/test_sg_theme_contract.gd`, `tests/test_sg_ui_9slice_contract.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Author and render missing `px` UI chrome recipes** — covers: FR-4, NFR-1
-  - [ ] **P1.T1.1: Scrollbar, slider, and toggle assets** (`ui_scroll_track`, `ui_scroll_grabber`, `ui_slider_track`, `ui_slider_fill`, `ui_slider_thumb`, `ui_toggle_off`, `ui_toggle_on`)
-  - [ ] **P1.T1.2: Destructive button state set** (`ui_btn_destructive_{normal,hover,pressed,focus,disabled}` with warm terracotta ramp and WCAG AA `>= 4.5:1` text contrast)
-  - [ ] **P1.T1.3: Board frame, desk backdrop, postcard row, and locked stamp** (`ui_board_frame`, `ui_backdrop_desk`, `ui_postcard_row`, `ui_stamp_locked`)
-  - [ ] **P1.T1.4: Audit/adjust `ui_btn_grow_*` 9-slice geometry if needed** so fixed `44–48 px` hero CTA height never warps bevel rows; run `px_validate` and confirm deterministic repeat renders
-- [ ] **P1.T2: Update `common/ui/storybook_theme.tres` font and chrome styles** — covers: FR-1, FR-4, FR-12, NFR-3
-  - [ ] **P1.T2.1: Wrap `PixelifySans-Regular.ttf` in a `FontVariation` disabling `liga` and `clig`** as `default_font`
-  - [ ] **P1.T2.2: Add `VScrollBar`/`HScrollBar` and `DestructiveButton` theme entries** using the new textures
-  - [ ] **P1.T2.3: Verify `ui_btn_grow_*` margins and `GrowButton` layout tokens** keep `>= 44×44` targets and zero bevel warping
-- [ ] **P1.T3: Update theme and 9-slice contract tests** — covers: AC-1, AC-4, AC-12
-  - [ ] **P1.T3.1: Update `test_sg_theme_contract.gd`** for `FontVariation.base_font` + `opentype_features`, `VScrollBar`, `HScrollBar`, and `DestructiveButton` (including WCAG AA contrast assertion)
-  - [ ] **P1.T3.2: Extend `test_sg_ui_9slice_contract.gd`** to verify all new 9-slice UI textures for uniform stretch zones, soft corners, binary alpha, and 20-color palette compliance
+- [x] **P1.T1: Author and render missing `px` UI chrome recipes** — covers: FR-4, NFR-1
+  - [x] **P1.T1.1: Scrollbar, slider, and toggle assets** (`ui_scroll_track`, `ui_scroll_grabber`, `ui_slider_track`, `ui_slider_fill`, `ui_slider_thumb`, `ui_toggle_off`, `ui_toggle_on`)
+  - [x] **P1.T1.2: Destructive button state set** (`ui_btn_destructive_{normal,hover,pressed,focus,disabled}` with warm terracotta ramp and WCAG AA `>= 4.5:1` text contrast)
+  - [x] **P1.T1.3: Board frame, desk backdrop, postcard row, and locked stamp** (`ui_board_frame`, `ui_backdrop_desk`, `ui_postcard_row`, `ui_stamp_locked`)
+  - [x] **P1.T1.4: Audit/adjust `ui_btn_grow_*` 9-slice geometry if needed** so fixed `44–48 px` hero CTA height never warps bevel rows; run `px_validate` and confirm deterministic repeat renders
+- [x] **P1.T2: Update `common/ui/storybook_theme.tres` font and chrome styles** — covers: FR-1, FR-4, FR-12, NFR-3
+  - [x] **P1.T2.1: Wrap `PixelifySans-Regular.ttf` in a `FontVariation` disabling `liga` and `clig`** as `default_font`
+  - [x] **P1.T2.2: Add `VScrollBar`/`HScrollBar` and `DestructiveButton` theme entries** using the new textures
+  - [x] **P1.T2.3: Verify `ui_btn_grow_*` margins and `GrowButton` layout tokens** keep `>= 44×44` targets and zero bevel warping
+- [x] **P1.T3: Update theme and 9-slice contract tests** — covers: AC-1, AC-4, AC-12
+  - [x] **P1.T3.1: Update `test_sg_theme_contract.gd`** for `FontVariation.base_font` + `opentype_features`, `VScrollBar`, `HScrollBar`, and `DestructiveButton` (including WCAG AA contrast assertion)
+  - [x] **P1.T3.2: Extend `test_sg_ui_9slice_contract.gd`** to verify all new 9-slice UI textures for uniform stretch zones, soft corners, binary alpha, and 20-color palette compliance
+
+**Result:** verified
+**Checkpoint:** cd7ea78
+**Evidence:** conductor/tracks/20261225-hero-board-play-ui-redesign/verification/phase-1.md
 
 ## Phase 2: Board Scaling, Integer Pixel Alignment & RM-16 Bloom Flourish Playback
 
