@@ -25,7 +25,6 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | RM-12 | Standardize the 24x24 icon family and refresh the wordmark, app icon, and boot splash | feature | high | RM-9 | — | user |
 | RM-13 | Replace random postcard sticker scatter with deterministic storybook vignette compositions | feature | medium | RM-10 | — | user |
-| RM-16 | Honor per-frame bloom flourish durations in Signal Garden runtime playback | bug | medium | 20261222-signal-garden-pixel-art-rework | — | review:20261222-signal-garden-pixel-art-rework |
 | RM-14 | Validate the redesigned art, UI, and audio with automated gates, human listening, and playtest | chore | medium | RM-10, RM-11, RM-12, RM-13 | — | user |
 
 ## Later
@@ -42,3 +41,4 @@
 | RM-5 | Add versioned profile save, resume, settings, and Postcards collection | completed in archived track 20261222-signal-garden-profile-postcards |
 | RM-6 | Add the seeded free-play Sandbox with presets and persistence | completed in archived track 20261222-signal-garden-seeded-sandbox |
 | RM-7 | Produce the px art kit and synthesized audio kit, and apply the final garden presentation | completed in archived track 20261222-signal-garden-audio-presentation |
+| RM-16 | Honor per-frame bloom flourish durations in Signal Garden runtime playback | folded into track 20261225-hero-board-play-ui-redesign (RM-10) |
