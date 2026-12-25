@@ -16,7 +16,7 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-10 | Redesign the 640x360 play UI around a hero garden board and compact storybook workbench | feature | high | RM-9 | — | user |
+| RM-10 | Redesign the 640x360 play UI around a hero garden board and compact storybook workbench | feature | high | RM-9 | 20261225-hero-board-play-ui-redesign | user |
 | RM-11 | Upgrade the synthesized audio kit and runtime cue behavior for balanced, mobile-audible, seamless sound | bug | high | — | — | user |
 
 ## Next
