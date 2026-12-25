@@ -18,7 +18,11 @@ const SceneAudio := preload("res://games/signal_garden/ui/play_scene_audio.gd")
 
 const VIEW_SIZE: Vector2 = Vector2(640.0, 360.0)
 const SAFE_MARGIN: int = 16
-const BOARD_VIEW_SIZE: Vector2 = Vector2(208.0, 208.0)
+const HERO_GARDEN_RECT: Rect2 = Rect2(16.0, 16.0, 312.0, 328.0)
+const WORKBENCH_RECT: Rect2 = Rect2(336.0, 16.0, 288.0, 328.0)
+const BOARD_VIEW_RECT: Rect2 = Rect2(24.0, 60.0, 296.0, 264.0)
+const BOARD_VIEW_SIZE: Vector2 = Vector2(296.0, 264.0)
+const SEED_NOTE_RECT: Rect2 = Rect2(160.0, 92.0, 320.0, 176.0)
 const TIMER_WAIT: float = 0.25
 
 const ART_SG: String = "res://assets/art/sg/"
@@ -59,9 +63,11 @@ const KEY_ACTION_NEXT_SEED: String = "SG_ACTION_NEXT_SEED"
 var controller: SgPlayController = null
 
 var _cards_content: Control
+var _hero_garden: Control
+var _workbench: Control
+var _board_header: Control
 var _board_view: SgBoardView
 var _nav_row: HBoxContainer
-var _active_tab_marker: ColorRect
 var _cards_tab: Button
 var _sandbox_tab: Button
 var _garden_shed_button: Button
@@ -70,6 +76,7 @@ var _prev_button: Button
 var _next_button: Button
 var _prev_seed_button: Button
 var _next_seed_button: Button
+var _context_row: HBoxContainer
 var _rotate_button: Button
 var _remove_button: Button
 var _hint_button: Button
@@ -84,7 +91,8 @@ var _constraint_keep_label: Label
 var _constraint_max_icon: TextureRect
 var _constraint_max_label: Label
 var _tray_panel: PanelContainer
-var _tray_row: HBoxContainer
+var _tray_center: CenterContainer
+var _tray_row: GridContainer
 var _grow_button: Button
 var _undo_button: Button
 var _context_button: Button
@@ -98,7 +106,7 @@ var _completion_postcard_saved: Label
 var _completion_postcards_button: Button
 var _next_card_button: Button
 var _status_row: HBoxContainer
-var _side_info: VBoxContainer
+var _side_info: HBoxContainer
 var _seed_overlay: Control
 var _seed_panel: PanelContainer
 var _seed_title: Label
@@ -279,6 +287,10 @@ func _build_board_area() -> void:
 	SceneBuilder._build_board_area(self)
 
 
+func _build_context_row() -> void:
+	SceneBuilder._build_context_row(self)
+
+
 func _build_header_panel() -> void:
 	SceneBuilder._build_header_panel(self)
 
@@ -315,8 +327,10 @@ func _make_label(node_name: String, variation: String) -> Label:
 	return SceneBuilder._make_label(node_name, variation)
 
 
-func _make_icon(node_name: String, texture_path: String) -> TextureRect:
-	return SceneBuilder._make_icon(self, node_name, texture_path)
+func _make_icon(
+	node_name: String, texture_path: String, icon_size: Vector2 = Vector2(20, 20)
+) -> TextureRect:
+	return SceneBuilder._make_icon(self, node_name, texture_path, icon_size)
 
 
 func _make_button(
@@ -365,10 +379,6 @@ func refresh_view() -> void:
 
 func _refresh_tabs(sandbox: bool) -> void:
 	SceneRefresh._refresh_tabs(self, sandbox)
-
-
-func _position_active_tab_marker() -> void:
-	SceneRefresh._position_active_tab_marker(self)
 
 
 func _refresh_header(sandbox: bool, has_valid: bool) -> void:

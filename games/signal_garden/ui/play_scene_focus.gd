@@ -63,12 +63,12 @@ static func _focus_chain(scene: SgPlayScene) -> Array[Control]:
 		candidates = [scene._seed_close_button]
 	elif scene.controller != null and scene.controller.is_sandbox_tab():
 		candidates = [
-			scene._cards_tab,
-			scene._sandbox_tab,
-			scene._garden_shed_button,
-			scene._postcards_button,
 			scene._prev_seed_button,
 			scene._next_seed_button,
+			scene._cards_tab,
+			scene._sandbox_tab,
+			scene._postcards_button,
+			scene._garden_shed_button,
 		]
 		for tile_type: int in scene._tray_buttons.keys():
 			var button: Button = scene._tray_buttons[tile_type]
@@ -80,35 +80,42 @@ static func _focus_chain(scene: SgPlayScene) -> Array[Control]:
 				[
 					scene._rotate_button,
 					scene._remove_button,
-					scene._reset_button,
+					scene._context_button,
 					scene._grow_button,
 					scene._undo_button,
-					scene._context_button,
+					scene._reset_button,
 				]
 			)
 		)
 	else:
 		candidates = [
-			scene._cards_tab,
-			scene._sandbox_tab,
-			scene._garden_shed_button,
-			scene._postcards_button,
 			scene._prev_button,
 			scene._next_button,
-			scene._rotate_button,
-			scene._remove_button,
-			scene._hint_button,
-			scene._reset_button,
-			scene._grow_button,
-			scene._undo_button,
-			scene._context_button,
-			scene._next_card_button,
+			scene._cards_tab,
+			scene._sandbox_tab,
+			scene._postcards_button,
+			scene._garden_shed_button,
 			scene._completion_postcards_button,
+			scene._next_card_button,
 		]
 		for tile_type: int in scene._tray_buttons.keys():
 			var button: Button = scene._tray_buttons[tile_type]
 			if is_instance_valid(button):
 				candidates.append(button)
+		(
+			candidates
+			. append_array(
+				[
+					scene._rotate_button,
+					scene._remove_button,
+					scene._context_button,
+					scene._grow_button,
+					scene._undo_button,
+					scene._reset_button,
+					scene._hint_button,
+				]
+			)
+		)
 	var chain: Array[Control] = []
 	for control: Control in candidates:
 		if scene._is_focusable(control):
@@ -164,7 +171,7 @@ static func _shortcut_action_for_key(
 	)
 	if action == SgPlayControllerScript.ShortcutAction.NONE:
 		return action
-	if scene.controller.is_sandbox_tab():
+	if scene.controller.is_sandbox_tab() and action == SgPlayControllerScript.ShortcutAction.HINT:
 		return SgPlayControllerScript.ShortcutAction.NONE
 	if scene.controller.hint_open() and action != SgPlayControllerScript.ShortcutAction.HINT:
 		return SgPlayControllerScript.ShortcutAction.NONE

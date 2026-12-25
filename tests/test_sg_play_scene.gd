@@ -489,11 +489,15 @@ const CARD_FIXTURE_JSON: Dictionary = {
 const REQUIRED_NODES: Array[String] = [
 	"Background",
 	"CardsContent",
+	"HeroGarden",
+	"Workbench",
+	"BoardHeader",
+	"BoardHeaderBg",
+	"BoardHeaderRow",
 	"BoardView",
-	"BoardActionRow1",
+	"ContextRow",
 	"RotateButton",
 	"RemoveButton",
-	"BoardActionRow2",
 	"HintButton",
 	"ResetButton",
 	"HeaderPanel",
@@ -506,6 +510,7 @@ const REQUIRED_NODES: Array[String] = [
 	"ConstraintMaxIcon",
 	"ConstraintMaxLabel",
 	"TrayPanel",
+	"TrayCenter",
 	"TrayRow",
 	"ActionRow",
 	"GrowButton",
@@ -524,7 +529,6 @@ const REQUIRED_NODES: Array[String] = [
 	"SandboxTab",
 	"PreviousCardButton",
 	"NextCardButton",
-	"ActiveTabMarker",
 	"PreviousSeedButton",
 	"NextSeedButton",
 	"SeedNoteOverlay",
@@ -780,9 +784,20 @@ func test_scene_loads_headlessly_with_required_nodes_theme_variations_sizes_and_
 	assert_eq(_button(scene, "CardsTab").theme_type_variation, "TabButton")
 	assert_eq(_button(scene, "CompletionNextCardButton").theme_type_variation, "PrimaryButton")
 	assert_eq(_button(scene, "SeedCloseButton").theme_type_variation, "SecondaryButton")
-	# Grow's medallion is baked into the GrowButton stylebox; Undo is a compact text action.
+	# Grow's medallion is baked into the GrowButton stylebox; icon buttons wire crisp 24px icons.
 	assert_null(_button(scene, "GrowButton").icon)
-	assert_null(_button(scene, "UndoButton").icon)
+	assert_true(_button(scene, "UndoButton").icon.resource_path.ends_with("ui_icon_undo.png"))
+	assert_true(_button(scene, "ResetButton").icon.resource_path.ends_with("ui_icon_reset.png"))
+	assert_true(_button(scene, "HintButton").icon.resource_path.ends_with("ui_icon_hint.png"))
+	assert_true(_button(scene, "RotateButton").icon.resource_path.ends_with("ui_icon_rotate.png"))
+	assert_true(_button(scene, "RemoveButton").icon.resource_path.ends_with("ui_icon_remove.png"))
+	assert_null(scene.find_child("ActiveTabMarker", true, false))
+	var bg: TextureRect = _node(scene, "Background") as TextureRect
+	assert_not_null(bg)
+	assert_true(bg.texture.resource_path.ends_with("ui_backdrop_desk.png"))
+	assert_eq(bg.size, SceneScript.VIEW_SIZE)
+	assert_eq(bg.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
+	assert_eq(bg.mouse_filter, Control.MOUSE_FILTER_IGNORE)
 	assert_true(_button(scene, "CardsTab").icon.resource_path.ends_with("ui_icon_cards.png"))
 	assert_true(_button(scene, "SandboxTab").icon.resource_path.ends_with("ui_icon_sandbox.png"))
 	assert_true(
@@ -828,9 +843,13 @@ func test_scene_loads_headlessly_with_required_nodes_theme_variations_sizes_and_
 	assert_null(scene.find_child("BoardBackdrop", true, false))
 	assert_eq(_button(scene, "GrowButton").get_parent(), _node(scene, "ActionRow"))
 	assert_eq(_button(scene, "UndoButton").get_parent(), _node(scene, "ActionRow"))
-	assert_eq(_button(scene, "ContextButton").get_parent(), _node(scene, "StatusRow"))
+	assert_eq(_button(scene, "ResetButton").get_parent(), _node(scene, "ActionRow"))
+	assert_eq(_button(scene, "HintButton").get_parent(), _node(scene, "ActionRow"))
+	assert_eq(_button(scene, "RotateButton").get_parent(), _node(scene, "ContextRow"))
+	assert_eq(_button(scene, "RemoveButton").get_parent(), _node(scene, "ContextRow"))
+	assert_eq(_button(scene, "ContextButton").get_parent(), _node(scene, "ContextRow"))
 	assert_null((_node(scene, "ActionRow") as Node).find_child("ContextButton", true, false))
-	# Buttons meet minimum hit targets; Grow meets the larger target.
+	# Buttons meet minimum hit targets; Grow meets the larger hero target.
 	var seen_buttons: Array[Button] = []
 	for button: Button in scene.find_children("*", "Button", true, false):
 		if seen_buttons.has(button):
@@ -841,10 +860,15 @@ func test_scene_loads_headlessly_with_required_nodes_theme_variations_sizes_and_
 		assert_gte(minimum.y, 44.0, "button min height: " + button.name)
 		assert_eq(button.focus_mode, Control.FOCUS_ALL, "keyboard focus: " + button.name)
 	var grow_min: Vector2 = _button(scene, "GrowButton").get_combined_minimum_size()
-	assert_gte(grow_min.x, 64.0)
+	assert_gte(grow_min.x, 120.0)
 	assert_gte(grow_min.y, 44.0)
 	var tray_buttons: Dictionary = scene.get_tray_buttons()
 	assert_eq(tray_buttons.size(), scene.controller.tray_tiles().size())
+	var tray_grid: GridContainer = _node(scene, "TrayRow") as GridContainer
+	assert_not_null(tray_grid)
+	assert_eq(tray_grid.columns, 4, "4 tiles stay centered on 1 row")
+	assert_gte(tray_grid.get_theme_constant("h_separation"), 4)
+	assert_gte(tray_grid.get_theme_constant("v_separation"), 4)
 	for tile_type: int in tray_buttons.keys():
 		var slot: Button = tray_buttons[tile_type]
 		assert_eq(slot.theme_type_variation, "SlotButton")
@@ -855,42 +879,50 @@ func test_scene_loads_headlessly_with_required_nodes_theme_variations_sizes_and_
 		assert_eq(atlas.region.size, Vector2(32, 32))
 		assert_true(ResourceLoader.exists(String(atlas.get_meta("source_path"))))
 		assert_eq(atlas.get_meta("source_path"), SceneScript.tile_icon_path(tile_type))
-	# Grid alignment and safe-margin layout for all placed top-level controls.
-	var grid_nodes: Dictionary = {
-		"BoardView": Vector2(16, 16),
-		"BoardActionRow1": Vector2(16, 232),
-		"BoardActionRow2": Vector2(16, 288),
-		"NavRow": Vector2(248, 16),
-		"HeaderPanel": Vector2(248, 72),
-		"CompletionPanel": Vector2(232, 72),
-		"TrayPanel": Vector2(248, 176),
-		"ActionRow": Vector2(248, 232),
-		"StatusRow": Vector2(248, 296),
-		"SeedNotePanel": Vector2(144, 56),
-		"ErrorPanel": Vector2(120, 104),
+	# Option A Hero Garden + Workbench rects and safe-margin compliance.
+	var hero_rect: Rect2 = (_node(scene, "HeroGarden") as Control).get_global_rect()
+	var workbench_rect: Rect2 = (_node(scene, "Workbench") as Control).get_global_rect()
+	assert_eq(hero_rect, Rect2(16, 16, 312, 328))
+	assert_eq(workbench_rect, Rect2(336, 16, 288, 328))
+	assert_false(hero_rect.intersects(workbench_rect))
+	var global_nodes: Dictionary = {
+		"HeroGarden": Rect2(16, 16, 312, 328),
+		"BoardHeader": Rect2(16, 16, 312, 44),
+		"BoardView": Rect2(24, 60, 296, 264),
+		"StatusRow": Rect2(16, 324, 312, 20),
+		"Workbench": Rect2(336, 16, 288, 328),
+		"NavRow": Rect2(336, 16, 288, 44),
+		"HeaderPanel": Rect2(336, 64, 288, 68),
+		"CompletionPanel": Rect2(336, 64, 288, 128),
+		"TrayPanel": Rect2(336, 136, 288, 108),
+		"ContextRow": Rect2(336, 248, 288, 44),
+		"ActionRow": Rect2(336, 300, 288, 44),
+		"SeedNotePanel": Rect2(160, 92, 320, 176),
+		"ErrorPanel": Rect2(120, 80, 400, 200),
 	}
-	for node_name: String in grid_nodes.keys():
+	for node_name: String in global_nodes.keys():
 		var control: Control = _node(scene, node_name) as Control
-		assert_eq(control.position, grid_nodes[node_name], "grid position: " + node_name)
-		assert_eq(int(control.position.x) % 8, 0, "x on 8px grid: " + node_name)
-		assert_eq(int(control.position.y) % 8, 0, "y on 8px grid: " + node_name)
-		assert_gte(control.position.x, float(SceneScript.SAFE_MARGIN), node_name)
-		assert_gte(control.position.y, float(SceneScript.SAFE_MARGIN), node_name)
+		var expected: Rect2 = global_nodes[node_name]
+		assert_eq(control.get_global_rect(), expected, "global rect: " + node_name)
+		assert_gte(expected.position.x, float(SceneScript.SAFE_MARGIN), node_name)
+		assert_gte(expected.position.y, float(SceneScript.SAFE_MARGIN), node_name)
 		assert_lte(
-			control.position.x + control.size.x,
-			640.0 - SceneScript.SAFE_MARGIN,
-			"right safe margin: " + node_name
+			expected.end.x, 640.0 - SceneScript.SAFE_MARGIN, "right safe margin: " + node_name
 		)
 		assert_lte(
-			control.position.y + control.size.y,
-			360.0 - SceneScript.SAFE_MARGIN,
-			"bottom safe margin: " + node_name
+			expected.end.y, 360.0 - SceneScript.SAFE_MARGIN, "bottom safe margin: " + node_name
 		)
-	var board_view_rect: Rect2 = (_node(scene, "BoardView") as Control).get_rect()
-	assert_eq(board_view_rect.position, Vector2(16, 16))
-	assert_eq(board_view_rect.size, SceneScript.BOARD_VIEW_SIZE)
-	assert_lte(board_view_rect.end.x, 248.0)
-	assert_lte(board_view_rect.end.y, 232.0)
+	var pictogram: TextureRect = _node(scene, "HintPictogram") as TextureRect
+	assert_eq(pictogram.custom_minimum_size, Vector2(64, 64))
+	assert_eq(pictogram.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
+	var err_detail: Label = _label(scene, "ErrorDetailLabel")
+	assert_eq(err_detail.autowrap_mode, TextServer.AUTOWRAP_WORD_SMART)
+	assert_eq(err_detail.max_lines_visible, 2)
+	var board_view: SgBoardView = _node(scene, "BoardView") as SgBoardView
+	assert_false(board_view.is_sandbox)
+	var board_view_rect: Rect2 = board_view.get_global_rect()
+	assert_eq(board_view_rect, Rect2(24, 60, 296, 264))
+	_assert_visible_buttons_hit_targets_and_gaps(scene)
 	var timer: Timer = _timer(scene)
 	assert_almost_eq(timer.wait_time, 0.25, 0.0001)
 	assert_false(timer.one_shot)
@@ -1425,14 +1457,18 @@ func test_sandbox_tab_stops_playback_shows_live_board_and_return_preserves_state
 	var timer: Timer = _timer(scene)
 	var view: SgBoardView = _node(scene, "BoardView") as SgBoardView
 	var cards_content: Control = _node(scene, "CardsContent") as Control
-	var marker: ColorRect = _node(scene, "ActiveTabMarker") as ColorRect
+	var marker_missing: Node = scene.find_child("ActiveTabMarker", true, false)
+	assert_null(marker_missing)
 	var cards_tab: Button = _button(scene, "CardsTab")
 	var sandbox_tab: Button = _button(scene, "SandboxTab")
 	assert_true(cards_tab.button_pressed)
 	assert_false(sandbox_tab.button_pressed)
-	var cards_marker_pos: Vector2 = marker.position
 	assert_eq(cards_tab.text, tr("SG_TAB_CARDS"))
 	assert_eq(sandbox_tab.text, tr("SG_TAB_SANDBOX"))
+	var cards_prev_rect: Rect2 = _button(scene, "PreviousCardButton").get_global_rect()
+	var cards_next_rect: Rect2 = _button(scene, "NextCardButton").get_global_rect()
+	assert_eq((_node(scene, "HeaderPanel") as Control).theme_type_variation, "HeaderPanel")
+	assert_false(view.is_sandbox)
 	# Place a tile and open a playing run before switching tabs.
 	var slot: Button = scene.get_tray_buttons()[Sg.TileType.ELBOW]
 	slot.pressed.emit()
@@ -1445,21 +1481,22 @@ func test_sandbox_tab_stops_playback_shows_live_board_and_return_preserves_state
 	assert_true(scene.controller.is_playing())
 	assert_false(timer.is_stopped())
 	_press(scene, "SandboxTab")
+	await wait_process_frame()
 	assert_true(scene.controller.is_sandbox_tab())
 	assert_true(timer.is_stopped())
 	assert_false(scene.controller.is_playing())
 	assert_true(cards_content.visible)
 	assert_null(scene.find_child("SandboxPanel", true, false))
+	assert_eq((_node(scene, "HeaderPanel") as Control).theme_type_variation, "SandboxPanel")
+	assert_true(view.is_sandbox)
 	assert_true(sandbox_tab.button_pressed)
 	assert_false(cards_tab.button_pressed)
 	assert_true(cards_tab.icon.resource_path.ends_with("ui_icon_cards.png"))
 	assert_true(sandbox_tab.icon.resource_path.ends_with("ui_icon_sandbox.png"))
-	assert_ne(marker.position, cards_marker_pos)
-	assert_eq(marker.color, WarmGardenPalette.GOLD_LIGHT)
-	assert_gte(marker.global_position.x, sandbox_tab.global_position.x)
-	assert_lte(
-		marker.global_position.x + marker.size.x, sandbox_tab.global_position.x + sandbox_tab.size.x
-	)
+	# Unified header Prev/Next sit at the exact same screen coordinates in Cards and Sandbox.
+	assert_eq(_button(scene, "PreviousSeedButton").get_global_rect(), cards_prev_rect)
+	assert_eq(_button(scene, "NextSeedButton").get_global_rect(), cards_next_rect)
+	_assert_visible_buttons_hit_targets_and_gaps(scene)
 	# The Sandbox renders the live header, board, tray and actions in CardsContent.
 	assert_eq(_label(scene, "TitleLabel").text, tr("SG_SANDBOX_BLANK_TITLE"))
 	assert_eq(_label(scene, "GoalLabel").text, tr("SG_SANDBOX_BLANK_NOTE"))
@@ -1485,7 +1522,9 @@ func test_sandbox_tab_stops_playback_shows_live_board_and_return_preserves_state
 	assert_true(_button(scene, "PreviousCardButton").disabled)
 	assert_true(_button(scene, "NextCardButton").disabled)
 	assert_false(_button(scene, "HintButton").visible)
-	assert_eq(_button(scene, "ResetButton").text, tr("SG_ACTION_CLEAR"))
+	assert_eq(_button(scene, "ResetButton").text, "")
+	assert_eq(_button(scene, "ResetButton").tooltip_text, tr("SG_ACTION_CLEAR"))
+	assert_true(_button(scene, "ResetButton").icon.resource_path.ends_with("ui_icon_reset.png"))
 	assert_false(_button(scene, "GrowButton").disabled)
 	assert_eq(_label(scene, "StatusLabel").text, tr("SG_STATUS_READY"))
 	assert_false((_node(scene, "CompletionPanel") as Control).visible)
@@ -1503,11 +1542,12 @@ func test_sandbox_tab_stops_playback_shows_live_board_and_return_preserves_state
 	_press(scene, "CardsTab")
 	await wait_process_frame()
 	assert_false(scene.controller.is_sandbox_tab())
+	assert_eq((_node(scene, "HeaderPanel") as Control).theme_type_variation, "HeaderPanel")
+	assert_false(view.is_sandbox)
 	assert_true(cards_content.visible)
 	assert_true(cards_tab.button_pressed)
 	assert_true(cards_tab.icon.resource_path.ends_with("ui_icon_cards.png"))
 	assert_true(sandbox_tab.icon.resource_path.ends_with("ui_icon_sandbox.png"))
-	assert_eq(marker.position, cards_marker_pos)
 	assert_eq(scene.controller.board().get_tile_cells(), cards_tiles_after_edit)
 	assert_true(scene.controller.board().has_tile(Vector2i(0, 0)))
 	assert_eq(scene.controller.undo_depth(), undo_depth_after_edit)
@@ -1516,7 +1556,8 @@ func test_sandbox_tab_stops_playback_shows_live_board_and_return_preserves_state
 	assert_false(prev_seed.visible)
 	assert_false(next_seed.visible)
 	assert_true(_button(scene, "HintButton").visible)
-	assert_eq(_button(scene, "ResetButton").text, tr("SG_ACTION_RESET"))
+	assert_eq(_button(scene, "ResetButton").text, "")
+	assert_eq(_button(scene, "ResetButton").tooltip_text, tr("SG_ACTION_RESET"))
 	assert_true(bool(view.get_render_snapshot()["editing_enabled"]))
 	# Hint overlay is closed when entering Sandbox and cannot open there.
 	_press(scene, "HintButton")
@@ -1705,12 +1746,23 @@ func test_keyboard_shortcuts_focus_order_and_equivalent_visible_buttons() -> voi
 	assert_false(scene.controller.is_playing())
 	scene._unhandled_key_input(_key_event(KEY_NONE))
 	assert_false(scene.controller.is_playing())
-	# Sandbox ignores shortcuts.
+	# Sandbox enables Space (Grow) and Ctrl+Z (Undo), while keeping H (Hint) disabled.
 	_press(scene, "SandboxTab")
-	scene._unhandled_key_input(_key_event(KEY_SPACE))
-	assert_false(scene.controller.is_playing())
-	assert_false(scene.controller.hint_open())
+	await wait_process_frame()
 	assert_true(scene.controller.is_sandbox_tab())
+	var sandbox_slot: Button = scene.get_tray_buttons()[Sg.TileType.STRAIGHT]
+	sandbox_slot.pressed.emit()
+	_click_cell(scene, Vector2i(1, 3))
+	assert_true(scene.controller.board().has_tile(Vector2i(1, 3)))
+	scene._unhandled_key_input(_key_event(KEY_H))
+	assert_false(scene.controller.hint_open())
+	scene._unhandled_key_input(_key_event(KEY_SPACE))
+	assert_true(scene.controller.is_playing(), "Space starts Grow in Sandbox")
+	scene._unhandled_key_input(_key_event(KEY_SPACE))
+	assert_true(scene.controller.is_paused(), "Space pauses Grow in Sandbox")
+	scene._unhandled_key_input(_key_event(KEY_Z, true, false, false))
+	assert_false(scene.controller.is_playing(), "Ctrl+Z stops playback in Sandbox")
+	assert_false(scene.controller.board().has_tile(Vector2i(1, 3)), "Ctrl+Z undoes edit in Sandbox")
 
 
 func test_error_overlay_blocks_shortcuts_and_timer_advance() -> void:
@@ -2001,17 +2053,19 @@ func test_action_row_fits_longest_labels_and_tabs_mark_active_without_colour() -
 			_press(scene, "RotateButton")
 		guard += 1
 	assert_true(scene.controller.completion_visible())
-	# Longest action combination: Grow again + Undo in ActionRow; Switch filter in StatusRow.
+	# Longest combo: Grow again + Undo + Reset + Hint in ActionRow; Switch filter in ContextRow.
 	_click_cell(scene, Vector2i(2, 0))
 	await wait_process_frame()
 	assert_eq(_button(scene, "GrowButton").text, tr("SG_ACTION_GROW_AGAIN"))
 	assert_eq(_button(scene, "ContextButton").text, tr("SG_ACTION_SWITCH_FILTER"))
 	assert_true(_button(scene, "UndoButton").visible)
 	var action_row: Node = _node(scene, "ActionRow")
-	assert_eq(action_row.get_child_count(), 2)
+	assert_eq(action_row.get_child_count(), 4)
 	assert_true(_button(scene, "GrowButton").get_parent() == action_row)
 	assert_true(_button(scene, "UndoButton").get_parent() == action_row)
-	assert_true(_button(scene, "ContextButton").get_parent() == _node(scene, "StatusRow"))
+	assert_true(_button(scene, "ResetButton").get_parent() == action_row)
+	assert_true(_button(scene, "HintButton").get_parent() == action_row)
+	assert_true(_button(scene, "ContextButton").get_parent() == _node(scene, "ContextRow"))
 	assert_true(_button(scene, "ContextButton").visible)
 	_assert_action_row_fits(scene)
 	_assert_status_row_fits(scene)
@@ -2023,7 +2077,7 @@ func test_action_row_fits_longest_labels_and_tabs_mark_active_without_colour() -
 	assert_lte(note.get_line_count(), 2)
 	assert_eq(note.get_visible_line_count(), note.get_line_count())
 	assert_lte(note.get_global_rect().end.x, completion.get_global_rect().end.x - 8.0)
-	# Tabs keep semantic icons; the active state combines raised art with the marker bar.
+	# Tabs keep semantic icons and rely solely on ui_tab_active.png (no duplicate ActiveTabMarker).
 	var cards_tab: Button = _button(scene, "CardsTab")
 	var sandbox_tab: Button = _button(scene, "SandboxTab")
 	assert_true(cards_tab.icon.resource_path.ends_with("ui_icon_cards.png"))
@@ -2035,24 +2089,13 @@ func test_action_row_fits_longest_labels_and_tabs_mark_active_without_colour() -
 	assert_not_null(cards_pressed)
 	assert_true(cards_normal.texture.resource_path.ends_with("ui_tab_inactive.png"))
 	assert_true(cards_pressed.texture.resource_path.ends_with("ui_tab_active.png"))
-	var marker: ColorRect = _node(scene, "ActiveTabMarker") as ColorRect
-	assert_true(marker.visible)
-	assert_eq(marker.color, WarmGardenPalette.GOLD_LIGHT)
-	assert_gte(marker.global_position.x, cards_tab.global_position.x)
-	assert_lte(
-		marker.global_position.x + marker.size.x, cards_tab.global_position.x + cards_tab.size.x
-	)
+	assert_null(scene.find_child("ActiveTabMarker", true, false))
 	_press(scene, "SandboxTab")
 	await wait_process_frame()
 	assert_false(cards_tab.button_pressed)
 	assert_true(sandbox_tab.button_pressed)
 	assert_eq(cards_tab.icon.resource_path, "res://assets/art/ui/ui_icon_cards.png")
 	assert_eq(sandbox_tab.icon.resource_path, "res://assets/art/ui/ui_icon_sandbox.png")
-	assert_gte(marker.global_position.x, sandbox_tab.global_position.x)
-	assert_lte(
-		marker.global_position.x + marker.size.x, sandbox_tab.global_position.x + sandbox_tab.size.x
-	)
-	assert_eq(marker.color, WarmGardenPalette.GOLD_LIGHT)
 
 
 func test_resume_restores_last_valid_mode_and_card_with_fallback_and_fresh_boards() -> void:
@@ -2637,7 +2680,7 @@ func test_modal_focus_restores_on_escape_back_and_hidden_opener_fallback() -> vo
 	_press(scene, "SeedCloseButton")
 	await wait_process_frame()
 	assert_false((_node(scene, "SeedNoteOverlay") as Control).visible)
-	assert_eq(get_viewport().gui_get_focus_owner(), _button(scene, "CardsTab"))
+	assert_eq(get_viewport().gui_get_focus_owner(), _button(scene, "NextCardButton"))
 	# Error overlay Escape resolves through Continue and restores the invoking control.
 	_ensure_card_fixtures()
 	var rotate_button: Button = _button(scene, "RotateButton")
@@ -2697,8 +2740,7 @@ func test_status_row_keeps_long_locale_context_button_and_side_info_in_safe_area
 	scene.apply_status_text(long_status)
 	await wait_process_frame()
 	_assert_status_row_fits(scene)
-	assert_gte(row.get_global_rect().size.y, 48.0)
-	assert_lte(row.get_global_rect().size.y, 64.0)
+	assert_eq(row.get_global_rect(), Rect2(16, 324, 312, 20))
 	assert_lte(row.get_global_rect().end.y, 344.0)
 	assert_eq(context_button.text, long_context)
 	assert_eq(context_button.tooltip_text, long_context)
@@ -2707,10 +2749,10 @@ func test_status_row_keeps_long_locale_context_button_and_side_info_in_safe_area
 	assert_gte(context_button.get_global_rect().size.x, 44.0)
 	assert_gte(context_button.get_global_rect().size.y, 44.0)
 	assert_lte(context_button.get_global_rect().end.x, 624.0)
-	assert_lte(side_info.get_global_rect().end.x, 624.0)
 	assert_lte(side_info.get_global_rect().end.x, row.get_global_rect().end.x + 0.5)
 	assert_lte(status_label.get_global_rect().end.x, row.get_global_rect().end.x + 0.5)
-	assert_lte(status_label.get_line_count(), 3)
+	assert_eq(status_label.tooltip_text, long_status)
+	assert_lte(status_label.get_line_count(), 1)
 	assert_eq(status_label.get_visible_line_count(), status_label.get_line_count())
 	assert_eq(tick_label.get_visible_line_count(), tick_label.get_line_count())
 	assert_eq(selection_label.get_visible_line_count(), selection_label.get_line_count())
@@ -2723,7 +2765,7 @@ func test_status_row_wraps_long_localized_copy_without_clipping_or_overlap() -> 
 	var label: Label = _label(scene, "StatusLabel")
 	var context_button: Button = _button(scene, "ContextButton")
 	var short_rect: Rect2 = row.get_global_rect()
-	assert_eq(short_rect.size.y, 48.0)
+	assert_eq(short_rect, Rect2(16, 324, 312, 20))
 	var long_text: String = (
 		"Streams rest while the garden waits for a gentle turn of the channel "
 		+ "and soft light reaches every flower today."
@@ -2731,23 +2773,20 @@ func test_status_row_wraps_long_localized_copy_without_clipping_or_overlap() -> 
 	scene.apply_status_text(long_text)
 	await wait_process_frame()
 	assert_eq(label.text, long_text)
-	assert_gte(label.get_line_count(), 3)
-	assert_lte(label.get_line_count(), 3)
-	assert_eq(label.get_visible_line_count(), label.get_line_count())
-	var tall_rect: Rect2 = row.get_global_rect()
-	assert_gte(tall_rect.size.y, 48.0)
-	assert_gt(tall_rect.size.y, short_rect.size.y)
-	assert_lte(tall_rect.size.y, 64.0)
-	assert_lte(tall_rect.end.x, 624.0)
-	assert_lte(tall_rect.end.y, 344.0)
-	assert_eq(tall_rect.end.y, short_rect.end.y)
+	assert_eq(label.tooltip_text, long_text)
+	assert_true(label.clip_text)
+	assert_eq(label.text_overrun_behavior, TextServer.OVERRUN_TRIM_ELLIPSIS)
+	assert_eq(label.max_lines_visible, 1)
+	var strip_rect: Rect2 = row.get_global_rect()
+	assert_eq(strip_rect, Rect2(16, 324, 312, 20))
+	assert_lte(strip_rect.end.x, 328.0)
+	assert_lte(strip_rect.end.y, 344.0)
 	assert_gte(context_button.get_global_rect().size.x, 44.0)
 	assert_gte(context_button.get_global_rect().size.y, 44.0)
 	_assert_status_row_fits(scene)
 	scene.apply_status_text(tr("SG_STATUS_IDLE"))
 	await wait_process_frame()
-	assert_eq(row.get_global_rect().size.y, 48.0)
-	assert_lte(row.get_global_rect().end.y, 344.0)
+	assert_eq(row.get_global_rect(), Rect2(16, 324, 312, 20))
 	_assert_status_row_fits(scene)
 
 
@@ -2808,8 +2847,11 @@ func test_load_error_overlay_queue_controls_inspect_every_entry_in_order_across_
 	assert_true(previous_button.visible)
 	assert_true(next_button.visible)
 	assert_eq(status.text, tr("SG_LOAD_ERROR_QUEUE_POSITION") % [1, 3])
-	assert_string_contains(detail.text, "project.godot")
-	assert_string_contains(detail.text, tr(ControllerScript.KEY_LOAD_ERROR_CARD))
+	assert_eq(detail.autowrap_mode, TextServer.AUTOWRAP_WORD_SMART)
+	assert_eq(detail.max_lines_visible, 2)
+	assert_eq(detail.text, tr(ControllerScript.KEY_LOAD_ERROR_CARD))
+	assert_string_contains(detail.tooltip_text, "project.godot")
+	assert_string_contains(detail.tooltip_text, tr(ControllerScript.KEY_LOAD_ERROR_CARD))
 	var seen_paths: Array[String] = [scene.controller.active_load_error().path]
 	next_button.pressed.emit()
 	await wait_process_frame()
@@ -3397,10 +3439,10 @@ func test_sandbox_garden_shed_pause_resume_escape_and_back_request() -> void:
 	_press(scene, "GrowButton")
 	assert_true(scene.controller.is_playing())
 	assert_false(timer.is_stopped())
-	# Keyboard shortcuts stay ignored in Sandbox.
+	# Space toggles pause and resume in Sandbox too (FR-9).
 	scene._unhandled_key_input(_key_event(KEY_SPACE))
-	assert_true(scene.controller.is_playing())
-	assert_false(timer.is_stopped())
+	assert_true(scene.controller.is_paused())
+	assert_true(timer.is_stopped())
 	scene._dispatch_keyboard_shortcut_for_test(KEY_SPACE)
 	assert_true(scene.controller.is_playing())
 	assert_false(timer.is_stopped())
@@ -3560,7 +3602,7 @@ func test_sandbox_header_clears_tray_for_all_seeds() -> void:
 			tray.get_global_rect().position.y,
 			"sandbox header clears tray: " + seed
 		)
-		assert_lte(header.size.y, 104.0, "sandbox header height: " + seed)
+		assert_lte(header.size.y, 68.0, "sandbox header height: " + seed)
 		assert_false(_label(scene, "ConstraintKeepLabel").visible)
 		assert_false(_label(scene, "ConstraintMaxLabel").visible)
 
@@ -3646,16 +3688,15 @@ func _assert_action_row_fits(scene: SgPlayScene) -> void:
 		assert_lte(rect.end.x, row_rect.end.x + 0.5, button.name)
 		assert_lte(rect.end.x, 624.0 + 0.5, button.name)
 		used_right = maxf(used_right, rect.end.x)
-	assert_gte(visible_count, 2)
-	assert_gte(row_rect.end.x - used_right, 100.0, "ActionRow localization slack")
+	assert_eq(visible_count, 4)
 
 
 func _assert_status_row_fits(scene: SgPlayScene) -> void:
 	var row: Control = _node(scene, "StatusRow") as Control
 	var row_rect: Rect2 = row.get_global_rect()
-	assert_lte(row_rect.end.x, 624.0)
+	assert_lte(row_rect.end.x, 328.0)
 	assert_lte(row_rect.end.y, 344.0)
-	assert_gte(row_rect.size.y, 44.0)
+	assert_gte(row_rect.size.y, 20.0)
 	var rects: Array[Rect2] = []
 	for child: Node in row.get_children():
 		var control: Control = child as Control
@@ -3663,9 +3704,6 @@ func _assert_status_row_fits(scene: SgPlayScene) -> void:
 			continue
 		var rect: Rect2 = control.get_global_rect()
 		rects.append(rect)
-		if control is Button:
-			assert_gte(rect.size.x, 44.0, control.name)
-			assert_gte(rect.size.y, 44.0, control.name)
 		assert_gte(rect.position.x, row_rect.position.x - 0.5, control.name)
 		assert_lte(rect.end.x, row_rect.end.x + 0.5, control.name)
 		assert_gte(rect.position.y, row_rect.position.y - 0.5, control.name)
@@ -3673,24 +3711,38 @@ func _assert_status_row_fits(scene: SgPlayScene) -> void:
 		assert_lte(rect.end.y, 344.0 + 0.5, control.name)
 		var label: Label = control as Label
 		if label != null:
-			assert_lte(label.get_line_count(), 3, "StatusLabel max lines")
-			assert_eq(
-				label.get_visible_line_count(),
-				label.get_line_count(),
-				(
-					"StatusLabel clipped copy: lines=%d visible=%d rect=%s row=%s"
-					% [
-						label.get_line_count(),
-						label.get_visible_line_count(),
-						str(label.get_global_rect()),
-						str(row_rect)
-					]
-				)
-			)
+			assert_lte(label.get_line_count(), 1, "StatusLabel max lines")
 	for i: int in range(rects.size()):
 		for j: int in range(i + 1, rects.size()):
 			assert_false(
 				rects[i].grow(-0.5).intersects(rects[j].grow(-0.5)), "StatusRow sibling overlap"
+			)
+
+
+func _assert_visible_buttons_hit_targets_and_gaps(scene: SgPlayScene) -> void:
+	var visible_buttons: Array[Button] = []
+	for button: Button in _all_scene_buttons(scene):
+		if button.is_visible_in_tree():
+			visible_buttons.append(button)
+	assert_gte(visible_buttons.size(), 8)
+	for index: int in range(visible_buttons.size()):
+		var first: Button = visible_buttons[index]
+		var first_rect: Rect2 = first.get_global_rect()
+		assert_gte(first_rect.size.x, 44.0, "hit width: " + first.name)
+		assert_gte(first_rect.size.y, 44.0, "hit height: " + first.name)
+		assert_gte(first_rect.position.x, float(SceneScript.SAFE_MARGIN) - 0.5, first.name)
+		assert_gte(first_rect.position.y, float(SceneScript.SAFE_MARGIN) - 0.5, first.name)
+		assert_lte(first_rect.end.x, 640.0 - float(SceneScript.SAFE_MARGIN) + 0.5, first.name)
+		assert_lte(first_rect.end.y, 360.0 - float(SceneScript.SAFE_MARGIN) + 0.5, first.name)
+		for other_index: int in range(index + 1, visible_buttons.size()):
+			var second: Button = visible_buttons[other_index]
+			var second_rect: Rect2 = second.get_global_rect()
+			assert_false(
+				first_rect.grow(1.99).intersects(second_rect.grow(1.99)),
+				(
+					"gap >= 4px between %s (%s) and %s (%s)"
+					% [first.name, str(first_rect), second.name, str(second_rect)]
+				)
 			)
 
 
@@ -3703,24 +3755,30 @@ func _all_scene_buttons(scene: SgPlayScene) -> Array[Button]:
 
 func _assert_eight_tile_tray_fits(scene: SgPlayScene) -> void:
 	var panel: Control = _node(scene, "TrayPanel") as Control
-	var row: Control = _node(scene, "TrayRow") as Control
+	var grid: GridContainer = _node(scene, "TrayRow") as GridContainer
+	assert_not_null(grid)
+	assert_eq(grid.columns, 4, "8 tiles arranged in 2x4 grid")
+	assert_gte(grid.get_theme_constant("h_separation"), 4)
+	assert_gte(grid.get_theme_constant("v_separation"), 4)
 	var slots: Dictionary = scene.get_tray_buttons()
 	assert_eq(slots.size(), 8)
 	var panel_rect: Rect2 = panel.get_global_rect()
-	assert_eq(panel_rect.position, Vector2(248, 176))
-	assert_eq(panel_rect.size, Vector2(376, 56))
+	assert_eq(panel_rect.position, Vector2(336, 136))
+	assert_eq(panel_rect.size, Vector2(288, 108))
 	assert_gte(panel_rect.position.x, float(SceneScript.SAFE_MARGIN))
 	assert_gte(panel_rect.position.y, float(SceneScript.SAFE_MARGIN))
 	assert_lte(panel_rect.end.x, 640.0 - float(SceneScript.SAFE_MARGIN))
 	assert_lte(panel_rect.end.y, 360.0 - float(SceneScript.SAFE_MARGIN))
-	var row_rect: Rect2 = row.get_global_rect()
+	var row_rect: Rect2 = grid.get_global_rect()
 	assert_gte(row_rect.position.x, panel_rect.position.x)
 	assert_lte(row_rect.end.x, panel_rect.end.x)
 	assert_gte(row_rect.position.y, panel_rect.position.y)
 	assert_lte(row_rect.end.y, panel_rect.end.y)
 	var slot_rects: Array[Rect2] = []
+	var ys: Dictionary = {}
 	for slot: Button in slots.values():
 		var slot_rect: Rect2 = slot.get_global_rect()
+		ys[int(roundf(slot_rect.position.y))] = true
 		assert_gte(slot_rect.size.x, 44.0, "slot width: " + slot.name)
 		assert_gte(slot_rect.size.y, 44.0, "slot height: " + slot.name)
 		assert_gte(slot_rect.position.x, panel_rect.position.x)
@@ -3730,9 +3788,12 @@ func _assert_eight_tile_tray_fits(scene: SgPlayScene) -> void:
 		assert_gte(slot_rect.position.y, float(SceneScript.SAFE_MARGIN))
 		assert_lte(slot_rect.end.y, 360.0 - float(SceneScript.SAFE_MARGIN))
 		slot_rects.append(slot_rect)
+	assert_eq(ys.size(), 2, "8 tray slots form 2 rows")
 	for first_index: int in range(slot_rects.size()):
 		for second_index: int in range(first_index + 1, slot_rects.size()):
-			assert_false(slot_rects[first_index].intersects(slot_rects[second_index]))
+			assert_false(
+				slot_rects[first_index].grow(1.99).intersects(slot_rects[second_index].grow(1.99))
+			)
 
 
 func _assert_focus_neighbors_visible(scene: SgPlayScene) -> void:
