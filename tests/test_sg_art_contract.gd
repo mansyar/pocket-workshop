@@ -5,6 +5,7 @@ extends GdToolsTest
 ## Pure FileAccess / JSON / PNG-byte checks so the suite needs no import cache.
 
 const Palette := preload("res://common/ui/warm_garden_palette.gd")
+const BoardArt := preload("res://games/signal_garden/ui/board_view_art.gd")
 
 const SG_RECIPE_DIR := "res://art/recipes/sg/"
 const SG_ART_DIR := "res://assets/art/sg/"
@@ -723,6 +724,19 @@ func test_effect_frames_are_gentle_and_match_timeline() -> void:
 			var duration: int = int(frames[index].get("duration", 0))
 			assert_gte(duration, 120, name)
 			assert_eq(int(timeline_frames[index + 1].get("duration_ms", 0)), duration, name)
+
+
+func test_runtime_flourish_durations_sync_to_sheet_metadata() -> void:
+	var sheet_data: Dictionary = _read_json(SG_ART_DIR + "sg_flower_bloom_flourish.sheet.json")
+	var sheet_frames: Array = sheet_data["generic"]["sheet"]
+	assert_eq(sheet_frames.size(), 5)
+	assert_false((sheet_frames[0] as Dictionary).has("duration"), "frame 0 omits duration")
+	var expected: Array[int] = [120]
+	for index: int in range(1, sheet_frames.size()):
+		expected.append(int((sheet_frames[index] as Dictionary)["duration"]))
+	assert_eq(expected, [120, 120, 140, 160, 200])
+	assert_eq(BoardArt.FLOURISH_FRAME_DURATIONS_MS, expected)
+	assert_almost_eq(BoardArt.flourish_total_duration(), 0.74, 0.0001)
 
 
 func _palette_hex_set() -> Dictionary:

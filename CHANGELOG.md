@@ -8,6 +8,42 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+#### RM-10 + RM-16 - 2026-12-25: Hero-board 640x360 play UI redesign and bloom flourish timing
+
+- **Typography & UI chrome foundation (`common/ui/storybook_theme.tres`, `assets/art/ui/`):**
+  wrapped `PixelifySans-Regular.ttf` in a `FontVariation` disabling OpenType
+  `liga`/`clig` features so `"flowers"`, `"flat"`, and `"filter"` render
+  distinctly without the `"A"` ligature glyph; added palette-only binary-alpha
+  `px` assets for `VScrollBar`/`HScrollBar`, slider track/fill/thumb, on/off
+  toggles (with non-color `○`/`✓` cues), `DestructiveButton` states,
+  `ui_board_frame`, `ui_backdrop_desk`, `ui_postcard_row`, and
+  `ui_stamp_locked`.
+- **Integer hero-board scaling & RM-16 bloom flourish (`board_view*.gd`):**
+  computed exact integer cell scales (`2×` `64×64` for 3×3/4×4 grids, `1×`
+  `32×32` for 5×5-7×7 grids) inside the hero plot, replaced procedural frame
+  drawing with `ui_board_frame` / `ui_sandbox_frame`, and updated bloom
+  flourish playback to honor per-frame durations `[120, 120, 140, 160, 200]` ms
+  (`740 ms` total) synced to `sg_flower_bloom_flourish.sheet.json` while
+  keeping Reduced Motion instant-bloom.
+- **640×360 Option A Hero Garden & Workbench (`play_scene*.gd`):** rebuilt the
+  playfield around a left Hero Garden (`312×328`) with unified `Prev`/`Next`
+  header and bottom status strip plus a right Workbench (`288×328`) featuring a
+  2×4 tile tray (`<= 4` tiles centered on 1 row, `>= 4 px` gaps), `SandboxPanel`
+  switching, icon-backed `Undo`/`Reset`, removed duplicate `ActiveTabMarker`,
+  enabled `Space`/`Ctrl+Z` in Sandbox mode, tightened `SeedNotePanel` to
+  `320×176` with a `64×64` pictogram, and wrapped `ErrorDetailLabel` across 2
+  lines.
+- **Garden Shed & Postcards chrome (`garden_shed_*.gd`, `postcards_page*.gd`):**
+  aligned audio slider labels (`116 px` min width, `clip_text` + tooltip),
+  widened `SgShedToggle.STATE_WIDTH` to `96 px` with `8 px` gap, replaced raw
+  `draw_rect`/`draw_arc` widgets with the new `px` textures and hover/focus
+  rings, freed `KEY_UP`/`KEY_DOWN` in `SgShedSlider` for vertical focus
+  traversal, added the keyboard shortcuts legend (`SG_SHED_SHORTCUTS_LEGEND`),
+  decluttered the Garden Shed header, raised dimmer opacity to `0.70`, styled
+  `ResetConfirmButton` with `DestructiveButton`, hid empty
+  `PostcardsErrorQueueRow`, and enabled 2-line `EntryBigIdea` wrapping so 3
+  full postcard rows fit cleanly.
+
 #### RM-9 - 2026-12-23: Signal Garden pixel-art readability, bloom animation, and 9-slice rework
 
 - **Phase 1 gameplay readability and bloom animation:** `px` recipes and renders

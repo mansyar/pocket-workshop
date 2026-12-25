@@ -25,8 +25,11 @@ const ICON_RESET: Texture2D = preload("res://assets/art/ui/ui_icon_reset.png")
 const WORDMARK_TEXTURE: Texture2D = preload("res://assets/art/ui/ui_wordmark_pocket_workshop.png")
 
 const KEY_TITLE: String = "SG_SHED_TITLE"
-const KEY_SUBTITLE: String = "SG_SHED_SUBTITLE"
+const KEY_SHORTCUTS_LEGEND: String = "SG_SHED_SHORTCUTS_LEGEND"
 const KEY_AUDIO_TITLE: String = "SG_SHED_AUDIO_TITLE"
+const DIM_OPACITY: float = 0.7
+const SLIDER_LABEL_WIDTH: float = 116.0
+const SLIDER_VALUE_WIDTH: float = 42.0
 const KEY_MASTER: String = "SG_SHED_MASTER"
 const KEY_SFX: String = "SG_SHED_SFX"
 const KEY_AMBIENT: String = "SG_SHED_AMBIENT"
@@ -61,7 +64,7 @@ var _dim: ColorRect
 var _panel: PanelContainer
 var _wordmark: TextureRect
 var _title_label: Label
-var _subtitle_label: Label
+var _shortcuts_legend_label: Label
 var _audio_title: Label
 var _master_label: Label
 var _master_slider: SgShedSlider
@@ -264,7 +267,7 @@ func _sync_visibility() -> void:
 func _build_interface() -> void:
 	_dim = ColorRect.new()
 	_dim.name = "Dim"
-	_dim.color = Color(WarmGardenPalette.INK, 0.45)
+	_dim.color = Color(WarmGardenPalette.INK, DIM_OPACITY)
 	_dim.position = Vector2.ZERO
 	_dim.size = VIEW_SIZE
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -280,7 +283,7 @@ func _build_interface() -> void:
 
 	var content := VBoxContainer.new()
 	content.name = "Content"
-	content.add_theme_constant_override("separation", 4)
+	content.add_theme_constant_override("separation", 2)
 	_panel.add_child(content)
 
 	var header := HBoxContainer.new()
@@ -303,19 +306,14 @@ func _build_interface() -> void:
 	_title_label.name = "TitleLabel"
 	_title_label.theme_type_variation = "HeadingLabel"
 	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(_title_label)
-
-	_subtitle_label = Label.new()
-	_subtitle_label.name = "SubtitleLabel"
-	_subtitle_label.theme_type_variation = "SubtleLabel"
-	_subtitle_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	header.add_child(_subtitle_label)
 
 	var body := HBoxContainer.new()
 	body.name = "BodyRow"
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 12)
+	body.add_theme_constant_override("separation", 8)
 	content.add_child(body)
 
 	var audio_column := VBoxContainer.new()
@@ -363,7 +361,18 @@ func _build_interface() -> void:
 	_display_hint.theme_type_variation = "SubtleLabel"
 	_display_hint.custom_minimum_size = Vector2(0.0, 20.0)
 	_display_hint.clip_text = true
+	_display_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_display_section.add_child(_display_hint)
+
+	_shortcuts_legend_label = Label.new()
+	_shortcuts_legend_label.name = "ShortcutsLegendLabel"
+	_shortcuts_legend_label.theme_type_variation = "SubtleLabel"
+	_shortcuts_legend_label.custom_minimum_size = Vector2(0.0, 20.0)
+	_shortcuts_legend_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_shortcuts_legend_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_shortcuts_legend_label.clip_text = true
+	_shortcuts_legend_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	content.add_child(_shortcuts_legend_label)
 
 	var footer := HBoxContainer.new()
 	footer.name = "FooterRow"
@@ -371,13 +380,13 @@ func _build_interface() -> void:
 	footer.add_theme_constant_override("separation", 8)
 	content.add_child(footer)
 
-	_resume_button = _make_button(footer, "ResumeButton", "PrimaryButton")
-	_back_button = _make_button(footer, "BackButton", "SecondaryButton")
+	_resume_button = _make_compact_footer_button(footer, "ResumeButton", "PrimaryButton")
+	_back_button = _make_compact_footer_button(footer, "BackButton", "SecondaryButton")
 	var spacer := Control.new()
 	spacer.name = "FooterSpacer"
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(spacer)
-	_reset_progress_button = _make_button(
+	_reset_progress_button = _make_compact_footer_button(
 		footer, "ResetProgressButton", "SecondaryButton", ICON_RESET
 	)
 
@@ -395,7 +404,7 @@ func _build_confirm_overlay() -> void:
 
 	var confirm_dim := ColorRect.new()
 	confirm_dim.name = "ConfirmDim"
-	confirm_dim.color = Color(WarmGardenPalette.INK, 0.45)
+	confirm_dim.color = Color(WarmGardenPalette.INK, DIM_OPACITY)
 	confirm_dim.position = Vector2.ZERO
 	confirm_dim.size = VIEW_SIZE
 	confirm_dim.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -436,14 +445,14 @@ func _build_confirm_overlay() -> void:
 	confirm_content.add_child(confirm_buttons)
 
 	_reset_cancel_button = _make_button(confirm_buttons, "ResetCancelButton", "SecondaryButton")
-	_reset_confirm_button = _make_button(confirm_buttons, "ResetConfirmButton", "PrimaryButton")
+	_reset_confirm_button = _make_button(confirm_buttons, "ResetConfirmButton", "DestructiveButton")
 
 
 func _make_section_label(parent: Node, node_name: String) -> Label:
 	var label := Label.new()
 	label.name = node_name
 	label.theme_type_variation = "SubtleLabel"
-	label.custom_minimum_size = Vector2(0.0, 20.0)
+	label.custom_minimum_size = Vector2(0.0, 18.0)
 	parent.add_child(label)
 	return label
 
@@ -459,7 +468,9 @@ func _make_slider_row(
 	var label := Label.new()
 	label.name = row_key + "Label"
 	label.theme_type_variation = "BodyLabel"
-	label.custom_minimum_size = Vector2(80.0, MIN_TARGET)
+	label.custom_minimum_size = Vector2(SLIDER_LABEL_WIDTH, MIN_TARGET)
+	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(label)
 	var slider := SgShedSlider.new()
@@ -470,7 +481,7 @@ func _make_slider_row(
 	var value_label := Label.new()
 	value_label.name = value_name
 	value_label.theme_type_variation = "SubtleLabel"
-	value_label.custom_minimum_size = Vector2(48.0, MIN_TARGET)
+	value_label.custom_minimum_size = Vector2(SLIDER_VALUE_WIDTH, MIN_TARGET)
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	value_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(value_label)
@@ -498,13 +509,33 @@ func _make_button(
 	return button
 
 
+func _make_compact_footer_button(
+	parent: Node, node_name: String, variation: String, icon: Texture2D = null
+) -> Button:
+	var button: Button = _make_button(parent, node_name, variation, icon)
+	for state: StringName in [
+		&"normal", &"hover", &"pressed", &"hover_pressed", &"focus", &"disabled"
+	]:
+		var base: StyleBox = ThemeResource.get_stylebox(state, StringName(variation))
+		if base is StyleBoxTexture:
+			var copy: StyleBoxTexture = (base as StyleBoxTexture).duplicate() as StyleBoxTexture
+			copy.content_margin_top = 8.0
+			copy.content_margin_bottom = 10.0
+			button.add_theme_stylebox_override(state, copy)
+	return button
+
+
 func _apply_copy() -> void:
 	_title_label.text = tr(KEY_TITLE)
-	_subtitle_label.text = tr(KEY_SUBTITLE)
+	_shortcuts_legend_label.text = tr(KEY_SHORTCUTS_LEGEND)
+	_shortcuts_legend_label.tooltip_text = tr(KEY_SHORTCUTS_LEGEND)
 	_audio_title.text = tr(KEY_AUDIO_TITLE)
 	_master_label.text = tr(KEY_MASTER)
+	_master_label.tooltip_text = tr(KEY_MASTER)
 	_sfx_label.text = tr(KEY_SFX)
+	_sfx_label.tooltip_text = tr(KEY_SFX)
 	_ambient_label.text = tr(KEY_AMBIENT)
+	_ambient_label.tooltip_text = tr(KEY_AMBIENT)
 	_master_value.text = _format_percent(1.0)
 	_sfx_value.text = _format_percent(1.0)
 	_ambient_value.text = _format_percent(1.0)
@@ -517,6 +548,7 @@ func _apply_copy() -> void:
 		tr(KEY_DISPLAY_MODE), tr(KEY_DISPLAY_WINDOWED), tr(KEY_DISPLAY_BORDERLESS)
 	)
 	_display_hint.text = tr(KEY_DISPLAY_HINT)
+	_display_hint.tooltip_text = tr(KEY_DISPLAY_HINT)
 	_resume_button.text = tr(KEY_RESUME)
 	_resume_button.tooltip_text = tr(KEY_RESUME)
 	_back_button.text = tr(KEY_BACK)

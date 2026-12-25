@@ -15,12 +15,11 @@ signal closed
 const VIEW_SIZE: Vector2 = Vector2(640, 360)
 const PANEL_RECT: Rect2 = Rect2(16, 16, 608, 328)
 const MIN_TARGET: int = 44
-const ENTRY_HEIGHT: float = 84.0
+const ENTRY_HEIGHT: float = 76.0
 const POSTCARDS_DIR: String = "res://games/signal_garden/data/postcards"
 const CARD_FILE_SUFFIX: String = ".json"
 const THEME: Theme = preload("res://common/ui/storybook_theme.tres")
 const IllustrationScript: Script = preload("res://games/signal_garden/ui/postcard_illustration.gd")
-const LockIconTexture: Texture2D = preload("res://assets/art/ui/ui_icon_lock.png")
 const PrevIconTexture: Texture2D = preload("res://assets/art/ui/ui_icon_prev.png")
 const NextIconTexture: Texture2D = preload("res://assets/art/ui/ui_icon_next.png")
 const Widgets := preload("res://games/signal_garden/ui/postcards_page_widgets.gd")
@@ -45,6 +44,7 @@ var _subtitle_label: Label = null
 var _entries: Array[Dictionary] = []
 var _load_errors: Array[Widgets.PostcardLoadError] = []
 var _active_load_error_index: int = -1
+var _error_row: HBoxContainer = null
 var _error_status_label: Label = null
 var _error_detail_label: Label = null
 var _error_previous_button: Button = null
@@ -141,7 +141,7 @@ func _build_interface() -> void:
 	var dim := ColorRect.new()
 	dim.name = "Dim"
 	var dim_color: Color = WarmGardenPalette.INK
-	dim_color.a = 0.55
+	dim_color.a = 0.7
 	dim.color = dim_color
 	dim.position = Vector2.ZERO
 	dim.size = VIEW_SIZE
@@ -157,12 +157,12 @@ func _build_interface() -> void:
 
 	var content := VBoxContainer.new()
 	content.name = "Content"
-	content.add_theme_constant_override("separation", 8)
+	content.add_theme_constant_override("separation", 6)
 	panel.add_child(content)
 
 	var header := HBoxContainer.new()
 	header.name = "HeaderRow"
-	header.custom_minimum_size = Vector2(0, 52)
+	header.custom_minimum_size = Vector2(0, 48)
 	header.add_theme_constant_override("separation", 8)
 	content.add_child(header)
 
@@ -193,17 +193,18 @@ func _build_interface() -> void:
 	_back_button.pressed.connect(_on_back_pressed)
 	header.add_child(_back_button)
 
-	var error_row := HBoxContainer.new()
-	error_row.name = "PostcardsErrorQueueRow"
-	error_row.custom_minimum_size = Vector2(0, MIN_TARGET)
-	error_row.add_theme_constant_override("separation", 4)
-	content.add_child(error_row)
+	_error_row = HBoxContainer.new()
+	_error_row.name = "PostcardsErrorQueueRow"
+	_error_row.custom_minimum_size = Vector2(0, MIN_TARGET)
+	_error_row.add_theme_constant_override("separation", 4)
+	_error_row.visible = false
+	content.add_child(_error_row)
 	var error_text_column := VBoxContainer.new()
 	error_text_column.name = "PostcardsErrorQueueText"
 	error_text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	error_text_column.alignment = BoxContainer.ALIGNMENT_CENTER
 	error_text_column.add_theme_constant_override("separation", 0)
-	error_row.add_child(error_text_column)
+	_error_row.add_child(error_text_column)
 	_error_status_label = Label.new()
 	_error_status_label.name = "PostcardsErrorStatusLabel"
 	_error_status_label.theme_type_variation = &"SubtleLabel"
@@ -216,10 +217,10 @@ func _build_interface() -> void:
 	_error_detail_label = Label.new()
 	_error_detail_label.name = "PostcardsErrorDetailLabel"
 	_error_detail_label.theme_type_variation = &"SubtleLabel"
-	_error_detail_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_error_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_error_detail_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_error_detail_label.clip_text = true
-	_error_detail_label.max_lines_visible = 1
+	_error_detail_label.max_lines_visible = 2
 	_error_detail_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	error_text_column.add_child(_error_detail_label)
 	_error_previous_button = _make_queue_button(
@@ -243,9 +244,9 @@ func _build_interface() -> void:
 	_error_dismiss_button.focus_mode = Control.FOCUS_ALL
 	_error_dismiss_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_error_dismiss_button.pressed.connect(_on_error_dismiss_pressed)
-	error_row.add_child(_error_previous_button)
-	error_row.add_child(_error_next_button)
-	error_row.add_child(_error_dismiss_button)
+	_error_row.add_child(_error_previous_button)
+	_error_row.add_child(_error_next_button)
+	_error_row.add_child(_error_dismiss_button)
 
 	_scroll = ScrollContainer.new()
 	_scroll.name = "PostcardsScroll"
@@ -259,7 +260,7 @@ func _build_interface() -> void:
 	_entries_list = VBoxContainer.new()
 	_entries_list.name = "EntriesList"
 	_entries_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_entries_list.add_theme_constant_override("separation", 8)
+	_entries_list.add_theme_constant_override("separation", 6)
 	_scroll.add_child(_entries_list)
 
 	for index: int in range(_entries.size()):
@@ -298,7 +299,10 @@ func _refresh_error_queue() -> void:
 		return
 	var count: int = _load_errors.size()
 	var active_error: Widgets.PostcardLoadError = active_load_error()
-	if count <= 0 or active_error == null:
+	var has_errors: bool = count > 0 and active_error != null
+	if _error_row != null:
+		_error_row.visible = has_errors
+	if not has_errors:
 		_error_status_label.text = tr(KEY_LOAD_ERROR_QUEUE_EMPTY)
 		_error_status_label.tooltip_text = _error_status_label.text
 		_error_detail_label.text = ""
@@ -306,6 +310,8 @@ func _refresh_error_queue() -> void:
 		_error_previous_button.visible = false
 		_error_next_button.visible = false
 		_error_dismiss_button.visible = false
+		if visible:
+			_wire_focus_neighbors()
 		return
 	_error_status_label.text = (
 		tr(KEY_LOAD_ERROR_QUEUE_POSITION)
@@ -330,6 +336,8 @@ func _refresh_error_queue() -> void:
 	_error_previous_button.disabled = not has_multiple
 	_error_next_button.disabled = not has_multiple
 	_error_dismiss_button.disabled = false
+	if visible:
+		_wire_focus_neighbors()
 
 
 func load_errors() -> Array[Widgets.PostcardLoadError]:
@@ -432,9 +440,9 @@ func _build_entry_row(index: int, entry: Dictionary) -> void:
 	row.add_child(inner)
 	inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	inner.offset_left = 12.0
-	inner.offset_top = 10.0
+	inner.offset_top = 5.0
 	inner.offset_right = -12.0
-	inner.offset_bottom = -10.0
+	inner.offset_bottom = -5.0
 
 	var illustration: Variant = IllustrationScript.new()
 	illustration.name = "EntryIllustration"
@@ -451,7 +459,7 @@ func _build_entry_row(index: int, entry: Dictionary) -> void:
 	text_column.name = "EntryText"
 	text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text_column.alignment = BoxContainer.ALIGNMENT_CENTER
-	text_column.add_theme_constant_override("separation", 2)
+	text_column.add_theme_constant_override("separation", 0)
 	inner.add_child(text_column)
 
 	var title_label := Label.new()
@@ -461,16 +469,18 @@ func _build_entry_row(index: int, entry: Dictionary) -> void:
 	title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title_label.clip_text = true
 	title_label.max_lines_visible = 1
+	title_label.add_theme_constant_override("line_spacing", 0)
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text_column.add_child(title_label)
 
 	var big_idea_label := Label.new()
 	big_idea_label.name = "EntryBigIdea"
 	big_idea_label.theme_type_variation = &"BodyLabel"
-	big_idea_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	big_idea_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	big_idea_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	big_idea_label.clip_text = true
-	big_idea_label.max_lines_visible = 1
+	big_idea_label.clip_text = false
+	big_idea_label.max_lines_visible = 2
+	big_idea_label.add_theme_constant_override("line_spacing", 0)
 	big_idea_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text_column.add_child(big_idea_label)
 
