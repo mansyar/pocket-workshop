@@ -63,19 +63,23 @@
 - **Covers:** FR-2, FR-5, FR-6, FR-9, FR-10, NFR-2, NFR-3, AC-2, AC-5, AC-6, AC-9, AC-10
 - **Touches:** `games/signal_garden/ui/play_scene*.gd`, `games/signal_garden/ui/play_scene.tscn`, `common/i18n/sg_strings.*`, `tests/test_sg_play_scene.gd`, `tests/test_ui_lint_policy.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Rebuild playfield geometry to Option A Hero Garden + Workbench** — covers: FR-2, FR-5, FR-6, AC-2, AC-5, AC-6
-  - [ ] **P3.T1.1: Replace flat `Background` `ColorRect` with `ui_backdrop_desk.png`** and place Hero Garden at `(16, 16, 312, 328)` with floating wooden sign header (unified `Prev`/`Next`, title, counter), centered `SgBoardView` plot (`296×260`), and calm bottom status strip
-  - [ ] **P3.T1.2: Lay out right Workbench at `(336, 16, 288, 328)`** with mode/shell nav row (`>= 4 px` gap), Goal/Completion card (swapping `HeaderPanel` ↔ `SandboxPanel`), 2×4 `GridContainer` tray (`<= 4` tiles centered on 1 row, `>= 4 px` gaps), context row (`Turn`, `Remove`, `Valve`/`Filter`), and primary action row (`Grow` + icon `Undo` + icon `Reset`/`Clear` + `Seed note`, hidden in Sandbox)
-  - [ ] **P3.T1.3: Remove duplicate `ActiveTabMarker` `ColorRect`** and fix button padding so `"Clear"`/`"Reset"` and headers never clip
-- [ ] **P3.T2: Enable Sandbox shortcuts and tighten overlays** — covers: FR-9, FR-10, AC-9, AC-10
-  - [ ] **P3.T2.1: Enable `Space` (Grow) and `Ctrl+Z` (Undo) in Sandbox mode** inside `play_scene_focus.gd` and verify focus-chain order matches the redesigned layout
-  - [ ] **P3.T2.2: Resize `SeedNotePanel` to `320×176` centered** with integer `64×64` (2×) tile pictogram
-  - [ ] **P3.T2.3: Wrap `ErrorDetailLabel` across 2 lines** (`AUTOWRAP_WORD_SMART`) and deemphasize raw `.json` filenames
-- [ ] **P3.T3: Update play scene and UI lint contract tests** — covers: AC-2, AC-5, AC-6, AC-9, AC-10
-  - [ ] **P3.T3.1: Add/update assertions in `test_sg_play_scene.gd`** for Option A rects, safe margins, `>= 44×44` hit targets, `>= 4 px` gaps, 1-row centering for `<= 4` tray tiles, `SandboxPanel` switching, Sandbox `Space`/`Ctrl+Z`, `SeedNotePanel` `320×176` + `64×64`, and wrapped `ErrorDetailLabel`
-  - [ ] **P3.T3.2: Verify `test_ui_lint_policy.gd`** passes with no stock chrome or raw `ColorRect` markers
+- [x] **P3.T1: Rebuild playfield geometry to Option A Hero Garden + Workbench** — covers: FR-2, FR-5, FR-6, AC-2, AC-5, AC-6
+  - [x] **P3.T1.1: Replace flat `Background` `ColorRect` with `ui_backdrop_desk.png`** and place Hero Garden at `(16, 16, 312, 328)` with floating wooden sign header (unified `Prev`/`Next`, title, counter), centered `SgBoardView` plot (`296×260`), and calm bottom status strip
+  - [x] **P3.T1.2: Lay out right Workbench at `(336, 16, 288, 328)`** with mode/shell nav row (`>= 4 px` gap), Goal/Completion card (swapping `HeaderPanel` ↔ `SandboxPanel`), 2×4 `GridContainer` tray (`<= 4` tiles centered on 1 row, `>= 4 px` gaps), context row (`Turn`, `Remove`, `Valve`/`Filter`), and primary action row (`Grow` + icon `Undo` + icon `Reset`/`Clear` + `Seed note`, hidden in Sandbox)
+  - [x] **P3.T1.3: Remove duplicate `ActiveTabMarker` `ColorRect`** and fix button padding so `"Clear"`/`"Reset"` and headers never clip
+- [x] **P3.T2: Enable Sandbox shortcuts and tighten overlays** — covers: FR-9, FR-10, AC-9, AC-10
+  - [x] **P3.T2.1: Enable `Space` (Grow) and `Ctrl+Z` (Undo) in Sandbox mode** inside `play_scene_focus.gd` and verify focus-chain order matches the redesigned layout
+  - [x] **P3.T2.2: Resize `SeedNotePanel` to `320×176` centered** with integer `64×64` (2×) tile pictogram
+  - [x] **P3.T2.3: Wrap `ErrorDetailLabel` across 2 lines** (`AUTOWRAP_WORD_SMART`) and deemphasize raw `.json` filenames
+- [x] **P3.T3: Update play scene and UI lint contract tests** — covers: AC-2, AC-5, AC-6, AC-9, AC-10
+  - [x] **P3.T3.1: Add/update assertions in `test_sg_play_scene.gd`** for Option A rects, safe margins, `>= 44×44` hit targets, `>= 4 px` gaps, 1-row centering for `<= 4` tray tiles, `SandboxPanel` switching, Sandbox `Space`/`Ctrl+Z`, `SeedNotePanel` `320×176` + `64×64`, and wrapped `ErrorDetailLabel`
+  - [x] **P3.T3.2: Verify `test_ui_lint_policy.gd`** passes with no stock chrome or raw `ColorRect` markers
+
+**Result:** verified
+**Checkpoint:** fb1a60d
+**Evidence:** conductor/tracks/20261225-hero-board-play-ui-redesign/verification/phase-3.md
 
 ## Phase 4: Garden Shed, Postcards Chrome, Visual Captures & Final Gates
 
