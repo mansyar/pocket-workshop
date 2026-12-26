@@ -2,13 +2,13 @@
   "id": "20261226-postcard-storybook-vignettes",
   "title": "Replace random postcard sticker scatter with deterministic storybook vignette compositions",
   "type": "feature",
-  "status": "new",
+  "status": "in_progress",
   "priority": "medium",
   "depends_on": [
     "20261225-hero-board-play-ui-redesign"
   ],
   "created_at": "2026-12-26T14:12:00+11:00",
-  "updated_at": "2026-12-26T14:12:00+11:00",
+  "updated_at": "2026-12-26T18:54:30+11:00",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261226-postcard-storybook-vignettes",
