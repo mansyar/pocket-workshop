@@ -129,10 +129,10 @@ main scene and boots directly into the first card, First sprout
   trace tick by tick with emissions, blocks, receptions, and blooms. Grow
   toggles Pause/Resume; after completion it replays from tick 1. Passing
   validation marks the card complete, unlocks its linked postcard, saves
-  immediately, and shows an inline completion note with a "Postcard saved"
-  note, a Postcards action, and a Next card action that wraps through the 20
-  cards; unmet targets, `keep_closed`, and `max_tiles` use gentle
-  non-shaming copy.
+  immediately, and shows an inline completion note with a Postcards action,
+  and a Next card action that wraps through the 20 cards (`"Postcard saved"`
+  label visibility tracked as `RM-17`); unmet targets, `keep_closed`, and
+  `max_tiles` use gentle non-shaming copy.
 - **Audio feedback:** original synthesized cues follow gameplay events -
   `place` on successful tile placement, `rotate` on successful rotation,
   `invalid` as a soft nudge on rejected placement, blocked cells, or failed
@@ -173,8 +173,8 @@ main scene and boots directly into the first card, First sprout
   the Garden Shed when no overlay is open, and Android Back closes the topmost
   overlay or opens the Garden Shed instead of quitting. The Garden Shed header
   displays the final Pocket Workshop wordmark at native 208x32 scale alongside
-  the readable page title and subtitle, while first launch still opens Card 1
-  directly with no wordmark gate.
+  the readable page title, while first launch still opens Card 1 directly with
+  no wordmark gate.
 - **Accessibility and input:** visible control equivalents plus keyboard
   accelerators on Cards (`Space` Grow/Pause/Resume, `Ctrl+Z` Undo, `H` Hint),
   `Esc` Garden Shed, visible keyboard focus, at least 44×44 logical-pixel

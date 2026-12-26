@@ -946,7 +946,7 @@ All recipes below remain **100% offline, deterministic (fixed NumPy seeds), Pyth
 
 ### 10.2 Newly Discovered `RM-14` Visual Observations (Out of Scope to Fix in Validation)
 
-No runtime or asset files were mutated in `RM-14`. The following cross-screen observations were captured directly from fresh `640×360` OpenGL3 screenshots and recommended for `conductor-roadmap` follow-up:
+No runtime or asset files were mutated in `RM-14`. The following cross-screen observations were captured directly from fresh `640×360` OpenGL3 screenshots and tracked as `conductor-roadmap` follow-ups (`RM-17` for item 1, `RM-18` for items 2–5):
 
 1. **`CompletionPostcardSavedLabel` collapses to `0 px` width (Medium — `04_cards_completion_640x360.png`, `14_cards_reduced_motion_640x360.png`):** In `games/signal_garden/ui/play_scene_builder.gd` (`_build_completion_panel`), `CompletionPostcardSavedLabel` sets both `clip_text = true` and `SIZE_SHRINK_END` with no `custom_minimum_size.x` beside `CompletionTitle`'s `SIZE_EXPAND_FILL`, so `"Postcard saved"` is invisible on the `640×360` completion panel even though `refresh_view()` populates its text.
 2. **`StatusLabel` single-line ellipsis on unsolved Grow copy (Low):** When a player presses `Grow` on an unsolved card, the bottom `HeroGarden` strip (`296 px`, `max_lines_visible = 1`) clips `"Some flowers are still waiting for ..."` mid-sentence.
@@ -958,7 +958,7 @@ No runtime or asset files were mutated in `RM-14`. The following cross-screen ob
 
 - **Deferred art direction:** `RM-15` (evaluate expanding `WarmGardenPalette` from 20 → 24 colors and larger-tile art direction).
 - **RM-13 Low debt:** `single_flow` postcard vignettes (`First sprout`, `Open valve`) display vertical default tile orientation between horizontal source and flower (`09_postcards_unlocked_640x360.png`).
-- **New RM-14 follow-ups:** The 5 visual/UI polish items in Section 10.2 above (prioritizing `CompletionPostcardSavedLabel` visibility).
+- **New RM-14 follow-ups:** `RM-17` (restore `CompletionPostcardSavedLabel` visibility — item 1 above) and `RM-18` (grouped visual/copy polish — items 2–5 above).
 - **Mandatory human-only signoffs (all explicitly `Not performed; pending`):**
   1. Human audio listening and feel across desktop speakers, headphones, and phone speakers.
   2. Five-tester external 15-minute playtest (`docs/PLAYTEST.md`).

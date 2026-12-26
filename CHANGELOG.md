@@ -25,7 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   pseudo-l10n), Error Queue, Signal Labels, and Reduced Motion; appended the
   dated post-RM-9..RM-13 closure addendum and logged five out-of-scope UI
   observations (notably `CompletionPostcardSavedLabel` collapsing to `0 px`
-  width on `CompletionPanel`) as roadmap follow-ups.
+  width on `CompletionPanel`) as roadmap follow-ups (`RM-17` and `RM-18`).
 - **Doc reconciliation (`README.md`, `docs/releases/v0.1.0.md`):** updated
   stale pre-redesign test counts (`473`), coverage (`92.7%`/`83.5%`),
   `24.0-second` ambient / `2.0-second` `pulse_hum` loop durations, Hero Garden
