@@ -8,6 +8,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+#### RM-12 - 2026-12-26: Standardized 24x24 icon family, refreshed brand art, and retired boot motif
+
+- **Standardized 24×24 UI icons (`art/recipes/ui/ui_icon_*.px.json`, `assets/art/ui/`):**
+  reworked all 15 icons to one Warm Garden Morning storybook style with 1 px
+  `INK`/`BARK` sel-out outlines, top-left 2-tone shading, binary alpha, and
+  `iso4 < 10` (bold rounded terracotta `×` for `remove`, simplified `grow`,
+  clean border margins on `rotate`, `BARK`-anchored rays on `light`, 1 px
+  `water` sel-out, and shaded `undo`/`reset`/`prev`/`next`).
+- **Refreshed brand art (`ui_wordmark_pocket_workshop`, `app_icon`, `boot_splash`):**
+  rebuilt the `208×32` wordmark with carved cream/gold pixel lettering and clean
+  word spacing (removing the center-dot artifact), updated `app_icon` (`64×64`,
+  transparent corners, `WATER_LIGHT` `7.6%`) to a rounded sunlit garden badge,
+  and refreshed `boot_splash` (`256×144`, opaque, `WATER_LIGHT` `5.1%`) with a
+  morning workshop/garden scene carrying the exact wordmark pixels at `(24, 14)`.
+- **Retired orphaned boot motif & added hygiene contracts:** deleted
+  `seed_sprout_motif` (`.px.json`, `.png`, `.png.import`), updated
+  `tests/test_brand_presentation.gd` and `CREDITS.md`, and added
+  `tests/test_sg_icon_brand_hygiene.gd` guarding all 15 icons, 3 brand assets,
+  and retired motif removal.
+
 #### RM-11 - 2026-12-26: Synthesized audio kit upgrade and runtime cue polish
 
 - **Balanced, mobile-audible audio kit (`tools/audio/synth_audio.py`, `assets/audio/`):**
