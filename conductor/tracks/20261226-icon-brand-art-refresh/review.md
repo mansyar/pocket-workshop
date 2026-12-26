@@ -5,7 +5,7 @@
 - **Branch:** `feat/20261226-icon-brand-art-refresh`
 - **Range:** `6c5739b23220a7db6028461666d180c55385457d..f036e6c`
 - **Date:** `2026-12-26`
-- **Verdict:** `PASS WITH FINDINGS`
+- **Verdict:** `PASS`
 
 ## Summary
 
@@ -99,10 +99,11 @@ All Phase 1–3 tasks (`P1.T1`–`P1.T3`, `P2.T1`–`P2.T3`, `P3.T1`–`P3.T3`) 
 
 ## Doc sync
 
-`pending`
+`none` — R1 touched only test hardening (`F2`) and LF normalization (`F3`); `F1` remains documented as optional low-priority debt.
 
 ## History
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | PASS WITH FINDINGS | 0 | 0 | 0 | 3 | 0 |
+| 1 | PASS WITH FINDINGS | 0 | 0 | 0 | 3 | 2 |
+| 1 (post-fix) | PASS | 0 | 0 | 0 | 0 | 0 |

@@ -40,6 +40,14 @@ const RETIRED_MOTIF_PATHS: Array[String] = [
 
 
 func test_all_ui_icons_pass_palette_outline_noise_and_distinct_hashes() -> void:
+	var disk_icons: Array[String] = []
+	for file_name: String in DirAccess.get_files_at(UI_ART_DIR):
+		if file_name.begins_with("ui_icon_") and file_name.ends_with(".png"):
+			disk_icons.append(file_name.trim_suffix(".png"))
+	disk_icons.sort()
+	var expected_icons: Array[String] = UI_ICONS.duplicate()
+	expected_icons.sort()
+	assert_eq(disk_icons, expected_icons, "UI_ICONS list matches ui_icon_*.png files on disk")
 	var hexes: Dictionary = _palette_hex_set()
 	var hashes: Array[String] = []
 	for icon_name: String in UI_ICONS:
