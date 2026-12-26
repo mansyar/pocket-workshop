@@ -54,11 +54,15 @@
 - **Covers:** FR-5, FR-6, FR-7, NFR-4, NFR-5, AC-6, AC-7, AC-8
 - **Touches:** `tests/test_sg_icon_brand_hygiene.gd`, `CREDITS.md`, `CHANGELOG.md`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P3.T1: Add `tests/test_sg_icon_brand_hygiene.gd`** — covers: FR-5, AC-6
-  - [ ] **P3.T1.1: Assert 24×24 binary alpha, 20-color palette, isolated px `< 10`, pairwise distinct hashes, `ui_icon_rotate` clean `y=0` margin, `boot_splash` `< 35%` `WATER_LIGHT` & opaque, `app_icon` `< 30%` `WATER_LIGHT` & transparent corners, and non-existence of retired `seed_sprout_motif` files**
-- [ ] **P3.T2: Sync `CREDITS.md` and `CHANGELOG.md`** — covers: FR-7, AC-8
-  - [ ] **P3.T2.1: Remove `seed_sprout_motif` row from `CREDITS.md` and describe refreshed icon family, wordmark, app icon, and boot splash; add concise RM-12 entry under `## [0.1.0]` in `CHANGELOG.md` (no `## [Unreleased]`)**
-- [ ] **P3.T3: Capture live `640×360` OpenGL3 screenshots & run smoke boot** — covers: FR-6, NFR-4, NFR-5, AC-7
-  - [ ] **P3.T3.1: Capture Cards, Sandbox, Garden Shed, and Postcards at `640×360` under `.conductor/evidence/rm12-phase-3/` (and stage curated PNGs for PR media under `.conductor/media/20261226-icon-brand-art-refresh/`), verify visually, and run headless smoke boot**
+- [x] **P3.T1: Add `tests/test_sg_icon_brand_hygiene.gd`** — covers: FR-5, AC-6
+  - [x] **P3.T1.1: Assert 24×24 binary alpha, 20-color palette, isolated px `< 10`, pairwise distinct hashes, `ui_icon_rotate` clean `y=0` margin, `boot_splash` `< 35%` `WATER_LIGHT` & opaque, `app_icon` `< 30%` `WATER_LIGHT` & transparent corners, and non-existence of retired `seed_sprout_motif` files**
+- [x] **P3.T2: Sync `CREDITS.md` and `CHANGELOG.md`** — covers: FR-7, AC-8
+  - [x] **P3.T2.1: Remove `seed_sprout_motif` row from `CREDITS.md` and describe refreshed icon family, wordmark, app icon, and boot splash; add concise RM-12 entry under `## [0.1.0]` in `CHANGELOG.md` (no `## [Unreleased]`)**
+- [x] **P3.T3: Capture live `640×360` OpenGL3 screenshots & run smoke boot** — covers: FR-6, NFR-4, NFR-5, AC-7
+  - [x] **P3.T3.1: Capture Cards, Sandbox, Garden Shed, and Postcards at `640×360` under `.conductor/evidence/rm12-phase-3/` (and stage curated PNGs for PR media under `.conductor/media/20261226-icon-brand-art-refresh/`), verify visually, and run headless smoke boot**
+
+**Result:** verified
+**Checkpoint:** b02cc8b
+**Evidence:** conductor/tracks/20261226-icon-brand-art-refresh/verification/phase-3.md
