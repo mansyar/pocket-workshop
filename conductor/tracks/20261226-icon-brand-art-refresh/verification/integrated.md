@@ -23,3 +23,9 @@
 ## Pending Human-Only Checks
 
 - Human audio listening (`RM-11`/`RM-14`), 5-tester external playtest, physical Android 10+ arm64 device QA, Android release signing, and release-owner `v0.1.0` tag approval remain pending per `docs/RELEASE.md`.
+
+## Post-Review Fix Verification (Round 1)
+
+- Resolved `F2` (`UI_ICONS` cross-checked against `DirAccess.get_files_at`) and `F3` (LF normalization) in `tests/test_sg_icon_brand_hygiene.gd`; `F1` (`ui_icon_rotate` optional 1–2 px inner-gap polish) deferred as non-blocking Low nit.
+- Verified: `gd-tools check --skip-test` (exit `0`), `gd-tools test tests/test_sg_icon_brand_hygiene.gd` (`6/6` passed, exit `0`).
+- Zero art assets or runtime scripts changed after `b02cc8b`; Windows/Android builds remain valid (and GitHub Actions runs all 3 jobs on the PR).
