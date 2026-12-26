@@ -21,7 +21,7 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-14 | Validate the redesigned art, UI, and audio with automated gates, human listening, and playtest | chore | medium | RM-10, RM-11, RM-12, RM-13 | — | user |
+| RM-14 | Validate the redesigned art, UI, and audio with automated gates, human listening, and playtest | chore | medium | RM-10, RM-11, RM-12, RM-13 | 20261226-validate-redesigned-art-ui-audio | user |
 
 ## Later
 
