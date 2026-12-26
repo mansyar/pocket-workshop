@@ -14,14 +14,18 @@
 - **Covers:** FR-1, NFR-1, NFR-2, NFR-3, AC-1, AC-2
 - **Touches:** `art/recipes/ui/ui_icon_*.px.json`, `assets/art/ui/ui_icon_*.png`, `assets/art/ui/ui_icon_*.png.import`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Rework action & navigation icons (`remove`, `grow`, `rotate`, `undo`, `reset`, `prev`, `next`, `hint`)** — covers: FR-1, NFR-1, NFR-2
-  - [ ] **P1.T1.1: Replace `ui_icon_remove` with bold rounded terracotta `×` (§4.8 Snippet C), simplify `ui_icon_grow`, give `ui_icon_rotate` clean border margin (clear of `y=0`), and add 2-tone shading + 1 px `INK`/`BARK` sel-out to `undo`, `reset`, `prev`, `next`, and `hint`**
-- [ ] **P1.T2: Rework channel, lock & mode icons (`water`, `light`, `lock`, `cards`, `sandbox`, `postcards`, `garden_shed`)** — covers: FR-1, NFR-1, NFR-2
-  - [ ] **P1.T2.1: Harmonize outline weight (1 px `INK`/`BARK` sel-out, fixing `water`'s 2 px halo), anchor `light` sun/rays with `BARK` for >= 3:1 contrast on cream, and polish 2-tone shading on `lock`, `cards`, `sandbox`, `postcards`, and `garden_shed`**
-- [ ] **P1.T3: Validate, render all 15 icons with `px` CLI, and generate contact sheet** — covers: FR-1, NFR-3, AC-1, AC-2
-  - [ ] **P1.T3.1: Run `node D:/Projects/px/dist/cli.js validate` and `render` on all 15 `ui_icon_*.px.json` recipes, generate 1×/4× color + grayscale contact sheet under `.conductor/evidence/rm12-phase-1/`, and reimport via Godot**
+- [x] **P1.T1: Rework action & navigation icons (`remove`, `grow`, `rotate`, `undo`, `reset`, `prev`, `next`, `hint`)** — covers: FR-1, NFR-1, NFR-2
+  - [x] **P1.T1.1: Replace `ui_icon_remove` with bold rounded terracotta `×` (§4.8 Snippet C), simplify `ui_icon_grow`, give `ui_icon_rotate` clean border margin (clear of `y=0`), and add 2-tone shading + 1 px `INK`/`BARK` sel-out to `undo`, `reset`, `prev`, `next`, and `hint`**
+- [x] **P1.T2: Rework channel, lock & mode icons (`water`, `light`, `lock`, `cards`, `sandbox`, `postcards`, `garden_shed`)** — covers: FR-1, NFR-1, NFR-2
+  - [x] **P1.T2.1: Harmonize outline weight (1 px `INK`/`BARK` sel-out, fixing `water`'s 2 px halo), anchor `light` sun/rays with `BARK` for >= 3:1 contrast on cream, and polish 2-tone shading on `lock`, `cards`, `sandbox`, `postcards`, and `garden_shed`**
+- [x] **P1.T3: Validate, render all 15 icons with `px` CLI, and generate contact sheet** — covers: FR-1, NFR-3, AC-1, AC-2
+  - [x] **P1.T3.1: Run `node D:/Projects/px/dist/cli.js validate` and `render` on all 15 `ui_icon_*.px.json` recipes, generate 1×/4× color + grayscale contact sheet under `.conductor/evidence/rm12-phase-1/`, and reimport via Godot**
+
+**Result:** verified
+**Checkpoint:** 12a9880
+**Evidence:** conductor/tracks/20261226-icon-brand-art-refresh/verification/phase-1.md
 
 ## Phase 2: Refresh Wordmark, App Icon & Boot Splash + Retire Stale Boot Motif
 
