@@ -7,14 +7,12 @@ extends GdToolsTest
 const Palette := preload("res://common/ui/warm_garden_palette.gd")
 
 const PALETTE_RECIPE_PATH := "res://art/recipes/warm_garden_morning.px.json"
-const MOTIF_RECIPE_PATH := "res://art/recipes/boot/seed_sprout_motif.px.json"
 const ICON_RECIPE_PATH := "res://art/recipes/brand/app_icon.px.json"
 const SPLASH_RECIPE_PATH := "res://art/recipes/brand/boot_splash.px.json"
 const WORDMARK_RECIPE_PATH := "res://art/recipes/ui/ui_wordmark_pocket_workshop.px.json"
 const WORDMARK_RENDER_PATH := "res://assets/art/ui/ui_wordmark_pocket_workshop.png"
 const ICON_RENDER_PATH := "res://assets/art/brand/app_icon.png"
 const SPLASH_RENDER_PATH := "res://assets/art/brand/boot_splash.png"
-const MOTIF_RENDER_PATH := "res://assets/art/boot/seed_sprout_motif.png"
 const SG_TRANSLATION_PATH := "res://common/i18n/sg_strings.en.translation"
 const SG_TRANSLATION_SOURCE_PATH := "res://common/i18n/sg_strings.csv"
 const BOOT_TRANSLATION_PATH := "res://common/i18n/boot_strings.en.translation"
@@ -29,6 +27,9 @@ const RETIRED_BOOT_PATHS: Array[String] = [
 	"res://common/i18n/boot_strings.csv",
 	"res://common/i18n/boot_strings.csv.import",
 	"res://common/i18n/boot_strings.en.translation",
+	"res://art/recipes/boot/seed_sprout_motif.px.json",
+	"res://assets/art/boot/seed_sprout_motif.png",
+	"res://assets/art/boot/seed_sprout_motif.png.import",
 ]
 
 
@@ -44,14 +45,12 @@ func test_palette_recipe_matches_runtime_constants() -> void:
 
 func test_px_recipes_share_the_warm_garden_palette() -> void:
 	var expected: Array = _read_json(PALETTE_RECIPE_PATH)["palette"]["main"]["colors"]
-	assert_eq(_read_json(MOTIF_RECIPE_PATH)["palette"]["main"]["colors"], expected)
 	assert_eq(_read_json(ICON_RECIPE_PATH)["palette"]["main"]["colors"], expected)
 	assert_eq(_read_json(SPLASH_RECIPE_PATH)["palette"]["main"]["colors"], expected)
 	assert_eq(_read_json(WORDMARK_RECIPE_PATH)["palette"]["main"]["colors"], expected)
 
 
 func test_px_recipe_renders_are_committed() -> void:
-	assert_true(FileAccess.file_exists(MOTIF_RENDER_PATH))
 	assert_true(FileAccess.file_exists(ICON_RENDER_PATH))
 	assert_true(FileAccess.file_exists(SPLASH_RENDER_PATH))
 	assert_true(FileAccess.file_exists(WORDMARK_RENDER_PATH))
@@ -215,14 +214,6 @@ func test_retired_boot_scene_script_and_strings_are_removed() -> void:
 
 func _brand_asset_specs() -> Array[Dictionary]:
 	var specs: Array[Dictionary] = [
-		{
-			"name": "seed_sprout_motif",
-			"recipe": MOTIF_RECIPE_PATH,
-			"render": MOTIF_RENDER_PATH,
-			"w": 64,
-			"h": 64,
-			"allows_transparency": true,
-		},
 		{
 			"name": "app_icon",
 			"recipe": ICON_RECIPE_PATH,
