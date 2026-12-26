@@ -14,16 +14,19 @@
 - **Covers:** FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, NFR-1, NFR-2, NFR-3, AC-1, AC-2, AC-3, AC-4, AC-6, AC-7, AC-8
 - **Touches:** `games/signal_garden/ui/postcard_illustration.gd`, `games/signal_garden/ui/postcards_page.gd`, `games/signal_garden/ui/postcards_page_widgets.gd`, `tests/test_sg_postcard_illustration.gd`, `tests/test_sg_postcards_page.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** dcec8d6
+- **Evidence:** conductor/tracks/20261226-postcard-storybook-vignettes/verification/phase-1.md
 
-- [ ] **P1.T1: Update postcard illustration & page contract tests** — covers: FR-8, AC-1, AC-2, AC-3, AC-4, AC-6, AC-7, AC-8
-  - [ ] **P1.T1.1: Update `tests/test_sg_postcard_illustration.gd` to assert `CANVAS_SIZE == Vector2(96, 64)`, 4 valid template names, `scale == 1.0`, integer coords in `[0..64, 0..32]`, zero orphaned `sg_flower_required`/`sg_flower_accumulated`/`sg_bloom_glow` overlays, `20/20` unique signatures, determinism, and fallback safety**
-  - [ ] **P1.T1.2: Update `tests/test_sg_postcards_page.gd` to verify `EntryIllustration` and `LockedStamp` `96×64` sizing, aligned text columns, all 20 titles/Big Ideas, and 16-word Big Idea 2-line wrapping**
-- [ ] **P1.T2: Implement the 4 deterministic `96×64` vignette templates** — covers: FR-1, FR-2, FR-3, FR-4, FR-5, NFR-1, NFR-2, NFR-3
-  - [ ] **P1.T2.1: Replace `_stable_hash(...)` scatter in `games/signal_garden/ui/postcard_illustration.gd` with `CANVAS_SIZE = Vector2(96, 64)`, templates `single_flow`, `split_garden`, `crossroads`, and `grand_bloom`, explicit integer-snapped `1:1` recipes for all 20 `art_key`s + fallback, and painter's-order base layering (`sg_flower_base` beneath overlays, `sg_bloom_glow` behind blooms)**
-  - [ ] **P1.T2.2: Set `TEXTURE_FILTER_NEAREST` and draw the framed storybook paper mat (`CREAM`, subtle `CREAM_SHADOW` ground band/inner line, `1 px` `BARK` border) with integer-snapped stage centering**
-- [ ] **P1.T3: Align `EntryIllustration` and `LockedStamp` at `96×64`** — covers: FR-6, FR-7, AC-6, AC-7
-  - [ ] **P1.T3.1: Update `EntryIllustration` in `games/signal_garden/ui/postcards_page.gd` and `LockedStamp` in `games/signal_garden/ui/postcards_page_widgets.gd` to `Vector2(96, 64)` with `ui_stamp_locked.png` centered at `(24, 8)`**
+- [x] **P1.T1: Update postcard illustration & page contract tests** — covers: FR-8, AC-1, AC-2, AC-3, AC-4, AC-6, AC-7, AC-8
+  - [x] **P1.T1.1: Update `tests/test_sg_postcard_illustration.gd` to assert `CANVAS_SIZE == Vector2(96, 64)`, 4 valid template names, `scale == 1.0`, integer coords in `[0..64, 0..32]`, zero orphaned `sg_flower_required`/`sg_flower_accumulated`/`sg_bloom_glow` overlays, `20/20` unique signatures, determinism, and fallback safety**
+  - [x] **P1.T1.2: Update `tests/test_sg_postcards_page.gd` to verify `EntryIllustration` and `LockedStamp` `96×64` sizing, aligned text columns, all 20 titles/Big Ideas, and 16-word Big Idea 2-line wrapping**
+- [x] **P1.T2: Implement the 4 deterministic `96×64` vignette templates** — covers: FR-1, FR-2, FR-3, FR-4, FR-5, NFR-1, NFR-2, NFR-3
+  - [x] **P1.T2.1: Replace `_stable_hash(...)` scatter in `games/signal_garden/ui/postcard_illustration.gd` with `CANVAS_SIZE = Vector2(96, 64)`, templates `single_flow`, `split_garden`, `crossroads`, and `grand_bloom`, explicit integer-snapped `1:1` recipes for all 20 `art_key`s + fallback, and painter's-order base layering (`sg_flower_base` beneath overlays, `sg_bloom_glow` behind blooms)**
+  - [x] **P1.T2.2: Set `TEXTURE_FILTER_NEAREST` and draw the framed storybook paper mat (`CREAM`, subtle `CREAM_SHADOW` ground band/inner line, `1 px` `BARK` border) with integer-snapped stage centering**
+- [x] **P1.T3: Align `EntryIllustration` and `LockedStamp` at `96×64`** — covers: FR-6, FR-7, AC-6, AC-7
+  - [x] **P1.T3.1: Update `EntryIllustration` in `games/signal_garden/ui/postcards_page.gd` and `LockedStamp` in `games/signal_garden/ui/postcards_page_widgets.gd` to `Vector2(96, 64)` with `ui_stamp_locked.png` centered at `(24, 8)`**
 
 ## Phase 2: Visual Capture Matrix, Contact Sheet, Changelog Sync & PR Media
 
