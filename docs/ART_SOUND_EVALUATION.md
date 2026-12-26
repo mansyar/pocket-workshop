@@ -917,3 +917,52 @@ All recipes below remain **100% offline, deterministic (fixed NumPy seeds), Pyth
 - [ ] **Mandatory human verification (cannot be automated):**
   - Human listening pass on **desktop speakers**, **closed-back headphones**, and **Android phone speakers** (confirm `place`/`invalid`/`pulse_hum` audibility on phone speakers, zero loop-seam click on `garden_ambience.ogg` over 60+ seconds, zero ear fatigue during 15+ minutes of tinkering).
   - Human 640×360 & fullscreen 1080p/Android playtest verifying touch targets, focus handoff, Reduced Motion comfort, and cozy storybook feel end-to-end.
+
+---
+
+## 10. Post-Redesign Status Addendum (2026-12-26 — RM-9..RM-14)
+
+> **Validation baseline:** Integrated `main` @ `38ceb6df37d8004872e9688464e2a2fe38251112` (validated in track `20261226-validate-redesigned-art-ui-audio` / `RM-14`). All automated gates pass (`473/473` tests, `92.7%` line / `83.5%` branch coverage, `synth_audio.py --verify` exit `0`, headless import & smoke exit `0`, fresh Windows EXE & Android debug APK audits clean). Subjective human checks remain pending.
+
+### 10.1 Closure Matrix Against Section 1 Top P0/P1 Findings
+
+| Discipline & Finding | Track | Status (2026-12-26) | Verified Evidence |
+| --- | --- | --- | --- |
+| **Pixel Art #1 (P0):** Tile/board figure-ground separation & Light contrast | `RM-9` | **Resolved** | Wooden/soil recessed tile frames pop off the `CREAM` plot; `sg_source_light`, `sg_pulse_light`, and `sg_bloom_glow` carry warm dark sel-out anchors visible at `1×` (`02_cards_card20_1x_640x360.png`) and `2×` (`13_cards_signal_labels_640x360.png`). |
+| **Pixel Art #2 (P0):** Broken/noisy sprites (`gate`, `filter`, `valve`, `bloom_flourish`) | `RM-9`, `RM-10` | **Resolved** | `sg_tile_gate` ports align in idle/active states; `sg_tile_filter` checkerboard dithering removed; `sg_tile_valve` shares continuous brass-ring geometry; `sg_flower_bloom_flourish` plays `[120, 120, 140, 160, 200]` ms (`740 ms` total) bud-opening sequence with Reduced Motion instant bloom (`has_flourish=false` in `14_cards_reduced_motion_640x360.png`). |
+| **Pixel Art #3 (P0):** Harsh octagonal UI borders & broken 9-slice stretch bands | `RM-9`, `RM-10` | **Resolved** | All 32 UI 9-slice surfaces re-rendered with 5 px storybook rounded corners and uniform stretch bands; `ui_btn_grow_*`, `ui_seed_note`, `ui_frame_completion`, `ui_frame_error`, and `ui_tab_*` show zero stair-step or smeared-dot artifacts at `640×360`. |
+| **Pixel Art #4 (P1):** Standardize 24×24 icon family & retire `seed_sprout_motif` | `RM-12` | **Resolved** | All 15 icons unified to 1 px `INK`/`BARK` sel-out, 2-tone shading, and `iso4 < 10` (`ui_icon_remove` redesigned as crisp terracotta `×`, `grow` simplified, `light` anchored, `undo`/`reset`/`prev`/`next` shaded). `art/recipes/boot/` and `assets/art/boot/` (`seed_sprout_motif`) deleted from disk and exports. |
+| **Pixel Art #5 (P1):** Elevate wordmark, app icon & boot splash | `RM-12` | **Resolved** | Chunky carved `208×32` `ui_wordmark_pocket_workshop` (no center-dot artifact) verified in `07_garden_shed_640x360.png`; rounded `64×64` `app_icon` (`7.6%` `WATER_LIGHT`) and morning workshop `256×144` `boot_splash` (`5.1%` `WATER_LIGHT`) verified in EXE/APK package audits. |
+| **UI/UX #1 (P0):** Full-height Hero Garden (`312×328`) & exact integer scaling | `RM-10` | **Resolved** | Starter `4×3` Card 1 renders crisp `2×` (`64×64`) tiles (`01_cards_starter_2x_640x360.png`); Card 20 `7×7` renders exact `1×` (`32×32`) tiles (`02_cards_card20_1x_640x360.png`); right Workbench (`288×328`) houses a spacious `2×4` tray with `>= 4 px` gaps. |
+| **UI/UX #2 (P0):** Pixelify Sans `"fl"` ligature & Garden Shed overlap/alignment | `RM-10` | **Resolved** | `FontVariation` disables `liga`/`clig` (`"flower"`, `"flat"`, `"filter"` all render cleanly across `01`, `02`, `05`, `06`, `09`, `15`). Audio sliders align at `116 px` label width; `SgShedToggle.STATE_WIDTH = 96 px` leaves `"Borderless"` unclipped (`07_garden_shed_640x360.png`). |
+| **UI/UX #3 (P0):** Eliminate stock Godot chrome & leaked debug UI | `RM-10` | **Resolved** | Custom `px` `VScrollBar`/`HScrollBar`, slider, on/off toggle (`○`/`✓`), `ui_board_frame`, `ui_backdrop_desk`, `ui_postcard_row`, and `ui_stamp_locked` active; empty `PostcardsErrorQueueRow` hidden (`"No load issues to review."` gone); duplicate `ActiveTabMarker` removed. |
+| **UI/UX #4 (P1):** Rebalance playfield, wire `SandboxPanel`/`Undo`/`Reset`, vignette postcards | `RM-10`, `RM-13` | **Resolved** | `SandboxPanel` green border active (`05_sandbox_640x360.png`); icon-backed `Undo`/`Reset` wired; `SeedNotePanel` tightened to `320×176` with `64×64` pictogram (`06_seed_note_hint_640x360.png`); all 20 Postcards use deterministic `96×64` `1:1` storybook templates (`single_flow`, `split_garden`, `crossroads`, `grand_bloom`) with aligned locked/unlocked text columns (`x = 108 px`) and clean 2-line `+30%` pseudo-l10n wrap (`09`, `10`, `11`, `15`). |
+| **UI/UX #5 (P1):** Keyboard/focus ergonomics, shortcuts legend & destructive Reset CTA | `RM-10` | **Resolved** | `SgShedSlider` releases `KEY_UP`/`KEY_DOWN` for vertical traversal; `Space`/`Ctrl+Z` active in Sandbox; shortcuts legend visible in `07_garden_shed_640x360.png`; `ResetConfirmButton` styled with warm terracotta `DestructiveButton` (`08_garden_shed_reset_confirm_640x360.png`). |
+| **Sound #1 (P0):** Rebalance loudness hierarchy & tame `invalid` / `pulse_hum` | `RM-11` | **Resolved (DSP)** | `invalid.wav` dropped to `-23.33 kLUFS` (Active RMS `-22.00 dBFS`); `pulse_hum.wav` dropped to `-26.50 dBFS RMS` (`-27.30 kLUFS`); celebratory cues sit on top (`bloom.wav` `-16.92 kLUFS`, `card_complete.wav` `-15.01 kLUFS`). Human listening pending. |
+| **Sound #2 (P0):** Fix `garden_ambience.ogg` loop seam & `pulse_hum` start/stop clicks | `RM-11` | **Resolved (DSP)** | `garden_ambience.ogg` extended to `24.000 s` (`-23.48 dBFS RMS`, decoded seam `1.01x RMS step`, `>4 kHz` spike `-13.14 dB`); `pulse_hum.wav` extended to `2.000 s` zero-phase (`|x[0]|=0.00000`, seam `2.54x RMS step`) plus 30 ms fade-in/out tween in `AudioDirector`. Human listening pending. |
+| **Sound #3 (P0):** Mobile-audible `300–3500 Hz` energy | `RM-11` | **Resolved (DSP)** | `synth_audio.py --verify` passes: `place.wav` `81.7%`, `ui_click.wav` `79.4%`, `invalid.wav` `94.7%`, `rotate.wav` `98.4%`, `valve_toggle.wav` `98.7%`, `bloom.wav` `100.0%`, `card_complete.wav` `95.1%` in mobile band. Real Android speaker test pending. |
+| **Sound #4 (P1):** Organic acoustic-storybook synthesis | `RM-11` | **Resolved (DSP)** | Shared `_dc_block`, `_modal_hit`, `_soft_saturate`, `_mini_room`, and `_master_cue` primitives active; `bloom` and `card_complete` have distinct kalimba-bell vs harp-celesta + stamp timbres. Subjective warmth pending human listening. |
+| **Sound #5 (P1):** Prevent `ui_click` double-triggering & DC offset | `RM-11` | **Resolved** | `ui_click` suppressed over dedicated gameplay cues/`invalid`; soft wood-lift cue wired to tile removal; all DC offsets `< 1e-4` (`valve_toggle.wav` `+1.02e-07`, `ui_click.wav` `+9.04e-06`). |
+
+### 10.2 Newly Discovered `RM-14` Visual Observations (Out of Scope to Fix in Validation)
+
+No runtime or asset files were mutated in `RM-14`. The following cross-screen observations were captured directly from fresh `640×360` OpenGL3 screenshots and tracked as `conductor-roadmap` follow-ups (`RM-17` for item 1, `RM-18` for items 2–5):
+
+1. **`CompletionPostcardSavedLabel` collapses to `0 px` width (Medium — `04_cards_completion_640x360.png`, `14_cards_reduced_motion_640x360.png`):** In `games/signal_garden/ui/play_scene_builder.gd` (`_build_completion_panel`), `CompletionPostcardSavedLabel` sets both `clip_text = true` and `SIZE_SHRINK_END` with no `custom_minimum_size.x` beside `CompletionTitle`'s `SIZE_EXPAND_FILL`, so `"Postcard saved"` is invisible on the `640×360` completion panel even though `refresh_view()` populates its text.
+2. **`StatusLabel` single-line ellipsis on unsolved Grow copy (Low):** When a player presses `Grow` on an unsolved card, the bottom `HeroGarden` strip (`296 px`, `max_lines_visible = 1`) clips `"Some flowers are still waiting for ..."` mid-sentence.
+3. **Signal Labels upper badge covers source fixture on `2×` boards (Low — `13_cards_signal_labels_640x360.png`):** On Card 10 (`2×` scale) tick 1, the `Light` and `Water` badges avoid overlapping each other and stay inside the board, but the upper `Light` badge covers most of `sg_source_water` at `(2, 0)`.
+4. **Garden Shed `Show signal labels` spacing (Low — `07_garden_shed_640x360.png`):** `"Show signal labels"` wraps cleanly onto 2 lines, pushing the `Display` section header slightly tight beneath it.
+5. **Error Queue repetitive copy on multi-card failure (Low — `12_error_queue_640x360.png`):** When two cards fail to load, the summary line (`"2 cards could not be opened. You can keep playing the other cards."`) and per-entry detail line (`"This card could not be opened. You can keep playing the other cards."`) repeat similar wording; wrapping and queue controls themselves are clean.
+
+### 10.3 Remaining Open / Deferred Items
+
+- **Deferred art direction:** `RM-15` (evaluate expanding `WarmGardenPalette` from 20 → 24 colors and larger-tile art direction).
+- **RM-13 Low debt:** `single_flow` postcard vignettes (`First sprout`, `Open valve`) display vertical default tile orientation between horizontal source and flower (`09_postcards_unlocked_640x360.png`).
+- **New RM-14 follow-ups:** `RM-17` (restore `CompletionPostcardSavedLabel` visibility — item 1 above) and `RM-18` (grouped visual/copy polish — items 2–5 above).
+- **Mandatory human-only signoffs (all explicitly `Not performed; pending`):**
+  1. Human audio listening and feel across desktop speakers, headphones, and phone speakers.
+  2. Five-tester external 15-minute playtest (`docs/PLAYTEST.md`).
+  3. Physical Android 10+ (`arm64-v8a`) device QA on the fresh debug APK.
+  4. Android release signing (out of scope for v0.1.0 debug APK).
+  5. Release-owner approval to tag and publish `v0.1.0`.
+

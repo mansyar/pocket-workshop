@@ -1,0 +1,36 @@
+{
+  "id": "20261226-validate-redesigned-art-ui-audio",
+  "title": "Validate the redesigned art, UI, and audio with automated gates, human listening, and playtest",
+  "type": "chore",
+  "status": "complete",
+  "priority": "medium",
+  "depends_on": [
+    "20261225-hero-board-play-ui-redesign",
+    "20261226-audio-kit-runtime-upgrade",
+    "20261226-icon-brand-art-refresh",
+    "20261226-postcard-storybook-vignettes"
+  ],
+  "created_at": "2026-12-26T20:03:00+11:00",
+  "updated_at": "2026-12-26T20:36:00+11:00",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "chore/20261226-validate-redesigned-art-ui-audio",
+  "base_branch": "main",
+  "base_sha": "38ceb6df37d8004872e9688464e2a2fe38251112",
+  "progress": {
+    "phases_total": 2,
+    "phases_verified": 2,
+    "tasks_total": 16,
+    "tasks_done": 16
+  },
+  "last_checkpoint": "8bb9265",
+  "review_verdict": "PASS",
+  "review_rounds": 1,
+  "doc_sync": "none",
+  "pr_url": "https://github.com/mansyar/pocket-workshop/pull/14",
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": "2026-12-26T20:36:00+11:00",
+  "archive_path": "conductor/archive/20261226-validate-redesigned-art-ui-audio"
+}
