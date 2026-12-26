@@ -14,16 +14,19 @@
 - **Covers:** FR-1, FR-2, FR-6, NFR-1, NFR-2, NFR-4, AC-1, AC-2, AC-6
 - **Touches:** `docs/RELEASE.md`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && python tools/audio/synth_audio.py --verify && C:\Godot\godot_console.exe --headless --path . --import && C:\Godot\godot_console.exe --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** ea9adca
+- **Evidence:** conductor/tracks/20261226-validate-redesigned-art-ui-audio/verification/phase-1.md
 
-- [ ] **P1.T1: Run full automated quality and audio DSP gates** — covers: FR-1, NFR-4, AC-1
-  - [ ] **P1.T1.1: Run `gd-tools check --skip-test`, `gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered`, `C:\Godot\godot_console.exe --headless --path . --import`, and `--quit-after 2`, recording exact test/coverage metrics**
-  - [ ] **P1.T1.2: Run `python tools/audio/synth_audio.py --verify` and record all per-asset DSP measurements and exit status**
-- [ ] **P1.T2: Export fresh Windows & Android builds and audit packages** — covers: FR-2, NFR-4, AC-2
-  - [ ] **P1.T2.1: Run synchronous `C:\Godot\godot_console.exe` Windows Desktop release and Android debug APK exports; verify fresh timestamps, non-zero sizes, and SHA-256 hashes**
-  - [ ] **P1.T2.2: Inspect both exported packages (EXE/PCK contents & APK zip contents) to confirm required runtime assets are present and dev/secret paths (`tests/`, `conductor/`, `tools/`, `art/recipes/`, `addons/gd-tools-*`, keystores) are absent**
-- [ ] **P1.T3: Update `docs/RELEASE.md` gate table and pending human-only signoff packet** — covers: FR-6, NFR-1, NFR-2, AC-6
-  - [ ] **P1.T3.1: Record validated gate metrics, artifact sizes/SHA-256 hashes, and crisp audio/Android/playtest signoff checklists while keeping all 5 human-only rows explicitly `Not performed; pending` and confirming `docs/PLAYTEST.md` remains blank**
+- [x] **P1.T1: Run full automated quality and audio DSP gates** — covers: FR-1, NFR-4, AC-1
+  - [x] **P1.T1.1: Run `gd-tools check --skip-test`, `gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered`, `C:\Godot\godot_console.exe --headless --path . --import`, and `--quit-after 2`, recording exact test/coverage metrics**
+  - [x] **P1.T1.2: Run `python tools/audio/synth_audio.py --verify` and record all per-asset DSP measurements and exit status**
+- [x] **P1.T2: Export fresh Windows & Android builds and audit packages** — covers: FR-2, NFR-4, AC-2
+  - [x] **P1.T2.1: Run synchronous `C:\Godot\godot_console.exe` Windows Desktop release and Android debug APK exports; verify fresh timestamps, non-zero sizes, and SHA-256 hashes**
+  - [x] **P1.T2.2: Inspect both exported packages (EXE/PCK contents & APK zip contents) to confirm required runtime assets are present and dev/secret paths (`tests/`, `conductor/`, `tools/`, `art/recipes/`, `addons/gd-tools-*`, keystores) are absent**
+- [x] **P1.T3: Update `docs/RELEASE.md` gate table and pending human-only signoff packet** — covers: FR-6, NFR-1, NFR-2, AC-6
+  - [x] **P1.T3.1: Record validated gate metrics, artifact sizes/SHA-256 hashes, and crisp audio/Android/playtest signoff checklists while keeping all 5 human-only rows explicitly `Not performed; pending` and confirming `docs/PLAYTEST.md` remains blank**
 
 ## Phase 2: Cross-Screen `640×360` Visual Matrix, Doc Reconciliation & Evaluation Addendum
 
