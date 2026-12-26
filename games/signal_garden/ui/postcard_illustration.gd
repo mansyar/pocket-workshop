@@ -244,12 +244,11 @@ const VIGNETTE_RECIPES: Dictionary = {
 		[
 			{"sprite": "sg_bloom_glow", "x": 32, "y": 16},
 			{"sprite": "sg_source_water", "x": 0, "y": 0},
-			{"sprite": "sg_tile_delay", "x": 0, "y": 16},
+			{"sprite": "sg_tile_delay", "x": 0, "y": 32},
 			{"sprite": "sg_tile_valve", "x": 64, "y": 0},
-			{"sprite": "sg_tile_gate", "x": 64, "y": 16},
+			{"sprite": "sg_tile_gate", "x": 64, "y": 32},
 			{"sprite": "sg_pulse_water", "x": 0, "y": 32},
 			{"sprite": "sg_flower_bloomed", "x": 32, "y": 16},
-			{"sprite": "sg_flower_base", "x": 64, "y": 32},
 		],
 	},
 	"grand_bloom":
@@ -258,14 +257,13 @@ const VIGNETTE_RECIPES: Dictionary = {
 		"layers":
 		[
 			{"sprite": "sg_bloom_glow", "x": 32, "y": 16},
+			{"sprite": "sg_bloom_glow", "x": 64, "y": 0},
+			{"sprite": "sg_bloom_glow", "x": 64, "y": 32},
 			{"sprite": "sg_source_light", "x": 0, "y": 0},
 			{"sprite": "sg_source_water", "x": 0, "y": 32},
-			{"sprite": "sg_pulse_light", "x": 64, "y": 0},
-			{"sprite": "sg_pulse_water", "x": 64, "y": 32},
-			{"sprite": "sg_flower_bloom_flourish", "x": 64, "y": 16},
 			{"sprite": "sg_flower_bloomed", "x": 32, "y": 16},
-			{"sprite": "sg_flower_base", "x": 0, "y": 16},
-			{"sprite": "sg_flower_accumulated", "x": 0, "y": 16},
+			{"sprite": "sg_flower_bloomed", "x": 64, "y": 0},
+			{"sprite": "sg_flower_bloomed", "x": 64, "y": 32},
 		],
 	},
 }

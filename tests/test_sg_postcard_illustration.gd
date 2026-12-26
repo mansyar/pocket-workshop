@@ -143,6 +143,27 @@ func _assert_composition_invariants(composition: Dictionary, label: String) -> S
 					break
 			assert_true(has_flower_over, "%s orphaned bloom glow at %s" % [label, pos])
 		parts.append("%s@%d,%d" % [sprite.get_file().get_basename(), int(pos.x), int(pos.y)])
+	if template == "grand_bloom":
+		var ys_by_x: Dictionary = {}
+		for layer: Dictionary in layers:
+			var pos: Vector2 = layer["position"]
+			var col_key: int = int(pos.x)
+			if not ys_by_x.has(col_key):
+				ys_by_x[col_key] = []
+			var col_ys: Array = ys_by_x[col_key]
+			if not col_ys.has(pos.y):
+				col_ys.append(pos.y)
+		for col_key: int in ys_by_x.keys():
+			var col_ys: Array = ys_by_x[col_key]
+			for i: int in range(col_ys.size()):
+				for j: int in range(i + 1, col_ys.size()):
+					var y1: float = float(col_ys[i])
+					var y2: float = float(col_ys[j])
+					assert_gte(
+						absf(y1 - y2),
+						32.0,
+						"%s column x=%d overlaps vertically (%s vs %s)" % [label, col_key, y1, y2]
+					)
 	return template + "|" + ",".join(parts)
 
 

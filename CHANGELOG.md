@@ -8,6 +8,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+#### RM-13 - 2026-12-26: Deterministic 96x64 storybook postcard vignettes
+
+- **Deterministic storybook vignette templates (`games/signal_garden/ui/postcard_illustration.gd`):**
+  replaced hash-scattered sticker heaps, fractional scaling, and random flips
+  with four named templates (`single_flow`, `split_garden`, `crossroads`,
+  `grand_bloom`) on a `96×64` `TEXTURE_FILTER_NEAREST` canvas framed by a
+  `CREAM` paper mat, `CREAM_SHADOW` ground band, and `1 px` `BARK` border.
+  All 20 `art_key`s map deterministically at `1:1` (`32×32`) scale with
+  integer coordinates, explicit painter's order, and `sg_flower_base` layered
+  beneath every `sg_flower_required`/`sg_flower_accumulated` overlay.
+- **Postcards row alignment & contract tests (`postcards_page*.gd`, `tests/`):**
+  widened `EntryIllustration` and `LockedStamp` to `Vector2(96, 64)` with
+  `ui_stamp_locked.png` centered at `(24, 8)` so locked and unlocked rows
+  share identical text-column alignment (`x = 108 px`) and clean 2-line wrap /
+  ellipsis at `+30%` text expansion; updated
+  `tests/test_sg_postcard_illustration.gd` and `tests/test_sg_postcards_page.gd`.
+
 #### RM-12 - 2026-12-26: Standardized 24x24 icon family, refreshed brand art, and retired boot motif
 
 - **Standardized 24×24 UI icons (`art/recipes/ui/ui_icon_*.px.json`, `assets/art/ui/`):**
