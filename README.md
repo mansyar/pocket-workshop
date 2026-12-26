@@ -49,34 +49,42 @@ flowers bloom.
   profile commits skip redundant disk writes, while explicit saves, reset
   actions, and recovery writes still write.
 - An original synthesized audio kit under `assets/audio/`: eight 16-bit mono
-  48 kHz SFX WAVs (`place`, `rotate`, `invalid`, `valve_toggle`, `pulse_hum`,
-  `bloom`, `card_complete`, `ui_click`) and a 16-second looping OGG Vorbis
-  ambient bed, regenerated offline by deterministic
-  `tools/audio/synth_audio.py` (Python + numpy/scipy + ffmpeg,
-  development-only). The `AudioDirector` autoload plays one-shot cues on the
-  `SFX` bus through a capped voice pool, loops the ambient bed at reduced gain
-  on the `Ambient` bus, and runs a single looping `pulse_hum` only while
-  signal playback is active; all follow the Master/SFX/Ambient controls and
-  mute and degrade safely when assets or buses are missing.
+  48 kHz SFX WAVs (`place`, `rotate`, `invalid`, `valve_toggle`, `pulse_hum`
+  as a 2.0-second zero-phase loop, `bloom`, `card_complete`, `ui_click`) and a
+  24.0-second looping OGG Vorbis ambient bed, regenerated offline by
+  deterministic `tools/audio/synth_audio.py` (Python + numpy/scipy + ffmpeg,
+  development-only; `--verify` DSP harness). The `AudioDirector` autoload plays
+  one-shot cues on the `SFX` bus through a capped voice pool, loops the ambient
+  bed at reduced gain on the `Ambient` bus, and runs a single looping
+  `pulse_hum` with 30 ms fade-in/out only while signal playback is active; all
+  follow the Master/SFX/Ambient controls and mute and degrade safely when
+  assets or buses are missing.
 - The Garden Shed settings page (always-visible nav button, `Esc`, and Android
-  Back) with the final Pocket Workshop wordmark in its header, persisted
-  Master/SFX/Ambient volumes and mute, Reduced Motion and Signal Labels
-  toggles, a Windows display mode toggle, and confirmed Reset progress. The
-  audio controls apply live to the SFX cues, ambient bed, and pulse hum, and
-  persist in the local profile. Confirmed Reset Progress returns Sandbox to
+  Back) with the final Pocket Workshop wordmark in its header, custom-drawn
+  storybook sliders and toggles, persisted Master/SFX/Ambient volumes and
+  mute, Reduced Motion and Signal Labels toggles, a Windows display mode
+  toggle, a keyboard shortcuts legend (`Space`, `Ctrl+Z`, `H`, `Esc`,
+  `F11`/`Alt+Enter`), and a warm terracotta confirmed Reset progress dialog.
+  The audio controls apply live to the SFX cues, ambient bed, and pulse hum,
+  and persist in the local profile. Confirmed Reset Progress returns Sandbox to
   Blank and Cards to Card 1 while keeping all settings.
 - A 20-entry Postcards scrapbook in card order, unlocked by completing each
-  linked card, with mini illustrations composed at runtime from existing
-  Signal Garden sprites plus title and one-line Big Idea; locked entries show
-  muted silhouettes with title and Big Idea hidden.
-- Bundled Pixelify Sans Regular (SIL OFL 1.1) and original `px` art: brand
-  seed/sprout motif, final application icon (64x64), final boot splash
-  (256x144), final 208x32 Pocket Workshop wordmark lockup, distinct 24x24
-  Garden Shed and Postcards navigation icons, 20-colour warm garden morning
-  palette, and the audited Signal Garden gameplay/UI art set.
-- A `gd-tools` 1.0.0 harness with 438 unit, scene, audio, brand, and contract
+  linked card, with custom storybook scrollbar chrome and deterministic
+  `96×64` `1:1` storybook vignette illustrations (`single_flow`,
+  `split_garden`, `crossroads`, `grand_bloom`) plus title and one-line Big
+  Idea; locked entries show a centered blank stamp silhouette with title and
+  Big Idea hidden and aligned text columns.
+- Bundled Pixelify Sans Regular (SIL OFL 1.1, with `liga`/`clig` disabled via
+  `FontVariation` for crisp `"flower"`/`"flat"`/`"filter"` legibility) and
+  original `px` art: refreshed final application icon (64x64), refreshed boot
+  splash (256x144), carved 208x32 Pocket Workshop wordmark lockup, standardized
+  24x24 UI icons (including distinct Garden Shed and Postcards nav icons),
+  custom scrollbar/slider/toggle chrome, 20-colour warm garden morning palette,
+  and the audited Signal Garden gameplay/UI art set. The obsolete foundation
+  boot motif (`art/recipes/boot/`, `assets/art/boot/`) has been retired.
+- A `gd-tools` 1.0.0 harness with 473 unit, scene, audio, brand, and contract
   tests and an 80% line / 70% branch coverage gate; the current suite passes
-  at 92.4% lines and 83.1% branches.
+  at 92.7% lines and 83.5% branches.
 - Windows Desktop release and Android debug export presets, verified locally;
   exports include runtime cards, theme, art (including the wordmark, icon, and
   splash), translations, and all nine audio assets, and exclude
@@ -98,11 +106,16 @@ The play scene at `games/signal_garden/ui/play_scene.tscn` is the project's
 main scene and boots directly into the first card, First sprout
 (`card_01_first_sprout`):
 
-- **Board and HUD:** a 640×360 single-screen Storybook layout with a card
-  header (title, one-line goal, constraints, progress, previous/next card), a
-  32×32-cell board frame, tile tray, action row, and inline status feedback.
-  The board renders blocked cells, sources, flowers, locked tiles, placed
-  tiles with rotation/state, selection highlights, and gentle invalid nudges.
+- **Board and HUD:** a 640×360 single-screen Storybook layout split into a
+  left Hero Garden (`312×328`) and right Workbench (`288×328`). The board uses
+  exact integer scaling (`2×` `64×64` cells on 3×3/4×4 starter cards, `1×`
+  `32×32` cells up to 7×7), framed alongside a unified card header (title,
+  progress, previous/next card) and bottom status strip. The Workbench holds
+  the goal/constraints card, a `2×4` tile tray (`>= 4 px` gaps), contextual
+  controls, action row (`Grow`, icon-backed `Undo`/`Reset`, `Hint`), and
+  navigation tabs. The board renders blocked cells, sources, flowers, locked
+  tiles, placed tiles with rotation/state, selection highlights, and gentle
+  invalid nudges.
 - **Tile editing:** tap/click a tray tile and then a valid empty cell to
   place it; tap a placed tile to select it, then use the contextual Turn,
   Remove, valve Open/Close, and Filter Water/Light controls. Locked tiles and
@@ -200,27 +213,31 @@ main scene and boots directly into the first card, First sprout
 - **Garden Shed:** a custom storybook page reachable from every gameplay
   screen via its always-visible nav button, `Esc`, and Android Back (which
   backs out of the topmost overlay rather than quitting). It offers Master,
-  SFX, and Ambient volume sliders plus Mute, applied live to the `Master`,
+  SFX, and Ambient volume sliders plus Mute using custom `px` storybook
+  sliders/toggles (with non-color `○`/`✓` cues), applied live to the `Master`,
   `SFX`, and `Ambient` audio buses and persisted; Reduced Motion and Signal
   Labels toggles with immediate effect; a Windows Borderless/Windowed display
   toggle that also follows `F11` / `Alt+Enter` and is applied at startup
-  (hidden and a safe no-op on Android and headless runs); Reset Progress
-  behind a confirmation dialog that clears solved cards, unlocked postcards,
-  sandbox state, and last active position while keeping all settings,
-  returning Sandbox to Blank and Cards to a fresh Card 1; and Resume/Back
-  actions that return to the same board state. The header shows the final
-  Pocket Workshop wordmark at native 208x32 scale alongside the readable title
-  and subtitle. The audio controls drive the original synthesized cue, ambient,
-  and pulse-hum playback live.
+  (hidden and a safe no-op on Android and headless runs); a visible keyboard
+  shortcuts legend (`Space`, `Ctrl+Z`, `H`, `Esc`, `F11`/`Alt+Enter`); Reset
+  Progress behind a warm terracotta confirmation dialog that clears solved
+  cards, unlocked postcards, sandbox state, and last active position while
+  keeping all settings, returning Sandbox to Blank and Cards to a fresh Card
+  1; and Resume/Back actions that return to the same board state. The header
+  shows the final Pocket Workshop wordmark at native 208x32 scale alongside
+  the readable page title. The audio controls drive the original synthesized
+  cue, ambient, and pulse-hum playback live.
 - **Postcards scrapbook:** the Postcards page lists all 20 postcards in card
-  order. Completing a card unlocks its linked postcard by `postcard_id` and
-  shows the "Postcard saved" note on the completion panel as well as a
-  Postcards control. Unlocked entries show a deterministic mini illustration
-  composed at runtime from existing `assets/art/sg/` sprites keyed by
-  `art_key`, plus the translated title and one-line Big Idea. Locked entries
-  show a muted page silhouette/blank stamp with title and Big Idea hidden.
-  The page is reachable from the always-visible nav button and the completion
-  panel, and shows no percentages, counts, or grading.
+  order with a custom storybook `VScrollBar`. Completing a card unlocks its
+  linked postcard by `postcard_id` and unlocks its scrapbook entry. Unlocked
+  entries show a deterministic `96×64` `1:1` storybook vignette illustration
+  keyed by `art_key` (`single_flow`, `split_garden`, `crossroads`,
+  `grand_bloom`), plus the translated title and one-line Big Idea wrapped
+  cleanly across up to two lines. Locked entries show a centered blank stamp
+  (`ui_stamp_locked.png`) with title and Big Idea hidden and identical
+  text-column alignment (`x = 108 px`). The page is reachable from the
+  always-visible nav button and the completion panel, hides its error-queue
+  banner when empty, and shows no percentages, counts, or grading.
 
 ### 20-card progression
 
@@ -273,21 +290,22 @@ metadata files (`postcard_01_first_sprout.json` …
 composition). Postcard IDs map one-to-one to card `postcard_id`s, with unique
 titles and Big Ideas externalized in `common/i18n/sg_strings.csv`. The pure
 typed `SgPostcardDefinition` loader parses dictionary, JSON, and file input
-with structured errors. The in-game Postcards scrapbook consumes these files;
-its mini illustrations are composed at runtime from the audited
-`assets/art/sg/` sprite kit keyed by `art_key`, with no postcard
-illustration redesign in scope.
+with structured errors. The in-game Postcards scrapbook consumes these files,
+mapping each `art_key` deterministically to one of four `96×64` `1:1`
+storybook vignette templates (`single_flow`, `split_garden`, `crossroads`,
+`grand_bloom`) built from the audited `assets/art/sg/` sprite kit.
 
 ### Custom Theme and final px art
 
 `common/ui/storybook_theme.tres` is the single custom Theme styling every
 Control used in play (panels, buttons, tabs, slots, labels, Seed Note,
 completion, error, and Sandbox frames) as well as the Garden Shed and
-Postcards pages, which use custom-drawn sliders, toggles, and silhouette
-markers with no stock Godot controls, and default/hover/pressed/focus/
-disabled states, Pixelify Sans typography, and 9-slice textures. Original `px`
-recipes and rendered PNGs live under `art/recipes/{sg,ui,brand,boot}/` and
-`assets/art/{sg,ui,brand,boot}/`:
+Postcards pages, using custom `px` scrollbars, sliders, toggles, destructive
+buttons, and silhouette stamps with no stock Godot controls, default/hover/
+pressed/focus/disabled states, Pixelify Sans typography (`liga`/`clig`
+disabled via `FontVariation`), and seam-free 9-slice textures. Original `px`
+recipes and rendered PNGs live under `art/recipes/{sg,ui,brand}/` and
+`assets/art/{sg,ui,brand}/`:
 
 - Gameplay art covers all eight tile types, Valve/Filter/Gate state variants,
   locked marker, blocked cell, Water/Light sources, Water/Light pulses,
@@ -305,13 +323,16 @@ recipes and rendered PNGs live under `art/recipes/{sg,ui,brand,boot}/` and
   generated from `art/recipes/ui/ui_wordmark_pocket_workshop.px.json` and
   `art/recipes/brand/*.px.json`.
 
-The RM-7 art pass audited all 71 `px` recipes for shared palette, binary alpha,
-dimensions, and render drift, replaced the brand icon and splash, and added
-the wordmark; existing gameplay/UI recipes were preserved or palette-only
-adjusted rather than rewritten. All art uses the central
-warm-garden-morning palette and is rendered nearest-neighbour; essential text
-is never baked into art except the wordmark lockup, while the Garden Shed
-still keeps readable title and subtitle labels.
+The RM-9 through RM-13 art, UI, and audio passes reworked gameplay sprite
+readability, 5 px rounded seam-free 9-slice UI surfaces, Hero Garden (`312×328`)
++ Workbench (`288×328`) layout with integer board scaling, upgraded synthesized
+audio (`24.0 s` ambient loop, `2.0 s` zero-phase `pulse_hum`), standardized all
+15 `24×24` UI icons, refreshed the carved wordmark, app icon, and boot splash,
+retired the obsolete boot motif (`art/recipes/boot/`, `assets/art/boot/`), and
+introduced deterministic `96×64` storybook postcard vignettes. All art uses the
+central warm-garden-morning palette and is rendered nearest-neighbour;
+essential text is never baked into art except the wordmark lockup, while the
+Garden Shed keeps its readable page title.
 
 ### Localization and copy
 
@@ -444,8 +465,9 @@ gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 
 ## Verification
 
 - **Automated gate:** the combined command above passes with format and lint
-  clean, 438 tests passing, and 92.4% line coverage / 83.1% branch coverage
-  against the 80% / 70% gate. `tests/test_sg_cards.gd` is the content contract
+  clean, 473 tests passing, and 92.7% line coverage / 83.5% branch coverage
+  against the 80% / 70% gate, plus `python tools/audio/synth_audio.py --verify`
+  passing all DSP checks. `tests/test_sg_cards.gd` is the content contract
   suite for the 20-card inventory/order, schema, progression coverage,
   legal-edit solvability, copy rules, and postcard links, while
   `tests/test_sg_postcard_definition.gd` covers the postcard loader and its
@@ -461,12 +483,12 @@ gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 
   main play scene and exits 0 with no script, import, or layout warnings (only
   Godot's forced-quit cleanup messages appear).
 - **Exports:** both the Windows Desktop release and Android debug presets
-  include runtime cards, theme, art (including the final wordmark, application
-  icon, and boot splash), translations, and all nine audio assets, and exclude
-  `addons/gd-tools-*`, `tests/*` (including fixtures), `art/recipes/*`,
-  `tools/*`, and `conductor/*`. Local exports produce
-  `build/windows/PocketWorkshop.exe` and
-  `build/android/PocketWorkshop-debug.apk`.
+  include runtime cards, postcards, theme, art (including the final wordmark,
+  application icon, and boot splash), translations, and all nine audio assets,
+  and exclude `addons/gd-tools-*`, `tests/*` (including fixtures),
+  `art/recipes/*`, `tools/*`, and `conductor/*`. Fresh local exports
+  (2026-12-26) produce `build/windows/PocketWorkshop.exe` (`105,474,424` bytes)
+  and `build/android/PocketWorkshop-debug.apk` (`78,893,196` bytes).
 - **CI:** `.github/workflows/ci.yml` runs `checks` (format, lint, tests with
   coverage gate, headless import, smoke boot), `windows-export`, and
   `android-export` jobs on pull requests and pushes to `main`.
@@ -566,11 +588,9 @@ LICENSE                 # MIT License (source code)
 LICENSE-ASSETS          # CC BY 4.0 (original project assets)
 README.md               # this file
 addons/                 # managed gd-tools Godot addons
-art/recipes/boot/       # seed/sprout motif px source recipe
 art/recipes/brand/      # brand px source recipes (final app icon, boot splash)
 art/recipes/sg/         # gameplay px source recipes (tiles, flowers, effects)
 art/recipes/ui/         # Storybook UI px source recipes (panels, buttons, tabs, icons, wordmark)
-assets/art/boot/        # seed/sprout motif render
 assets/art/brand/       # final application icon and boot splash renders
 assets/audio/           # original synthesized SFX WAVs and looping ambient OGG
 assets/art/sg/          # rendered gameplay art, sheets, and metadata

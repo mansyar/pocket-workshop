@@ -8,6 +8,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+#### RM-14 - 2026-12-26: Post-redesign automated validation, visual matrix, and doc reconciliation
+
+- **Automated gates & package audit (`docs/RELEASE.md`):** validated integrated
+  `main` (`38ceb6d`) across format/lint, `473/473` tests (`92.7%` line /
+  `83.5%` branch coverage), `python tools/audio/synth_audio.py --verify`,
+  console Godot import/smoke boot, and fresh Windows release
+  (`105,474,424` bytes) and Android debug (`78,893,196` bytes) exports with
+  SHA-256 hashes and package inclusion/exclusion audits; all five human-only
+  signoff rows remain `Not performed; pending`.
+- **Cross-screen `640×360` visual matrix & evaluation addendum
+  (`docs/ART_SOUND_EVALUATION.md`):** captured and directly inspected 15 fresh
+  OpenGL3 `640×360` screenshots across Cards (`2×` starter & `1×` Card 20),
+  playback, completion, Sandbox, Seed Note, Garden Shed, Reset confirm,
+  Postcards (unlocked, mixed locked/unlocked, scrolled `grand_bloom`, `+30%`
+  pseudo-l10n), Error Queue, Signal Labels, and Reduced Motion; appended the
+  dated post-RM-9..RM-13 closure addendum and logged five out-of-scope UI
+  observations (notably `CompletionPostcardSavedLabel` collapsing to `0 px`
+  width on `CompletionPanel`) as roadmap follow-ups.
+- **Doc reconciliation (`README.md`, `docs/releases/v0.1.0.md`):** updated
+  stale pre-redesign test counts (`473`), coverage (`92.7%`/`83.5%`),
+  `24.0-second` ambient / `2.0-second` `pulse_hum` loop durations, Hero Garden
+  + Workbench layout, deterministic `96×64` postcard vignettes, refreshed brand
+  art, retired `seed_sprout_motif`, and fresh artifact sizes/hashes without
+  altering any runtime code, assets, or save schema.
+
 #### RM-13 - 2026-12-26: Deterministic 96x64 storybook postcard vignettes
 
 - **Deterministic storybook vignette templates (`games/signal_garden/ui/postcard_illustration.gd`):**
