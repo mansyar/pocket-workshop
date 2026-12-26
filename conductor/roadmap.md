@@ -16,7 +16,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-11 | Upgrade the synthesized audio kit and runtime cue behavior for balanced, mobile-audible, seamless sound | bug | high | — | — | user |
 
 ## Next
 

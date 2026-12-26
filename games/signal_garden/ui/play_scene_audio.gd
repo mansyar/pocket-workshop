@@ -21,10 +21,16 @@ static func _audio_director_node(scene: SgPlayScene) -> Node:
 	return scene.get_node_or_null("/root/AudioDirector")
 
 
-static func play_audio_cue(scene: SgPlayScene, cue: String) -> void:
+static func play_audio_cue(
+	scene: SgPlayScene, cue: String, volume_db: float = 0.0, pitch_scale: float = 1.0
+) -> void:
 	var director: Node = scene._audio_director_node()
-	if director != null and director.has_method("play_cue"):
+	if director == null or not director.has_method("play_cue"):
+		return
+	if is_equal_approx(volume_db, 0.0) and is_equal_approx(pitch_scale, 1.0):
 		director.call("play_cue", cue)
+	else:
+		director.call("play_cue", cue, volume_db, pitch_scale)
 
 
 static func _on_ui_button_pressed(scene: SgPlayScene) -> void:

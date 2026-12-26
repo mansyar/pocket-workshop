@@ -40,8 +40,12 @@ const CUE_CATALOG: Dictionary = {
 	"ui_click": SFX_DIR + "ui_click.wav",
 }
 const PULSE_HUM_CUE: String = "pulse_hum"
+const PULSE_HUM_FADE_SECONDS: float = 0.03
+const MAX_CUE_VOLUME_DB: float = 6.0
+const MIN_PITCH_SCALE: float = 0.25
+const MAX_PITCH_SCALE: float = 4.0
 const VOICE_POOL_SIZE: int = 8
-## Ambient asset is mastered at -10 dBFS; trim a further 6 dB below SFX ceilings.
+## Ambient asset is mastered at -10 dBFS peak ceiling (-23.5 dBFS RMS); trim 6 dB further.
 const AMBIENT_GAIN_DB: float = -6.0
 
 var _store: Node = null
@@ -55,6 +59,7 @@ var _ambient_player: AudioStreamPlayer = null
 var _pulse_hum_player: AudioStreamPlayer = null
 var _ambient_started: bool = false
 var _pulse_hum_active: bool = false
+var _pulse_hum_tween: Tween = null
 
 
 func _ready() -> void:
@@ -68,7 +73,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	stop_ambient()
-	stop_pulse_hum()
+	stop_pulse_hum(true)
 	for voice: AudioStreamPlayer in _voices:
 		if voice != null and voice.playing:
 			voice.stop()
@@ -135,8 +140,9 @@ func set_cue_path(cue: String, path: String) -> bool:
 
 
 ## Plays a one-shot cue on the SFX bus from the capped voice pool.
-## Unknown cues or missing streams warn and return false without crashing.
-func play_cue(cue: String) -> bool:
+## Optional gain/pitch overrides are sanitized and applied on every call so reused voices
+## never leak settings from a previous cue. Unknown cues or missing streams return false.
+func play_cue(cue: String, volume_db: float = 0.0, pitch_scale: float = 1.0) -> bool:
 	if not _cue_catalog.has(cue):
 		push_warning("AudioDirector: unknown cue '%s'; skipping" % cue)
 		return false
@@ -147,10 +153,17 @@ func play_cue(cue: String) -> bool:
 	_ensure_players()
 	if _voices.is_empty():
 		return false
+	var safe_volume_db: float = 0.0
+	if is_finite(volume_db):
+		safe_volume_db = clampf(volume_db, MIN_VOLUME_DB, MAX_CUE_VOLUME_DB)
+	var safe_pitch_scale: float = 1.0
+	if is_finite(pitch_scale) and pitch_scale > 0.0:
+		safe_pitch_scale = clampf(pitch_scale, MIN_PITCH_SCALE, MAX_PITCH_SCALE)
 	var voice: AudioStreamPlayer = _pick_voice()
 	voice.stream = stream
 	voice.bus = SFX_BUS
-	voice.volume_db = 0.0
+	voice.volume_db = safe_volume_db
+	voice.pitch_scale = safe_pitch_scale
 	voice.play()
 	return true
 
@@ -190,12 +203,21 @@ func stop_ambient() -> void:
 	_ambient_started = false
 
 
-## Starts the single looping pulse-hum player on the SFX bus (idempotent).
+## Starts the single looping pulse-hum player on the SFX bus with a 30 ms fade-in (idempotent).
 func start_pulse_hum() -> bool:
 	_ensure_players()
 	if _pulse_hum_player == null:
 		return false
 	if _pulse_hum_active and _pulse_hum_player.playing:
+		_kill_pulse_hum_tween()
+		if is_inside_tree():
+			if not is_equal_approx(_pulse_hum_player.volume_db, 0.0):
+				_pulse_hum_tween = create_tween()
+				_pulse_hum_tween.tween_property(
+					_pulse_hum_player, "volume_db", 0.0, PULSE_HUM_FADE_SECONDS
+				)
+		else:
+			_pulse_hum_player.volume_db = 0.0
 		return true
 	var stream: AudioStream = _pulse_hum_stream_for()
 	if stream == null:
@@ -206,20 +228,40 @@ func start_pulse_hum() -> bool:
 			)
 		)
 		return false
-	_pulse_hum_player.stream = stream
+	_kill_pulse_hum_tween()
+	if _pulse_hum_player.stream != stream:
+		_pulse_hum_player.stream = stream
 	_pulse_hum_player.bus = SFX_BUS
-	_pulse_hum_player.volume_db = 0.0
-	if not _pulse_hum_player.playing:
-		_pulse_hum_player.play()
+	if is_inside_tree():
+		if not _pulse_hum_player.playing:
+			_pulse_hum_player.volume_db = MIN_VOLUME_DB
+			_pulse_hum_player.play()
+		_pulse_hum_tween = create_tween()
+		_pulse_hum_tween.tween_property(_pulse_hum_player, "volume_db", 0.0, PULSE_HUM_FADE_SECONDS)
+	else:
+		_pulse_hum_player.volume_db = 0.0
+		if not _pulse_hum_player.playing:
+			_pulse_hum_player.play()
 	_pulse_hum_active = true
 	return true
 
 
-## Stops the pulse-hum loop cleanly (idempotent).
-func stop_pulse_hum() -> void:
-	if _pulse_hum_player != null and _pulse_hum_player.playing:
-		_pulse_hum_player.stop()
+## Stops the pulse-hum loop with a 30 ms fade-out by default, or immediately when requested.
+func stop_pulse_hum(immediate: bool = false) -> void:
+	_kill_pulse_hum_tween()
 	_pulse_hum_active = false
+	if _pulse_hum_player == null:
+		return
+	if immediate or not is_inside_tree() or not _pulse_hum_player.playing:
+		if _pulse_hum_player.playing:
+			_pulse_hum_player.stop()
+		_pulse_hum_player.volume_db = 0.0
+		return
+	_pulse_hum_tween = create_tween()
+	_pulse_hum_tween.tween_property(
+		_pulse_hum_player, "volume_db", MIN_VOLUME_DB, PULSE_HUM_FADE_SECONDS
+	)
+	_pulse_hum_tween.tween_callback(_finish_pulse_hum_stop)
 
 
 ## Single-instance pulse-hum API used by gameplay screens.
@@ -364,6 +406,20 @@ func _disconnect_store() -> void:
 		return
 	if _store.is_connected(&"settings_changed", _on_settings_changed):
 		_store.disconnect(&"settings_changed", _on_settings_changed)
+
+
+func _kill_pulse_hum_tween() -> void:
+	if _pulse_hum_tween != null and _pulse_hum_tween.is_valid():
+		_pulse_hum_tween.kill()
+	_pulse_hum_tween = null
+
+
+func _finish_pulse_hum_stop() -> void:
+	_pulse_hum_tween = null
+	if not _pulse_hum_active and _pulse_hum_player != null:
+		if _pulse_hum_player.playing:
+			_pulse_hum_player.stop()
+		_pulse_hum_player.volume_db = 0.0
 
 
 func _on_settings_changed() -> void:

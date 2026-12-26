@@ -23,6 +23,11 @@ const SUPPORTED_SAMPLE_RATES: Array[int] = [44100, 48000]
 const MAX_SFX_DURATION_SECONDS := 2.0
 const MIN_AMBIENT_SECONDS := 12.0
 const MAX_AMBIENT_SECONDS := 30.0
+const EXPECTED_PULSE_HUM_SECONDS := 2.0
+const PULSE_HUM_DURATION_TOLERANCE := 0.02
+const MAX_PULSE_HUM_START_ABS := 0.002
+const EXPECTED_AMBIENT_SECONDS := 24.0
+const AMBIENT_DURATION_TOLERANCE := 0.25
 const MAX_PEAK_DBFS := -1.0
 
 
@@ -64,7 +69,18 @@ func test_pulse_hum_wav_is_loopable_at_its_seam() -> void:
 	var data_offset := int(info["data_offset"])
 	var sample_count := int(info["frames"])
 	assert_gte(sample_count, 2)
+	var duration := float(sample_count) / float(info["sample_rate"])
+	assert_between(
+		duration,
+		EXPECTED_PULSE_HUM_SECONDS - PULSE_HUM_DURATION_TOLERANCE,
+		EXPECTED_PULSE_HUM_SECONDS + PULSE_HUM_DURATION_TOLERANCE,
+		"pulse_hum duration should be ~2.0 s"
+	)
 	var first_sample := bytes.decode_s16(data_offset)
+	var first_norm := absf(float(first_sample) / 32768.0)
+	assert_lte(
+		first_norm, MAX_PULSE_HUM_START_ABS, "pulse_hum should start near zero (|x[0]| <= 0.002)"
+	)
 	var last_sample := bytes.decode_s16(data_offset + (sample_count - 1) * 2)
 	var seam_step := absi(first_sample - last_sample)
 	var max_step := 0
@@ -87,6 +103,12 @@ func test_ambient_ogg_loads_as_looping_vorbis_within_duration_range() -> void:
 	assert_true(vorbis.loop, "ambient stream should have looping enabled")
 	assert_between(
 		vorbis.get_length(), MIN_AMBIENT_SECONDS, MAX_AMBIENT_SECONDS, "ambient loop length"
+	)
+	assert_between(
+		vorbis.get_length(),
+		EXPECTED_AMBIENT_SECONDS - AMBIENT_DURATION_TOLERANCE,
+		EXPECTED_AMBIENT_SECONDS + AMBIENT_DURATION_TOLERANCE,
+		"ambient loop length should be ~24.0 s"
 	)
 
 

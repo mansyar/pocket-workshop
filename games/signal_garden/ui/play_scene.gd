@@ -334,9 +334,13 @@ func _make_icon(
 
 
 func _make_button(
-	node_name: String, variation: String, text: String, icon_path: String = ""
+	node_name: String,
+	variation: String,
+	text: String,
+	icon_path: String = "",
+	connect_ui_click: bool = true
 ) -> Button:
-	return SceneBuilder._make_button(self, node_name, variation, text, icon_path)
+	return SceneBuilder._make_button(self, node_name, variation, text, icon_path, connect_ui_click)
 
 
 ## Injects an AudioDirector-compatible node for tests.
@@ -348,8 +352,8 @@ func _audio_director_node() -> Node:
 	return SceneAudio._audio_director_node(self)
 
 
-func play_audio_cue(cue: String) -> void:
-	SceneAudio.play_audio_cue(self, cue)
+func play_audio_cue(cue: String, volume_db: float = 0.0, pitch_scale: float = 1.0) -> void:
+	SceneAudio.play_audio_cue(self, cue, volume_db, pitch_scale)
 
 
 func _on_ui_button_pressed() -> void:

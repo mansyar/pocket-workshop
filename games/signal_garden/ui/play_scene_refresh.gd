@@ -151,7 +151,6 @@ static func _rebuild_tray(scene: SgPlayScene, tiles: Array[int]) -> void:
 		button.toggle_mode = true
 		button.focus_mode = Control.FOCUS_ALL
 		button.icon = scene._make_slot_icon(tile_type)
-		button.pressed.connect(scene._on_ui_button_pressed)
 		button.pressed.connect(scene._on_tray_tile_pressed.bind(tile_type))
 		scene._tray_row.add_child(button)
 		scene._tray_buttons[tile_type] = button

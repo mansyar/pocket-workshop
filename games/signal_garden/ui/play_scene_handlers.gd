@@ -66,6 +66,8 @@ static func _on_grow_pressed(scene: SgPlayScene) -> void:
 		return
 	var previous_status: int = scene.controller.playback_status()
 	var result: SgPlayController.ActionResult = scene.controller.grow()
+	if result.ok:
+		scene.play_audio_cue("ui_click")
 	scene._after_grow_action(previous_status, result)
 
 
@@ -73,6 +75,8 @@ static func _on_undo_pressed(scene: SgPlayScene) -> void:
 	if scene.controller == null:
 		return
 	var result: SgPlayController.ActionResult = scene.controller.undo()
+	if result.ok:
+		scene.play_audio_cue("ui_click")
 	scene._after_undo_action(result)
 
 
@@ -88,7 +92,9 @@ static func _on_reset_pressed(scene: SgPlayScene) -> void:
 		result = scene.controller.reset_board()
 	scene._board_view.clear_transient()
 	scene._board_view.set_animation_paused(false)
-	if not result.ok:
+	if result.ok:
+		scene.play_audio_cue("ui_click")
+	else:
 		scene.play_audio_cue("invalid")
 		scene.board_view_nudge(Vector2i(-1, -1))
 	scene.refresh_view()
@@ -122,7 +128,9 @@ static func _on_next_card_pressed(scene: SgPlayScene) -> void:
 static func _after_card_nav(scene: SgPlayScene, result: SgPlayController.ActionResult) -> void:
 	scene._board_view.clear_transient()
 	scene._board_view.set_animation_paused(false)
-	if not result.ok:
+	if result.ok:
+		scene.play_audio_cue("ui_click")
+	else:
 		scene.play_audio_cue("invalid")
 		scene.board_view_nudge(Vector2i(-1, -1))
 	scene.refresh_view()
@@ -133,7 +141,9 @@ static func _on_previous_seed_pressed(scene: SgPlayScene) -> void:
 		return
 	scene._prepare_for_seed_switch()
 	var result: SgPlayController.ActionResult = scene.controller.previous_sandbox_seed()
-	if not result.ok:
+	if result.ok:
+		scene.play_audio_cue("ui_click")
+	else:
 		scene.play_audio_cue("invalid")
 		scene.board_view_nudge(Vector2i(-1, -1))
 	scene.refresh_view()
@@ -144,7 +154,9 @@ static func _on_next_seed_pressed(scene: SgPlayScene) -> void:
 		return
 	scene._prepare_for_seed_switch()
 	var result: SgPlayController.ActionResult = scene.controller.next_sandbox_seed()
-	if not result.ok:
+	if result.ok:
+		scene.play_audio_cue("ui_click")
+	else:
 		scene.play_audio_cue("invalid")
 		scene.board_view_nudge(Vector2i(-1, -1))
 	scene.refresh_view()
@@ -188,7 +200,9 @@ static func _on_tray_tile_pressed(scene: SgPlayScene, tile_type: int) -> void:
 	if scene.controller == null:
 		return
 	var result: SgPlayController.ActionResult = scene.controller.select_tray_tile(tile_type)
-	if not result.ok:
+	if result.ok:
+		scene.play_audio_cue("ui_click")
+	else:
 		scene.play_audio_cue("invalid")
 		scene.board_view_nudge(Vector2i(-1, -1))
 	scene.refresh_view()
@@ -251,6 +265,8 @@ static func _apply_board_action(scene: SgPlayScene, kind: String) -> void:
 	if result.ok:
 		if kind == "rotate":
 			scene.play_audio_cue("rotate")
+		elif kind == "remove":
+			scene.play_audio_cue("ui_click", -3.0, 0.82)
 		elif kind == "valve" or kind == "filter":
 			scene.play_audio_cue("valve_toggle")
 		scene._board_view.clear_transient()
@@ -272,6 +288,7 @@ static func _on_continue_pressed(scene: SgPlayScene) -> void:
 	else:
 		result = scene.controller.select_next_valid_card()
 	if result.ok:
+		scene.play_audio_cue("ui_click")
 		scene._board_view.clear_transient()
 		scene._board_view.set_animation_paused(false)
 	else:
