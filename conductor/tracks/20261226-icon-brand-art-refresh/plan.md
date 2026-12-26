@@ -34,14 +34,18 @@
 - **Covers:** FR-2, FR-3, FR-4, NFR-1, NFR-2, NFR-3, AC-3, AC-4, AC-5
 - **Touches:** `art/recipes/ui/ui_wordmark_pocket_workshop.px.json`, `assets/art/ui/ui_wordmark_pocket_workshop.png`, `assets/art/ui/ui_wordmark_pocket_workshop.png.import`, `art/recipes/brand/app_icon.px.json`, `assets/art/brand/app_icon.png`, `assets/art/brand/app_icon.png.import`, `art/recipes/brand/boot_splash.px.json`, `assets/art/brand/boot_splash.png`, `assets/art/brand/boot_splash.png.import`, `art/recipes/boot/seed_sprout_motif.px.json`, `assets/art/boot/seed_sprout_motif.png`, `assets/art/boot/seed_sprout_motif.png.import`, `tests/test_brand_presentation.gd`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Refresh `ui_wordmark_pocket_workshop.px.json` (`208×32`) and render PNG** — covers: FR-2, NFR-1, NFR-2
-  - [ ] **P2.T1.1: Replace thin `INK`+`GOLD_DEEP` stems and center dot with chunky carved cream/gold pixel lettering, `BARK`/`INK` outline, cohesive glyph heights, and single-layer `>= 2` `ascii_blit` structure**
-- [ ] **P2.T2: Refresh `app_icon.px.json` (`64×64`) and `boot_splash.px.json` (`256×144`) and render PNGs** — covers: FR-3, NFR-1, NFR-2
-  - [ ] **P2.T2.1: Replace dominant flat `WATER_LIGHT` sky fills with warm sunlit storybook garden scenes (`WATER_LIGHT` < 30% on `app_icon`, < 35% on `boot_splash`), rounded transparent badge on `app_icon`, and centered refreshed wordmark on opaque `boot_splash`**
-- [ ] **P2.T3: Retire `seed_sprout_motif` and update `tests/test_brand_presentation.gd`** — covers: FR-4, AC-5
-  - [ ] **P2.T3.1: Delete `art/recipes/boot/seed_sprout_motif.px.json`, `assets/art/boot/seed_sprout_motif.png`, and `.png.import`; remove active motif assertions from `tests/test_brand_presentation.gd`; render brand contact sheet under `.conductor/evidence/rm12-phase-2/`; validate all 3 brand recipes with `px` CLI and reimport**
+- [x] **P2.T1: Refresh `ui_wordmark_pocket_workshop.px.json` (`208×32`) and render PNG** — covers: FR-2, NFR-1, NFR-2
+  - [x] **P2.T1.1: Replace thin `INK`+`GOLD_DEEP` stems and center dot with chunky carved cream/gold pixel lettering, `BARK`/`INK` outline, cohesive glyph heights, and single-layer `>= 2` `ascii_blit` structure**
+- [x] **P2.T2: Refresh `app_icon.px.json` (`64×64`) and `boot_splash.px.json` (`256×144`) and render PNGs** — covers: FR-3, NFR-1, NFR-2
+  - [x] **P2.T2.1: Replace dominant flat `WATER_LIGHT` sky fills with warm sunlit storybook garden scenes (`WATER_LIGHT` < 30% on `app_icon`, < 35% on `boot_splash`), rounded transparent badge on `app_icon`, and centered refreshed wordmark on opaque `boot_splash`**
+- [x] **P2.T3: Retire `seed_sprout_motif` and update `tests/test_brand_presentation.gd`** — covers: FR-4, AC-5
+  - [x] **P2.T3.1: Delete `art/recipes/boot/seed_sprout_motif.px.json`, `assets/art/boot/seed_sprout_motif.png`, and `.png.import`; remove active motif assertions from `tests/test_brand_presentation.gd`; render brand contact sheet under `.conductor/evidence/rm12-phase-2/`; validate all 3 brand recipes with `px` CLI and reimport**
+
+**Result:** verified
+**Checkpoint:** d20af79
+**Evidence:** conductor/tracks/20261226-icon-brand-art-refresh/verification/phase-2.md
 
 ## Phase 3: Icon & Brand Hygiene Contract Tests, Live 640×360 Captures & Docs
 
