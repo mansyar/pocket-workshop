@@ -12,5 +12,5 @@
 - [x] **Track: Redesign the 640x360 play UI around a hero garden board and compact storybook workbench** — [20261225-hero-board-play-ui-redesign](./archive/20261225-hero-board-play-ui-redesign/index.md) — feature — high
 - [x] **Track: Upgrade the synthesized audio kit and runtime cue behavior for balanced, mobile-audible, seamless sound** — [20261226-audio-kit-runtime-upgrade](./archive/20261226-audio-kit-runtime-upgrade/index.md) — bug — high
 - [x] **Track: Standardize the 24x24 icon family, refresh brand art, and retire stale boot motif** — [20261226-icon-brand-art-refresh](./archive/20261226-icon-brand-art-refresh/index.md) — feature — high
-- [~] **Track: Replace random postcard sticker scatter with deterministic storybook vignette compositions** — [20261226-postcard-storybook-vignettes](./tracks/20261226-postcard-storybook-vignettes/index.md) — feature — medium
+- [x] **Track: Replace random postcard sticker scatter with deterministic storybook vignette compositions** — [20261226-postcard-storybook-vignettes](./archive/20261226-postcard-storybook-vignettes/index.md) — feature — medium
 
