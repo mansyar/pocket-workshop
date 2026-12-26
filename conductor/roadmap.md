@@ -21,7 +21,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-13 | Replace random postcard sticker scatter with deterministic storybook vignette compositions | feature | medium | RM-10 | — | user |
 | RM-14 | Validate the redesigned art, UI, and audio with automated gates, human listening, and playtest | chore | medium | RM-10, RM-11, RM-12, RM-13 | — | user |
 
 ## Later

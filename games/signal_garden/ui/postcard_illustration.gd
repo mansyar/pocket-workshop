@@ -1,175 +1,271 @@
 class_name SgPostcardIllustration
 extends Control
 
-## Deterministic miniature postcard art composed from existing Signal Garden sprites.
+## Deterministic 96x64 storybook postcard vignettes composed from 1:1 Signal Garden sprites.
 ## The composition data is pure and testable; drawing is static and reduced-motion safe.
 
+const CANVAS_SIZE: Vector2 = Vector2(96, 64)
 const ART_DIR: String = "res://assets/art/sg/"
 const SPRITE_SUFFIX: String = ".png"
 const FALLBACK_KEY: String = "first_sprout"
-const FALLBACK_SPRITES: Array[String] = [
-	"sg_tile_straight",
-	"sg_flower_base",
-	"sg_flower_bloomed",
-	"sg_source_water",
+const FALLBACK_TEMPLATE: String = "single_flow"
+
+const FALLBACK_LAYERS: Array = [
+	{"sprite": "sg_source_water", "x": 0, "y": 16},
+	{"sprite": "sg_tile_straight", "x": 32, "y": 16},
+	{"sprite": "sg_flower_base", "x": 64, "y": 16},
 ]
 
-const MOTIF_SPRITES: Dictionary = {
+const VIGNETTE_RECIPES: Dictionary = {
 	"first_sprout":
-	[
-		"sg_tile_straight",
-		"sg_source_water",
-		"sg_pulse_water",
-		"sg_flower_base",
-		"sg_flower_bloomed",
-	],
+	{
+		"template": "single_flow",
+		"layers":
+		[
+			{"sprite": "sg_source_water", "x": 0, "y": 16},
+			{"sprite": "sg_tile_straight", "x": 32, "y": 16},
+			{"sprite": "sg_pulse_water", "x": 32, "y": 16},
+			{"sprite": "sg_flower_bloomed", "x": 64, "y": 16},
+		],
+	},
 	"little_turn":
-	[
-		"sg_tile_elbow",
-		"sg_source_water",
-		"sg_pulse_water",
-		"sg_flower_required",
-	],
+	{
+		"template": "single_flow",
+		"layers":
+		[
+			{"sprite": "sg_source_water", "x": 0, "y": 16},
+			{"sprite": "sg_tile_elbow", "x": 32, "y": 16},
+			{"sprite": "sg_pulse_water", "x": 32, "y": 16},
+			{"sprite": "sg_flower_base", "x": 64, "y": 16},
+			{"sprite": "sg_flower_required", "x": 64, "y": 16},
+		],
+	},
 	"open_valve":
-	[
-		"sg_tile_valve",
-		"sg_tile_straight",
-		"sg_pulse_water",
-		"sg_flower_base",
-	],
+	{
+		"template": "single_flow",
+		"layers":
+		[
+			{"sprite": "sg_source_water", "x": 0, "y": 16},
+			{"sprite": "sg_tile_valve", "x": 32, "y": 16},
+			{"sprite": "sg_pulse_water", "x": 32, "y": 16},
+			{"sprite": "sg_flower_base", "x": 64, "y": 16},
+		],
+	},
 	"sunbeam_path":
-	[
-		"sg_source_light",
-		"sg_tile_straight",
-		"sg_pulse_light",
-		"sg_flower_bloomed",
-	],
+	{
+		"template": "single_flow",
+		"layers":
+		[
+			{"sprite": "sg_source_light", "x": 0, "y": 16},
+			{"sprite": "sg_tile_straight", "x": 32, "y": 16},
+			{"sprite": "sg_pulse_light", "x": 32, "y": 16},
+			{"sprite": "sg_flower_bloomed", "x": 64, "y": 16},
+		],
+	},
 	"share_the_water":
-	[
-		"sg_source_water",
-		"sg_tile_splitter",
-		"sg_pulse_water",
-		"sg_flower_base",
-		"sg_flower_accumulated",
-	],
+	{
+		"template": "split_garden",
+		"layers":
+		[
+			{"sprite": "sg_source_water", "x": 0, "y": 16},
+			{"sprite": "sg_tile_splitter", "x": 32, "y": 16},
+			{"sprite": "sg_pulse_water", "x": 32, "y": 16},
+			{"sprite": "sg_flower_bloomed", "x": 64, "y": 32},
+			{"sprite": "sg_flower_base", "x": 64, "y": 0},
+			{"sprite": "sg_flower_accumulated", "x": 64, "y": 0},
+		],
+	},
 	"sun_and_rain":
-	[
-		"sg_source_light",
-		"sg_source_water",
-		"sg_tile_filter",
-		"sg_pulse_light",
-		"sg_pulse_water",
-		"sg_flower_required",
-	],
+	{
+		"template": "crossroads",
+		"layers":
+		[
+			{"sprite": "sg_source_light", "x": 0, "y": 0},
+			{"sprite": "sg_source_water", "x": 0, "y": 32},
+			{"sprite": "sg_tile_filter", "x": 32, "y": 16},
+			{"sprite": "sg_pulse_light", "x": 32, "y": 0},
+			{"sprite": "sg_pulse_water", "x": 32, "y": 32},
+			{"sprite": "sg_flower_base", "x": 64, "y": 16},
+			{"sprite": "sg_flower_required", "x": 64, "y": 16},
+		],
+	},
 	"pick_a_channel":
-	[
-		"sg_source_water",
-		"sg_tile_filter",
-		"sg_pulse_water",
-		"sg_flower_accumulated",
-	],
+	{
+		"template": "single_flow",
+		"layers":
+		[
+			{"sprite": "sg_source_water", "x": 0, "y": 16},
+			{"sprite": "sg_tile_filter", "x": 32, "y": 16},
+			{"sprite": "sg_pulse_water", "x": 32, "y": 16},
+			{"sprite": "sg_flower_base", "x": 64, "y": 16},
+			{"sprite": "sg_flower_accumulated", "x": 64, "y": 16},
+		],
+	},
 	"short_rest":
-	[
-		"sg_source_water",
-		"sg_tile_delay",
-		"sg_pulse_water",
-		"sg_flower_base",
-	],
+	{
+		"template": "single_flow",
+		"layers":
+		[
+			{"sprite": "sg_source_water", "x": 0, "y": 16},
+			{"sprite": "sg_tile_delay", "x": 32, "y": 16},
+			{"sprite": "sg_pulse_water", "x": 32, "y": 16},
+			{"sprite": "sg_flower_base", "x": 64, "y": 16},
+		],
+	},
 	"overpass":
-	[
-		"sg_source_water",
-		"sg_tile_bridge",
-		"sg_pulse_water",
-		"sg_flower_bloomed",
-	],
+	{
+		"template": "single_flow",
+		"layers":
+		[
+			{"sprite": "sg_source_water", "x": 0, "y": 16},
+			{"sprite": "sg_tile_bridge", "x": 32, "y": 16},
+			{"sprite": "sg_pulse_water", "x": 32, "y": 16},
+			{"sprite": "sg_flower_bloomed", "x": 64, "y": 16},
+		],
+	},
 	"gate_and_key":
-	[
-		"sg_source_light",
-		"sg_tile_gate",
-		"sg_pulse_light",
-		"sg_flower_required",
-	],
+	{
+		"template": "single_flow",
+		"layers":
+		[
+			{"sprite": "sg_source_light", "x": 0, "y": 16},
+			{"sprite": "sg_tile_gate", "x": 32, "y": 16},
+			{"sprite": "sg_pulse_light", "x": 32, "y": 16},
+			{"sprite": "sg_flower_base", "x": 64, "y": 16},
+			{"sprite": "sg_flower_required", "x": 64, "y": 16},
+		],
+	},
 	"just_in_time":
-	[
-		"sg_source_water",
-		"sg_tile_delay",
-		"sg_tile_valve",
-		"sg_pulse_water",
-		"sg_flower_bloomed",
-	],
+	{
+		"template": "split_garden",
+		"layers":
+		[
+			{"sprite": "sg_source_water", "x": 0, "y": 16},
+			{"sprite": "sg_tile_delay", "x": 32, "y": 16},
+			{"sprite": "sg_pulse_water", "x": 32, "y": 16},
+			{"sprite": "sg_flower_bloomed", "x": 64, "y": 0},
+			{"sprite": "sg_flower_bloomed", "x": 64, "y": 32},
+		],
+	},
 	"quiet_companion":
-	[
-		"sg_flower_base",
-		"sg_flower_required",
-		"sg_tile_straight",
-		"sg_pulse_water",
-	],
+	{
+		"template": "split_garden",
+		"layers":
+		[
+			{"sprite": "sg_source_water", "x": 0, "y": 16},
+			{"sprite": "sg_tile_straight", "x": 32, "y": 16},
+			{"sprite": "sg_pulse_water", "x": 32, "y": 16},
+			{"sprite": "sg_flower_bloomed", "x": 64, "y": 0},
+			{"sprite": "sg_flower_base", "x": 64, "y": 32},
+			{"sprite": "sg_flower_required", "x": 64, "y": 32},
+		],
+	},
 	"sorted_stream":
-	[
-		"sg_source_water",
-		"sg_tile_filter",
-		"sg_tile_splitter",
-		"sg_pulse_water",
-		"sg_flower_accumulated",
-	],
+	{
+		"template": "split_garden",
+		"layers":
+		[
+			{"sprite": "sg_source_water", "x": 0, "y": 16},
+			{"sprite": "sg_tile_filter", "x": 32, "y": 16},
+			{"sprite": "sg_pulse_water", "x": 32, "y": 16},
+			{"sprite": "sg_flower_bloomed", "x": 64, "y": 32},
+			{"sprite": "sg_flower_base", "x": 64, "y": 0},
+			{"sprite": "sg_flower_accumulated", "x": 64, "y": 0},
+		],
+	},
 	"tidy_trail":
-	[
-		"sg_source_light",
-		"sg_tile_straight",
-		"sg_tile_elbow",
-		"sg_pulse_light",
-		"sg_flower_base",
-	],
+	{
+		"template": "single_flow",
+		"layers":
+		[
+			{"sprite": "sg_source_light", "x": 0, "y": 16},
+			{"sprite": "sg_tile_elbow", "x": 32, "y": 16},
+			{"sprite": "sg_pulse_light", "x": 32, "y": 16},
+			{"sprite": "sg_flower_base", "x": 64, "y": 16},
+		],
+	},
 	"color_guard":
-	[
-		"sg_source_water",
-		"sg_source_light",
-		"sg_tile_filter",
-		"sg_pulse_water",
-		"sg_flower_bloomed",
-	],
+	{
+		"template": "crossroads",
+		"layers":
+		[
+			{"sprite": "sg_source_water", "x": 0, "y": 0},
+			{"sprite": "sg_source_light", "x": 0, "y": 32},
+			{"sprite": "sg_tile_filter", "x": 32, "y": 16},
+			{"sprite": "sg_pulse_water", "x": 32, "y": 0},
+			{"sprite": "sg_pulse_light", "x": 32, "y": 32},
+			{"sprite": "sg_flower_bloomed", "x": 64, "y": 16},
+		],
+	},
 	"round_and_round":
-	[
-		"sg_source_water",
-		"sg_tile_elbow",
-		"sg_tile_elbow",
-		"sg_tile_elbow",
-		"sg_tile_elbow",
-	],
+	{
+		"template": "split_garden",
+		"layers":
+		[
+			{"sprite": "sg_source_water", "x": 0, "y": 16},
+			{"sprite": "sg_tile_elbow", "x": 32, "y": 0},
+			{"sprite": "sg_tile_elbow", "x": 32, "y": 32},
+			{"sprite": "sg_tile_elbow", "x": 64, "y": 0},
+			{"sprite": "sg_tile_elbow", "x": 64, "y": 32},
+			{"sprite": "sg_pulse_water", "x": 32, "y": 16},
+		],
+	},
 	"double_duty":
-	[
-		"sg_source_water",
-		"sg_tile_splitter",
-		"sg_pulse_water",
-		"sg_flower_bloomed",
-		"sg_bloom_glow",
-	],
+	{
+		"template": "split_garden",
+		"layers":
+		[
+			{"sprite": "sg_bloom_glow", "x": 64, "y": 0},
+			{"sprite": "sg_bloom_glow", "x": 64, "y": 32},
+			{"sprite": "sg_source_water", "x": 0, "y": 16},
+			{"sprite": "sg_tile_splitter", "x": 32, "y": 16},
+			{"sprite": "sg_pulse_water", "x": 32, "y": 16},
+			{"sprite": "sg_flower_bloomed", "x": 64, "y": 0},
+			{"sprite": "sg_flower_bloomed", "x": 64, "y": 32},
+		],
+	},
 	"crossed_wires":
-	[
-		"sg_source_light",
-		"sg_source_water",
-		"sg_tile_bridge",
-		"sg_pulse_light",
-		"sg_pulse_water",
-	],
+	{
+		"template": "crossroads",
+		"layers":
+		[
+			{"sprite": "sg_source_light", "x": 0, "y": 0},
+			{"sprite": "sg_source_water", "x": 0, "y": 32},
+			{"sprite": "sg_tile_bridge", "x": 32, "y": 16},
+			{"sprite": "sg_pulse_light", "x": 32, "y": 0},
+			{"sprite": "sg_pulse_water", "x": 32, "y": 32},
+			{"sprite": "sg_flower_bloomed", "x": 64, "y": 16},
+		],
+	},
 	"clockwork_garden":
-	[
-		"sg_source_water",
-		"sg_tile_delay",
-		"sg_tile_gate",
-		"sg_tile_valve",
-		"sg_flower_bloomed",
-	],
+	{
+		"template": "grand_bloom",
+		"layers":
+		[
+			{"sprite": "sg_bloom_glow", "x": 32, "y": 16},
+			{"sprite": "sg_source_water", "x": 0, "y": 0},
+			{"sprite": "sg_tile_delay", "x": 0, "y": 32},
+			{"sprite": "sg_tile_valve", "x": 64, "y": 0},
+			{"sprite": "sg_tile_gate", "x": 64, "y": 32},
+			{"sprite": "sg_pulse_water", "x": 0, "y": 32},
+			{"sprite": "sg_flower_bloomed", "x": 32, "y": 16},
+		],
+	},
 	"grand_bloom":
-	[
-		"sg_flower_base",
-		"sg_flower_accumulated",
-		"sg_flower_bloomed",
-		"sg_flower_bloom_flourish",
-		"sg_bloom_glow",
-		"sg_source_light",
-		"sg_pulse_light",
-	],
+	{
+		"template": "grand_bloom",
+		"layers":
+		[
+			{"sprite": "sg_bloom_glow", "x": 32, "y": 16},
+			{"sprite": "sg_bloom_glow", "x": 64, "y": 0},
+			{"sprite": "sg_bloom_glow", "x": 64, "y": 32},
+			{"sprite": "sg_source_light", "x": 0, "y": 0},
+			{"sprite": "sg_source_water", "x": 0, "y": 32},
+			{"sprite": "sg_flower_bloomed", "x": 32, "y": 16},
+			{"sprite": "sg_flower_bloomed", "x": 64, "y": 0},
+			{"sprite": "sg_flower_bloomed", "x": 64, "y": 32},
+		],
+	},
 }
 
 var _art_key: String = ""
@@ -180,13 +276,14 @@ var _reduced_motion: bool = false
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	custom_minimum_size = Vector2(64, 64)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	custom_minimum_size = CANVAS_SIZE
 	_composition = composition_for("")
 
 
 static func known_art_keys() -> Array[String]:
 	var keys: Array[String] = []
-	for key: String in MOTIF_SPRITES.keys():
+	for key: String in VIGNETTE_RECIPES.keys():
 		keys.append(key)
 	keys.sort()
 	return keys
@@ -194,45 +291,33 @@ static func known_art_keys() -> Array[String]:
 
 static func composition_for(art_key: String) -> Dictionary:
 	var clean_key: String = art_key.strip_edges()
-	var is_known: bool = MOTIF_SPRITES.has(clean_key)
-	var sprite_names: Array = []
+	var is_known: bool = VIGNETTE_RECIPES.has(clean_key)
+	var template_name: String = FALLBACK_TEMPLATE
+	var raw_layers: Array = FALLBACK_LAYERS
 	if is_known:
-		sprite_names = MOTIF_SPRITES[clean_key]
-	else:
-		sprite_names = FALLBACK_SPRITES
-	var signature: String = clean_key if is_known else "fallback"
+		var recipe: Dictionary = VIGNETTE_RECIPES[clean_key]
+		template_name = str(recipe["template"])
+		raw_layers = recipe["layers"]
 	var layers: Array[Dictionary] = []
-	for index: int in range(sprite_names.size()):
-		var sprite_name: String = str(sprite_names[index])
-		var seed_value: int = _stable_hash(signature + ":" + str(index))
-		var x_ratio: float = float(seed_value % 1000) / 999.0
-		var y_ratio: float = float((seed_value / 1000) % 1000) / 999.0
-		var scale_ratio: float = float((seed_value / 1000000) % 40) / 100.0
+	for raw: Dictionary in raw_layers:
 		(
 			layers
 			. append(
 				{
-					"sprite": ART_DIR + sprite_name + SPRITE_SUFFIX,
-					"position": Vector2(0.24 + x_ratio * 0.52, 0.26 + y_ratio * 0.48),
-					"scale": 0.72 + scale_ratio,
-					"flip_h": ((seed_value / 100000000) % 2) == 1,
+					"sprite": ART_DIR + str(raw["sprite"]) + SPRITE_SUFFIX,
+					"position": Vector2(int(raw["x"]), int(raw["y"])),
+					"scale": 1.0,
+					"flip_h": false,
 				}
 			)
 		)
 	return {
 		"art_key": clean_key if is_known else FALLBACK_KEY,
 		"requested_key": clean_key,
+		"template": template_name,
 		"fallback": not is_known,
 		"layers": layers,
 	}
-
-
-static func _stable_hash(text: String) -> int:
-	var value: int = 2166136261
-	for index: int in range(text.length()):
-		value = value ^ text.unicode_at(index)
-		value = (value * 16777619) & 0x7FFFFFFF
-	return value
 
 
 func set_art_key(art_key: String) -> void:
@@ -271,21 +356,23 @@ func _texture_for(path: String) -> Texture2D:
 
 
 func _draw() -> void:
-	var rect := Rect2(Vector2.ZERO, size)
-	draw_rect(rect, WarmGardenPalette.CREAM, true)
-	draw_rect(rect.grow(-1.0), WarmGardenPalette.CREAM_SHADOW, false, 1.0)
-	var base_side: float = minf(size.x, size.y) / 64.0
+	var stage_offset := Vector2(
+		floor((size.x - CANVAS_SIZE.x) * 0.5),
+		floor((size.y - CANVAS_SIZE.y) * 0.5),
+	)
+	var stage_rect := Rect2(stage_offset, CANVAS_SIZE)
+	draw_rect(stage_rect, WarmGardenPalette.CREAM, true)
+	draw_rect(
+		Rect2(stage_offset + Vector2(1.0, 44.0), Vector2(CANVAS_SIZE.x - 2.0, 19.0)),
+		WarmGardenPalette.CREAM_SHADOW,
+		true,
+	)
+	draw_rect(stage_rect.grow(-1.0), WarmGardenPalette.CREAM_SHADOW, false, 1.0)
 	for layer: Dictionary in _composition.get("layers", []):
 		var texture: Texture2D = _texture_for(str(layer["sprite"]))
 		if texture == null:
 			continue
 		var pos: Vector2 = layer["position"]
-		var layer_scale: float = float(layer["scale"])
-		var draw_size: Vector2 = (
-			Vector2(texture.get_width(), texture.get_height()) * base_side * layer_scale
-		)
-		var flip_x: float = -1.0 if bool(layer["flip_h"]) else 1.0
-		draw_set_transform(pos * size, 0.0, Vector2(flip_x, 1.0))
-		draw_texture_rect(texture, Rect2(-draw_size * 0.5, draw_size), false)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_rect(rect.grow(-0.5), WarmGardenPalette.BARK, false, 1.0)
+		var draw_pos := stage_offset + Vector2(floor(pos.x), floor(pos.y))
+		draw_texture(texture, draw_pos)
+	draw_rect(stage_rect.grow(-0.5), WarmGardenPalette.BARK, false, 1.0)

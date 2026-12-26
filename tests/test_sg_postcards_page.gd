@@ -148,6 +148,8 @@ func test_page_lists_twenty_postcards_in_card_order_with_scrapbook_layout() -> v
 	)
 	assert_true(widgets_src.contains("ui_postcard_row.png"))
 	assert_true(widgets_src.contains("ui_stamp_locked.png"))
+	assert_true(widgets_src.contains("Vector2(96, 64)"))
+	assert_true(widgets_src.contains("Rect2(24.0, 8.0, 48.0, 48.0)"))
 	assert_false(widgets_src.contains("draw_rect"), "no raw draw_rect postcard chrome")
 	assert_false(widgets_src.contains("draw_arc"), "no anti-aliased draw_arc stamp")
 	page.close_page()
@@ -164,9 +166,13 @@ func test_locked_entries_hide_title_big_idea_and_show_muted_stamp() -> void:
 		assert_eq(page.entry_art_key(index), "")
 		var row: Control = page.entry_node_at(index)
 		assert_eq(row.focus_mode, Control.FOCUS_ALL)
-		assert_gte(row.custom_minimum_size.y, 64.0)
-		assert_false((row.find_child("EntryIllustration", true, false) as Control).visible)
-		assert_true((row.find_child("EntryLockedStamp", true, false) as Control).visible)
+		assert_eq(row.custom_minimum_size.y, 76.0)
+		var illustration: Control = row.find_child("EntryIllustration", true, false) as Control
+		var stamp: Control = row.find_child("EntryLockedStamp", true, false) as Control
+		assert_eq(illustration.custom_minimum_size, Vector2(96, 64))
+		assert_eq(stamp.custom_minimum_size, Vector2(96, 64))
+		assert_false(illustration.visible)
+		assert_true(stamp.visible)
 		assert_false((row.find_child("EntryTitle", true, false) as Control).visible)
 		assert_false((row.find_child("EntryBigIdea", true, false) as Control).visible)
 		var locked_label: Label = row.find_child("EntryLockedLabel", true, false) as Label
@@ -251,6 +257,40 @@ func test_unlocked_entries_reveal_art_title_and_big_idea_and_refresh_on_open() -
 		assert_eq(page.entry_title_text(index), "")
 		assert_eq(page.entry_big_idea_text(index), "")
 		assert_eq(page.entry_art_key(index), "")
+	# Locked and unlocked rows share identical text-column horizontal alignment.
+	var unlocked_text: Control = (
+		page.entry_node_at(0).find_child("EntryText", true, false) as Control
+	)
+	var locked_text: Control = page.entry_node_at(1).find_child("EntryText", true, false) as Control
+	assert_eq(unlocked_text.position.x, locked_text.position.x)
+	assert_eq(unlocked_text.size.x, locked_text.size.x)
+	assert_eq(page.entry_node_at(0).size.y, 76.0)
+	assert_eq(page.entry_node_at(1).size.y, 76.0)
+
+
+func test_all_twenty_unlocked_titles_and_big_ideas_fit_at_ninety_six_px_width() -> void:
+	var store: Node = _store()
+	var expected_ids: Array[String] = _expected_postcard_ids()
+	for index: int in range(20):
+		store.record_card_complete("card_%02d" % (index + 1), expected_ids[index])
+	var page: SgPostcardsPage = _make_page()
+	await wait_process_frame()
+	page.open_page()
+	await wait_process_frame()
+	for index: int in range(20):
+		var postcard: Variant = _postcard_definition(expected_ids[index])
+		assert_true(page.is_entry_unlocked(index), expected_ids[index])
+		assert_eq(page.entry_title_text(index), tr(postcard.title_key), expected_ids[index])
+		assert_eq(page.entry_big_idea_text(index), tr(postcard.big_idea_key), expected_ids[index])
+		var row: Control = page.entry_node_at(index)
+		var illustration: Control = row.find_child("EntryIllustration", true, false) as Control
+		assert_eq(illustration.custom_minimum_size, Vector2(96, 64), expected_ids[index])
+		assert_eq(illustration.size, Vector2(96, 64), expected_ids[index])
+		var big_label: Label = row.find_child("EntryBigIdea", true, false) as Label
+		assert_lte(big_label.get_line_count(), 2, expected_ids[index])
+		assert_lte(big_label.get_combined_minimum_size().y, 44.0, expected_ids[index])
+		assert_eq(row.size.y, 76.0, expected_ids[index])
+	page.close_page()
 
 
 func test_back_button_focus_enter_restore_keyboard_chain_and_escape() -> void:

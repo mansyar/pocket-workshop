@@ -446,7 +446,7 @@ func _build_entry_row(index: int, entry: Dictionary) -> void:
 
 	var illustration: Variant = IllustrationScript.new()
 	illustration.name = "EntryIllustration"
-	illustration.custom_minimum_size = Vector2(64, 64)
+	illustration.custom_minimum_size = Vector2(96, 64)
 	illustration.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	inner.add_child(illustration)
 
