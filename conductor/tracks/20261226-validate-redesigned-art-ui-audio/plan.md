@@ -35,13 +35,16 @@
 - **Covers:** FR-3, FR-4, FR-5, FR-7, NFR-1, NFR-2, NFR-3, NFR-4, AC-3, AC-4, AC-5, AC-7
 - **Touches:** `README.md`, `docs/releases/v0.1.0.md`, `docs/ART_SOUND_EVALUATION.md`, `CHANGELOG.md`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && C:\Godot\godot_console.exe --headless --path . --import && C:\Godot\godot_console.exe --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 8bb9265
+- **Evidence:** conductor/tracks/20261226-validate-redesigned-art-ui-audio/verification/phase-2.md
 
-- [ ] **P2.T1: Capture and inspect the full `640×360` OpenGL3 visual matrix** — covers: FR-3, NFR-3, AC-3
-  - [ ] **P2.T1.1: Using a temporary script outside `res://` and a temp profile path, render fresh `640×360` OpenGL3 captures under `.conductor/evidence/rm14-phase-2/` covering Cards (`2×` starter & `1×` Card 20 `7×7`), playback, completion banner, Sandbox, Seed Note hint, Garden Shed, Reset confirm, Postcards (unlocked, mixed locked/unlocked, scrolled `grand_bloom`), Error Queue, `+30%` pseudo-l10n, Reduced Motion, and Signal Labels**
-  - [ ] **P2.T1.2: Directly inspect every rendered PNG for pixel crispness, ligature-free text, zero overlap/clipping, custom chrome, and accessibility cues; record findings (without mutating runtime code) and copy curated PNGs into `.conductor/media/20261226-validate-redesigned-art-ui-audio/`**
-- [ ] **P2.T2: Append post-redesign status addendum to `docs/ART_SOUND_EVALUATION.md`** — covers: FR-5, NFR-1, AC-5
-  - [ ] **P2.T2.1: Add a dated `2026-12-26` RM-10..RM-13 closure addendum summarizing resolved P0/P1 pixel-art, UI/UX, and audio findings plus remaining open/deferred items (`RM-15`, RM-13 Low debt, any new RM-14 observations)**
-- [ ] **P2.T3: Reconcile stale v0.1.0 docs and log `RM-14` in `CHANGELOG.md`** — covers: FR-4, FR-7, NFR-1, NFR-2, NFR-4, AC-4, AC-7
-  - [ ] **P2.T3.1: Update stale test counts, coverage, 24.0 s ambience / 2.0 s pulse hum, Hero Garden + Workbench layout, deterministic `96×64` postcards, refreshed icon/brand/wordmark, retired `seed_sprout_motif`, and fresh artifact sizes in `README.md` and `docs/releases/v0.1.0.md` (keeping human-only checks `pending`)**
-  - [ ] **P2.T3.2: Add the `RM-14` bullet under `## [0.1.0] - 2026-12-22` in `CHANGELOG.md` (no `## [Unreleased]`), verify `tests/test_release_workflow.gd` passes, and report any newly discovered out-of-scope defects for `conductor-roadmap` follow-up capture**
+- [x] **P2.T1: Capture and inspect the full `640×360` OpenGL3 visual matrix** — covers: FR-3, NFR-3, AC-3
+  - [x] **P2.T1.1: Using a temporary script outside `res://` and a temp profile path, render fresh `640×360` OpenGL3 captures under `.conductor/evidence/rm14-phase-2/` covering Cards (`2×` starter & `1×` Card 20 `7×7`), playback, completion banner, Sandbox, Seed Note hint, Garden Shed, Reset confirm, Postcards (unlocked, mixed locked/unlocked, scrolled `grand_bloom`), Error Queue, `+30%` pseudo-l10n, Reduced Motion, and Signal Labels**
+  - [x] **P2.T1.2: Directly inspect every rendered PNG for pixel crispness, ligature-free text, zero overlap/clipping, custom chrome, and accessibility cues; record findings (without mutating runtime code) and copy curated PNGs into `.conductor/media/20261226-validate-redesigned-art-ui-audio/`**
+- [x] **P2.T2: Append post-redesign status addendum to `docs/ART_SOUND_EVALUATION.md`** — covers: FR-5, NFR-1, AC-5
+  - [x] **P2.T2.1: Add a dated `2026-12-26` RM-10..RM-13 closure addendum summarizing resolved P0/P1 pixel-art, UI/UX, and audio findings plus remaining open/deferred items (`RM-15`, RM-13 Low debt, any new RM-14 observations)**
+- [x] **P2.T3: Reconcile stale v0.1.0 docs and log `RM-14` in `CHANGELOG.md`** — covers: FR-4, FR-7, NFR-1, NFR-2, NFR-4, AC-4, AC-7
+  - [x] **P2.T3.1: Update stale test counts, coverage, 24.0 s ambience / 2.0 s pulse hum, Hero Garden + Workbench layout, deterministic `96×64` postcards, refreshed icon/brand/wordmark, retired `seed_sprout_motif`, and fresh artifact sizes in `README.md` and `docs/releases/v0.1.0.md` (keeping human-only checks `pending`)**
+  - [x] **P2.T3.2: Add the `RM-14` bullet under `## [0.1.0] - 2026-12-22` in `CHANGELOG.md` (no `## [Unreleased]`), verify `tests/test_release_workflow.gd` passes, and report any newly discovered out-of-scope defects for `conductor-roadmap` follow-up capture**
