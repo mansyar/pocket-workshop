@@ -35,11 +35,14 @@
 - **Covers:** FR-9, NFR-4, NFR-5, AC-5, AC-6, AC-7, AC-9
 - **Touches:** `CHANGELOG.md`
 - **Verification:** `gd-tools check --skip-test && gd-tools test --coverage --min 80 --min-branch 70 --show-uncovered && godot --headless --path . --import && godot --headless --path . --quit-after 2`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 7fab389
+- **Evidence:** conductor/tracks/20261226-postcard-storybook-vignettes/verification/phase-2.md
 
-- [ ] **P2.T1: Render 20-card contact sheet & live `640×360` Postcards captures** — covers: FR-9, AC-5, AC-6, AC-7
-  - [ ] **P2.T1.1: Render a 20-card vignette contact sheet (all 4 templates labeled) plus live `640×360` OpenGL3 captures (unlocked top cards, mixed locked/unlocked alignment, scrolled late templates, `+30%` pseudo-l10n) under `.conductor/evidence/rm13-phase-2/`**
-- [ ] **P2.T2: Visually inspect captures and stage PR media** — covers: FR-9, AC-5, AC-9
-  - [ ] **P2.T2.1: Inspect every rendered PNG for `1:1` crispness, base layering, zero clipping, and alignment; copy curated screenshots into `.conductor/media/20261226-postcard-storybook-vignettes/`**
-- [ ] **P2.T3: Update `CHANGELOG.md` under `0.1.0`** — covers: NFR-5, AC-9
-  - [ ] **P2.T3.1: Add the RM-13 bullet under `## [0.1.0] - 2026-12-22` (no `## [Unreleased]`) and verify `tests/test_release_workflow.gd` passes**
+- [x] **P2.T1: Render 20-card contact sheet & live `640×360` Postcards captures** — covers: FR-9, AC-5, AC-6, AC-7
+  - [x] **P2.T1.1: Render a 20-card vignette contact sheet (all 4 templates labeled) plus live `640×360` OpenGL3 captures (unlocked top cards, mixed locked/unlocked alignment, scrolled late templates, `+30%` pseudo-l10n) under `.conductor/evidence/rm13-phase-2/`**
+- [x] **P2.T2: Visually inspect captures and stage PR media** — covers: FR-9, AC-5, AC-9
+  - [x] **P2.T2.1: Inspect every rendered PNG for `1:1` crispness, base layering, zero clipping, and alignment; copy curated screenshots into `.conductor/media/20261226-postcard-storybook-vignettes/`**
+- [x] **P2.T3: Update `CHANGELOG.md` under `0.1.0`** — covers: NFR-5, AC-9
+  - [x] **P2.T3.1: Add the RM-13 bullet under `## [0.1.0] - 2026-12-22` (no `## [Unreleased]`) and verify `tests/test_release_workflow.gd` passes**
