@@ -13,5 +13,5 @@
 - [x] **Track: Upgrade the synthesized audio kit and runtime cue behavior for balanced, mobile-audible, seamless sound** — [20261226-audio-kit-runtime-upgrade](./archive/20261226-audio-kit-runtime-upgrade/index.md) — bug — high
 - [x] **Track: Standardize the 24x24 icon family, refresh brand art, and retire stale boot motif** — [20261226-icon-brand-art-refresh](./archive/20261226-icon-brand-art-refresh/index.md) — feature — high
 - [x] **Track: Replace random postcard sticker scatter with deterministic storybook vignette compositions** — [20261226-postcard-storybook-vignettes](./archive/20261226-postcard-storybook-vignettes/index.md) — feature — medium
-- [ ] **Track: Validate the redesigned art, UI, and audio with automated gates, human listening, and playtest** — [20261226-validate-redesigned-art-ui-audio](./tracks/20261226-validate-redesigned-art-ui-audio/index.md) — chore — medium
+- [~] **Track: Validate the redesigned art, UI, and audio with automated gates, human listening, and playtest** — [20261226-validate-redesigned-art-ui-audio](./tracks/20261226-validate-redesigned-art-ui-audio/index.md) — chore — medium
 
