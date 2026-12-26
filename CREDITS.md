@@ -31,13 +31,12 @@ rendered with the `px` MCP pixel-art pipeline:
 
 | Recipe (source of truth) | Rendered output | Purpose |
 | --- | --- | --- |
-| `art/recipes/boot/seed_sprout_motif.px.json` | `assets/art/boot/seed_sprout_motif.png` | Reusable seed/sprout brand motif |
-| `art/recipes/brand/app_icon.px.json` | `assets/art/brand/app_icon.png` | Final application icon (project icon, Windows executable icon source, Android launcher and splash icon source): seed-and-sprout brand tile with gold sparkle and garden hills |
-| `art/recipes/brand/boot_splash.px.json` | `assets/art/brand/boot_splash.png` | Final boot splash: Pocket Workshop wordmark above the seed/sprout morning garden scene, rendered at 256x144 with nearest-neighbour filtering |
-| `art/recipes/ui/ui_wordmark_pocket_workshop.px.json` | `assets/art/ui/ui_wordmark_pocket_workshop.png` | Pocket Workshop wordmark lockup (208x32 pixel lettering with seed/sprout emblem and gold sparkle); the only baked-text brand asset, for the Garden Shed and pause header |
+| `art/recipes/brand/app_icon.px.json` | `assets/art/brand/app_icon.png` | Final application icon (project icon, Windows executable icon source, Android launcher and splash icon source): 64x64 rounded storybook wooden badge framing a sunlit garden morning vignette with potted sprout and transparent corners |
+| `art/recipes/brand/boot_splash.px.json` | `assets/art/brand/boot_splash.png` | Final boot splash: opaque 256x144 warm sunlit morning workshop/garden scene with cozy shed, winding brook, potted sprout, and the refreshed centered Pocket Workshop wordmark, rendered with nearest-neighbour filtering |
+| `art/recipes/ui/ui_wordmark_pocket_workshop.px.json` | `assets/art/ui/ui_wordmark_pocket_workshop.png` | Pocket Workshop wordmark lockup (208x32 carved cream/gold pixel lettering with `BARK`/`INK` outline, clean word spacing, and grounded potted sprout emblem); the only baked-text brand asset, shared 1:1 across the Garden Shed header and boot splash |
 | `art/recipes/warm_garden_morning.px.json` | `assets/art/palette/warm_garden_morning.png` | 20-colour warm garden morning palette swatch, shared by the recipes and the runtime palette |
 | `art/recipes/sg/*.px.json` | `assets/art/sg/*.png` | Signal Garden gameplay px art (tiles, sources, flowers, pulses, block and bloom effects) |
-| `art/recipes/ui/*.px.json` | `assets/art/ui/*.png` | Storybook Garden UI px art (panels, buttons, tabs, tray, seed note, icons) |
+| `art/recipes/ui/*.px.json` | `assets/art/ui/*.png` | Storybook Garden UI px art (panels, buttons, tabs, tray, seed note, and standardized 24x24 icon family with 1 px `INK`/`BARK` sel-out and 2-tone shading) |
 | `art/recipes/ui/ui_icon_garden_shed.px.json` | `assets/art/ui/ui_icon_garden_shed.png` | Garden Shed navigation icon (24x24 pixel shed with terracotta roof and gold door) |
 | `art/recipes/ui/ui_icon_postcards.px.json` | `assets/art/ui/ui_icon_postcards.png` | Postcards destination icon (24x24 pixel postcard with stamp, address lines, and potted sprout) |
 
