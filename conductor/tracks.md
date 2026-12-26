@@ -11,5 +11,5 @@
 - [x] **Track: Rework Signal Garden pixel-art recipes for readability, seam-free 9-slices, and animation** — [20261222-signal-garden-pixel-art-rework](./archive/20261222-signal-garden-pixel-art-rework/index.md) — bug — high
 - [x] **Track: Redesign the 640x360 play UI around a hero garden board and compact storybook workbench** — [20261225-hero-board-play-ui-redesign](./archive/20261225-hero-board-play-ui-redesign/index.md) — feature — high
 - [x] **Track: Upgrade the synthesized audio kit and runtime cue behavior for balanced, mobile-audible, seamless sound** — [20261226-audio-kit-runtime-upgrade](./archive/20261226-audio-kit-runtime-upgrade/index.md) — bug — high
-- [~] **Track: Standardize the 24x24 icon family, refresh brand art, and retire stale boot motif** — [20261226-icon-brand-art-refresh](./tracks/20261226-icon-brand-art-refresh/index.md) — feature — high
+- [x] **Track: Standardize the 24x24 icon family, refresh brand art, and retire stale boot motif** — [20261226-icon-brand-art-refresh](./archive/20261226-icon-brand-art-refresh/index.md) — feature — high
 
