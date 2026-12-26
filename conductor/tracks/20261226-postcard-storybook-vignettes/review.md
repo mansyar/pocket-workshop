@@ -125,7 +125,7 @@ The track cleanly replaces hash-scattered postcard sticker heaps in `SgPostcardI
 
 ## Doc sync
 
-`pending`
+`none` — no code or contract changes occurred after review (`CHANGELOG.md` and `conductor/tech-stack.md` were synced prior to review in `7fab389` and `0b90806`).
 
 ## History
 
