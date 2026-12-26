@@ -74,9 +74,9 @@ class LockedStamp:
 	extends Control
 
 	func _init() -> void:
-		custom_minimum_size = Vector2(64, 64)
+		custom_minimum_size = Vector2(96, 64)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 	func _draw() -> void:
-		draw_texture_rect(LockedStampTexture, Rect2(8.0, 8.0, 48.0, 48.0), false)
+		draw_texture_rect(LockedStampTexture, Rect2(24.0, 8.0, 48.0, 48.0), false)
